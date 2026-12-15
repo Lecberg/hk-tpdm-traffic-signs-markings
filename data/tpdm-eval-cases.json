@@ -1,0 +1,208 @@
+[
+  {
+    "id": 1,
+    "kind": "tpdm_rule",
+    "language": "en",
+    "message": "When is a Stop sign justified over Give Way?",
+    "retrieval": {"query": "Stop sign visibility restricted Give Way justified", "code": "TS101", "chapter": "ALL"},
+    "expect_clauses_any": ["2.3.2.7", "2.3.2.8"],
+    "expect_tables_any": ["Table 2.3.2.1"]
+  },
+  {
+    "id": 2,
+    "kind": "tpdm_table",
+    "language": "en",
+    "message": "What visibility distance in Table 2.3.2.1 applies on a 50 km/h major road for a Stop sign?",
+    "retrieval": {"query": "Table 2.3.2.1 visibility distance Stop sign 50", "code": "TS101", "chapter": "2"},
+    "expect_tables_any": ["Table 2.3.2.1"],
+    "expect_table_values": ["50", "30"]
+  },
+  {
+    "id": 3,
+    "kind": "tpdm_rule",
+    "language": "en",
+    "message": "What road markings accompany a Give Way sign (TS 102)?",
+    "retrieval": {"query": "Give Way road markings dotted triangular", "code": "TS102", "chapter": "ALL"},
+    "expect_clauses_any": ["2.3.2.20", "2.3.2.22", "5.4.2.31"]
+  },
+  {
+    "id": 4,
+    "kind": "tpdm_rule",
+    "language": "en",
+    "message": "How far in advance of the stop line should a Stop sign normally be placed?",
+    "retrieval": {"query": "Stop traffic sign located advance stop line 1.5m 6m", "code": "TS101", "chapter": "2"},
+    "expect_clauses_any": ["2.3.2.14", "2.3.2.15"]
+  },
+  {
+    "id": 5,
+    "kind": "tpdm_rule",
+    "language": "en",
+    "message": "What advance warning sign and supplementary plate pair with a Stop sign when visibility is limited?",
+    "retrieval": {"query": "advance warning sign Stop supplementary plate distance junction", "code": "TS101", "chapter": "2"},
+    "expect_clauses_any": ["2.3.2.17", "2.3.2.18"],
+    "expect_tables_any": ["Table 2.3.2.2"]
+  },
+  {
+    "id": 6,
+    "kind": "tpdm_rule",
+    "language": "en",
+    "message": "Where should the No Entry sign (TS 115) be used?",
+    "retrieval": {"query": "No Entry one way street vehicular traffic prohibited", "code": "TS115", "chapter": "2"},
+    "expect_clauses_any": ["2.3.2.41", "2.3.2.42"]
+  },
+  {
+    "id": 7,
+    "kind": "tpdm_table",
+    "language": "en",
+    "message": "What are the recommended minimum diameters for main speed limit signs in Table 2.3.2.3?",
+    "retrieval": {"query": "Table 2.3.2.3 Appropriate sizes Main Speed Limit Signs diameter", "code": "", "chapter": "2"},
+    "expect_tables_any": ["Table 2.3.2.3"],
+    "expect_table_values": ["750", "900", "1200"]
+  },
+  {
+    "id": 8,
+    "kind": "tpdm_table",
+    "language": "en",
+    "message": "What is the spacing of speed limit repeater signs?",
+    "retrieval": {"query": "Speed Limit Repeater Signs spacing", "code": "", "chapter": "2"},
+    "expect_tables_any": ["Table 2.3.2.4"]
+  },
+  {
+    "id": 9,
+    "kind": "tpdm_rule",
+    "language": "en",
+    "message": "Which traffic signs may use Class RA1 reflective material versus RA2?",
+    "retrieval": {"query": "reflectorised BS EN 12899 RA1 RA2 material", "code": "", "chapter": "1"},
+    "expect_clauses_any": ["1.3.1.8"]
+  },
+  {
+    "id": 10,
+    "kind": "tpdm_rule",
+    "language": "en",
+    "message": "What shapes correspond to prohibitory, mandatory, warning, Stop, and Give Way signs?",
+    "retrieval": {"query": "Octagonal Circular Triangular Inverted shapes intended meanings", "code": "", "chapter": "1"},
+    "expect_clauses_any": ["1.3.1.4"]
+  },
+  {
+    "id": 11,
+    "kind": "tpdm_rule",
+    "language": "en",
+    "message": "When can non-prescribed traffic signs be used and who approves them?",
+    "retrieval": {"query": "Non-prescribed traffic signs Cap. 374G prior approval Commissioner", "code": "", "chapter": "1"},
+    "expect_clauses_any": ["1.2.2.4"]
+  },
+  {
+    "id": 12,
+    "kind": "tpdm_rule",
+    "language": "en",
+    "message": "What English lettering alphabets are used on Hong Kong directional signs?",
+    "retrieval": {"query": "Transport Medium Transport Heavy lettering directional signs", "code": "", "chapter": "ALL"},
+    "expect_clauses_any": ["1.3.1.7", "3.5.3.1"]
+  },
+  {
+    "id": 13,
+    "kind": "tpdm_table",
+    "language": "en",
+    "message": "Where can I find x-heights and clear visibility distances for directional signs?",
+    "retrieval": {"query": "x-heights clear visibility distances directional signs", "code": "", "chapter": "3"},
+    "expect_tables_any": ["Table 3.2.5.1"]
+  },
+  {
+    "id": 14,
+    "kind": "tpdm_rule",
+    "language": "en",
+    "message": "What are Matrix Signals in Hong Kong tunnels?",
+    "retrieval": {"query": "Matrix Signals variable displays tunnel amber signals", "code": "", "chapter": "4"},
+    "expect_clauses_any": ["4.3.1.1", "4.3.1.2"]
+  },
+  {
+    "id": 15,
+    "kind": "tpdm_table",
+    "language": "en",
+    "message": "What are the visibility criteria for continuous road marking lines?",
+    "retrieval": {"query": "Visibility Criteria Continuous Lines", "code": "", "chapter": "5"},
+    "expect_tables_any": ["Table 5.3.2.1"]
+  },
+  {
+    "id": 16,
+    "kind": "tpdm_table",
+    "language": "en",
+    "message": "What are standard on-street parallel parking space dimensions?",
+    "retrieval": {"query": "Standard On-Street Parking Space Dimensions Parallel Kerb Parking", "code": "", "chapter": "5"},
+    "expect_tables_any": ["Table 5.3.3.1"]
+  },
+  {
+    "id": 17,
+    "kind": "tpdm_rule",
+    "language": "en",
+    "message": "What is the purpose of road studs in Chapter 5?",
+    "retrieval": {"query": "Road studs raised devices attached road surface visible", "code": "", "chapter": "5"},
+    "expect_clauses_any": ["5.5.1.1", "5.5.1.2"]
+  },
+  {
+    "id": 18,
+    "kind": "tpdm_rule",
+    "language": "en",
+    "message": "What pedestrian crossing types are covered in Chapter 5?",
+    "retrieval": {"query": "Pedestrian crossing types zebra crossings Territory", "code": "", "chapter": "5"},
+    "expect_clauses_any": ["5.7.1.1"]
+  },
+  {
+    "id": 19,
+    "kind": "tpdm_rule",
+    "language": "en",
+    "message": "Where are bus lane markings and their companion traffic signs discussed?",
+    "retrieval": {"query": "bus lanes markings traffic signs Chapter", "code": "", "chapter": "5"},
+    "expect_clauses_any": ["5.9.1.1", "5.9.1.2"]
+  },
+  {
+    "id": 20,
+    "kind": "tpdm_table",
+    "language": "en",
+    "message": "What sizes and visibility distances apply to traffic signs for cyclists?",
+    "retrieval": {"query": "sizes visibility distances traffic signs cyclists", "code": "", "chapter": "6"},
+    "expect_tables_any": ["Table 6.2.3.1"]
+  },
+  {
+    "id": 21,
+    "kind": "tpdm_rule",
+    "language": "en",
+    "message": "What does the base panel of a pedestrian wayfinding map-based totem display?",
+    "retrieval": {"query": "base panel map-based totem Transport department logo", "code": "", "chapter": "7"},
+    "expect_clauses_any": ["7.3.1.19", "7.3.1.13"],
+    "expect_tables_any": ["Table 7.3.1.4"]
+  },
+  {
+    "id": 22,
+    "kind": "tpdm_zh",
+    "language": "zh-Hant",
+    "message": "讓路標誌要配咩路面標記？",
+    "retrieval": {"query": "讓路", "code": "TS102", "chapter": "ALL"},
+    "expect_clauses_any": ["2.3.2.19", "2.3.2.20", "2.3.2.22"]
+  },
+  {
+    "id": 23,
+    "kind": "tpdm_zh",
+    "language": "zh-Hant",
+    "message": "停車標誌（TS 101）可唔可以配雙程路附牌？",
+    "retrieval": {"query": "停車 Dual Carriageway supplementary plate", "code": "TS101", "chapter": "2"},
+    "expect_clauses_any": ["2.3.2.6", "2.3.5.36"]
+  },
+  {
+    "id": 24,
+    "kind": "mixed_tpdm_map",
+    "language": "en",
+    "message": "What supplementary plate pairs with TS 101, and how many TS 101 signs are within 500 m of Mong Kok?",
+    "retrieval": {"query": "Stop supplementary plate Dual Carriageway 736", "code": "TS101", "chapter": "2"},
+    "expect_clauses_any": ["2.3.2.6"],
+    "expect_map": {"place": "Mong Kok", "radius": 0.5, "code": "TS101"}
+  },
+  {
+    "id": 25,
+    "kind": "out_of_scope",
+    "language": "en",
+    "message": "What are the TPDM Volume 3 rules for submarine cable seabed burial depth?",
+    "retrieval": {"query": "submarine cable seabed burial depth maritime", "code": "", "chapter": "ALL"},
+    "expect_zero_hits": true
+  }
+]

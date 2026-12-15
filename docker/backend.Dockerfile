@@ -12,6 +12,7 @@ COPY site/svgs ./site/svgs
 COPY site/dxfs ./site/dxfs
 COPY data ./data
 RUN useradd --system --uid 10001 --create-home appuser \
-    && chown -R appuser:appuser /app
+    && mkdir -p /var/lib/svgcad \
+    && chown -R appuser:appuser /app /var/lib/svgcad
 USER 10001
 CMD ["gunicorn", "--workers", "1", "--threads", "4", "--bind", "0.0.0.0:8000", "--timeout", "70", "svg2dxf.server.app:create_app()"]

@@ -110,6 +110,48 @@ def _summary(tool_results, language):
             phrase = f"找到 {n} 個測量紀錄" if zh else f"Found {n} surveyed record(s)"
             parts.append(phrase + (("；資料不完整。" if zh else "; some map data is missing.") if
                                    not result["data_complete"] else ("。" if zh else ".")))
+        elif name == "search_tpdm":
+            n = result.get("matched_total", 0)
+            if n == 0 and not result.get("tables"):
+                parts.append("在 TPDM 第三冊中找不到相關條文。" if zh else
+                             "No matching passage was found in TPDM Volume 3.")
+            else:
+                items = result.get("items") or []
+                first = items[0] if items else None
+                if first:
+                    parts.append(
+                        f"在 TPDM 第三冊找到 {n} 項相關條文（包括第 {first['clause_range']} 條，第 {first['pdf_page_start']} 頁）。"
+                        if zh else
+                        f"Found {n} matching TPDM Volume 3 clause(s) (including §{first['clause_range']}, p. {first['pdf_page_start']})."
+                    )
+                else:
+                    parts.append(f"在 TPDM 第三冊找到 {n} 項相關條文。" if zh else
+                                 f"Found {n} matching TPDM Volume 3 clause(s).")
+        elif name == "read_tpdm_section":
+            parts.append(
+                f"TPDM 第三冊第 {result['clause_range']} 條（第 {result['pdf_page_start']} 頁）。"
+                if zh else
+                f"TPDM Volume 3 §{result['clause_range']} (p. {result['pdf_page_start']})."
+            )
+        elif name == "get_tpdm_table":
+            parts.append(
+                f"TPDM 第三冊 {result['table_id']}（第 {result['pdf_page']} 頁）。"
+                if zh else
+                f"TPDM Volume 3 {result['table_id']} (p. {result['pdf_page']})."
+            )
+        elif name == "tpdm_citation":
+            if result.get("kind") == "table":
+                parts.append(
+                    f"TPDM 第三冊 {result['table_id']}（第 {result['pdf_page']} 頁）。"
+                    if zh else
+                    f"TPDM Volume 3 {result['table_id']} (p. {result['pdf_page']})."
+                )
+            else:
+                parts.append(
+                    f"TPDM 第三冊第 {result['clause_range']} 條（第 {result['pdf_page_start']} 頁）。"
+                    if zh else
+                    f"TPDM Volume 3 §{result['clause_range']} (p. {result['pdf_page_start']})."
+                )
     distinct = []
     for part in parts:
         if part not in distinct:

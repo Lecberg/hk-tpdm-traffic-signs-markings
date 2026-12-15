@@ -1,0 +1,59 @@
+{
+  "checked_at": "2026-12-15T06:25:59.739269+00:00",
+  "provider": "deepseek",
+  "model": "deepseek-flash",
+  "summary": "3/3",
+  "cases": [
+    {
+      "id": 1,
+      "kind": "tpdm_rule",
+      "pass": true,
+      "problems": [],
+      "seconds": 6.1,
+      "tools": [
+        "search_tpdm",
+        "search_tpdm",
+        "read_tpdm_section",
+        "get_tpdm_table",
+        "reply"
+      ],
+      "answer": "A Stop sign (TS 101) is justified only where visibility is severely restricted and failing to stop could be dangerous — not merely to show which road has priority [TPDM §2.3.2.6–2.3.2.18, pp. 20–22].\n\n- **Priority alone:** Use Give Way (TS 102) instead; always check whether visibility can be improved first [TPDM §2.3.2.6–2.3.2.18, pp. 20–22].\n- **Visibility guide:** Stop is not normally justified once visibility along the major-road kerb reaches the distances in Table 2.3.2.1 [Table 2.3.2.1, p. 21].\n- **Other factors:** Minor-road gradient, accident record and bad alignment [TPDM §2.3.2.6–2.3.2.18, pp. 20–22].\n- **Limits:** Poor visibility to the left alone is not enough, and at a 4-way junction one Stop arm does not justify Stop on the opposite arm [TPDM §2.3.2.6–2.3.2.18, pp. 20–22]."
+    },
+    {
+      "id": 3,
+      "kind": "tpdm_rule",
+      "pass": true,
+      "problems": [],
+      "seconds": 5.7,
+      "tools": [
+        "search_tpdm",
+        "search_signs",
+        "read_tpdm_section",
+        "search_tpdm",
+        "get_sign",
+        "get_sign",
+        "get_sign",
+        "read_tpdm_section",
+        "reply"
+      ],
+      "answer": "**Give Way sign (TS 102) pairs with two road markings:**\n\n- **Dotted give way line (RM 1013):** Should always accompany the sign [TPDM §2.3.2.20, p. 23].\n- **Give Way triangle symbol (RM 1115):** Where TS 102 is erected it must always be accompanied by both RM 1013 and RM 1115 [TPDM §5.6.2.6–5.6.2.14, pp. 576–579].\n- **Positioning:** The symbol normally sits 1.5m to 3m in front of RM 1013, never more than 15m [TPDM §5.6.2.6–5.6.2.14, pp. 576–579]; the sign itself normally 1.5m in advance of the transverse lines [TPDM §2.3.2.19–2.3.2.25, pp. 23–25].\n- **Without the lines:** Drivers on the minor road must still give way [TPDM §2.3.2.20, p. 23]."
+    },
+    {
+      "id": 22,
+      "kind": "tpdm_zh",
+      "pass": true,
+      "problems": [],
+      "seconds": 5.1,
+      "tools": [
+        "search_signs",
+        "search_tpdm",
+        "read_tpdm_section",
+        "get_sign",
+        "get_sign",
+        "get_sign",
+        "reply"
+      ],
+      "answer": "讓路標誌（TS 102）一定要配**虛線讓路標線 RM 1013**，而三角形讓路符號 RM 1115 則視情況而定（TPDM §2.3.2.19–2.3.2.25，第 23–25 頁）。\n\n- **必配：** RM 1013「give way line」虛線標線（TPDM §2.3.2.19–2.3.2.25，第 23–25 頁）。\n- **不一定需要：** RM 1115 三角形符號，並非每個路口都要（TPDM §2.3.2.19–2.3.2.25，第 23–25 頁）。\n- **極次要路口：** 兩條次要道路相交時，可只用 RM 1013（TPDM §2.3.2.19–2.3.2.25，第 23–25 頁）。\n- **迴旋處：** 引道上一般不使用 RM 1115，除非要特別強調（TPDM §5.6.5.2，第 609 頁）。"
+    }
+  ]
+}

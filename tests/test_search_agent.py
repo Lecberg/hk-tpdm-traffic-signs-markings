@@ -7,7 +7,7 @@ import pytest
 
 from fakes import ScriptedModel, call, fake_place_service, place_row, raw_call, say, tool_results, tools
 from svg2dxf.server import create_app
-from svg2dxf.server.search_agent import MAX_MODEL_CALLS, unsupported_numbers
+from svg2dxf.server.search_agent import MAX_MODEL_CALLS, MAX_TOOL_CALLS, unsupported_numbers
 
 MONG_KOK = {"latitude": 22.320104, "longitude": 114.171488}
 POINT = {"page": "map", "map_point": {"latitude": 22.3193, "longitude": 114.1694, "source": "selected"}}
@@ -218,15 +218,34 @@ def test_guardrails_send_errors_back_to_the_model():
     assert '22.3' not in json.dumps(turn)
 
 
-def test_reply_with_an_unsupported_number_is_replaced():
-    client, _ = client_for(
+def test_reply_with_an_unsupported_number_is_repaired_or_replaced():
+    # If the model fixes the bad number on the single allowed repair, keep the repaired answer.
+    client_fixed, model_fixed = client_for(
         tools(call("resolve_place", query="Mong Kok")),
         tools(call("find_nearby_signs", place_id="p1", radius_km=0.5, code="TS101")),
-        say("There are 98765 Stop signs."))
-    turn = start(client).json['turn']
+        say("There are 98765 Stop signs."),
+        lambda m: say(
+            f"Found {[json.loads(x['content']) for x in m if x['role'] == 'tool'][-1]['matched_total']} "
+            f"surveyed Stop sign records."
+        ))
+    fixed = start(client_fixed).json['turn']
+    assert '98765' not in fixed['answer']
+    assert f"Found {maps(fixed)[0]['matched_total']} surveyed Stop sign records." == fixed['answer']
+    assert any(step['node'] == 'verify' and 'repair' in step['detail'] for step in fixed['trace'])
+    assert 'after 1 repair' in fixed['trace'][-1]['detail']
+    assert model_fixed.calls == 4
+
+    # If the model repeats the SAME or another bad number after 1 repair, fall back to deterministic summary.
+    client_bad, model_bad = client_for(
+        tools(call("resolve_place", query="Mong Kok")),
+        tools(call("find_nearby_signs", place_id="p1", radius_km=0.5, code="TS101")),
+        say("There are 98765 Stop signs."),
+        say("Still 98765 Stop signs."))
+    turn = start(client_bad).json['turn']
     assert '98765' not in turn['answer']
     assert f"Found {maps(turn)[0]['matched_total']} surveyed record" in turn['answer']
     assert 'not in the results' in turn['trace'][-1]['detail']
+    assert model_bad.calls == 4
 
 
 def test_number_check():
@@ -252,7 +271,9 @@ def test_model_call_cap_ends_the_turn_cleanly():
 
 def test_tool_call_cap():
     many = [call("get_sign", code="TS101") for _ in range(5)]
-    client, model = client_for(tools(*many), tools(*many[:4]), tools(*many[:2]), say("Done."))
+    # Exceed MAX_TOOL_CALLS (12): 5 + 5 + 3 = 13 calls -> 13th is skipped with limit error
+    assert MAX_TOOL_CALLS == 12
+    client, model = client_for(tools(*many), tools(*many), tools(*many[:3]), say("Done."))
     turn = start(client, "Look up a lot").json['turn']
     assert turn['status'] == 'complete'
     assert 'limit' in last_result(model.requests[-1]['messages'])['error']

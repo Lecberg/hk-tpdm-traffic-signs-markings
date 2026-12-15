@@ -43,7 +43,8 @@
   title.id = 'map-panel-title';
   var tools = el('div', 'map-panel-tools');
   var closeBtn = button('', 'map-panel-close', function () { close(true); });
-  closeBtn.setAttribute('aria-label', 'Close panel');
+  closeBtn.setAttribute('aria-label', 'Hide panel');
+  closeBtn.title = 'Hide panel';
   closeBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
   head.appendChild(title);
   head.appendChild(tools);
@@ -61,7 +62,7 @@
   panel.appendChild(slotBottom);
   panel.setAttribute('aria-labelledby', 'map-panel-title');
 
-  var reopen = button('Results', 'map-panel-reopen', function () { open(); });
+  var reopen = button('Results', 'map-panel-reopen', function () { open({ byUser: true }); });
   reopen.hidden = true;
   body.appendChild(reopen);
 
@@ -109,8 +110,15 @@
     reopen.hidden = isOpen || !hasContent;
   }
 
+  function notifyToggle(byUser) {
+    window.dispatchEvent(new CustomEvent('svgcad:panel-toggled', {
+      detail: { open: isOpen, byUser: !!byUser }
+    }));
+  }
+
   function open(opts) {
     opts = opts || {};
+    var wasOpen = isOpen;
     userClosed = false;
     if (!isOpen) {
       isOpen = true;
@@ -122,6 +130,7 @@
       applySheet(opts.sheet, true);
     }
     syncReopen();
+    if (!wasOpen) notifyToggle(opts.byUser);
   }
 
   function close(byUser) {
@@ -132,6 +141,7 @@
     document.body.classList.remove('has-map-panel');
     layout(false);
     syncReopen();
+    notifyToggle(byUser);
   }
 
   window.addEventListener('resize', function () { if (isOpen) layout(false); });
@@ -407,7 +417,10 @@
     var area = detail.scope.area;
     if (area) {
       var key = area.latitude.toFixed(5) + ',' + area.longitude.toFixed(5);
-      if (key !== lastAreaKey) { showAllRows = false; userClosed = false; }
+      if (key !== lastAreaKey) {
+        showAllRows = false;
+        if (!mounted) userClosed = false;
+      }
       lastAreaKey = key;
       renderResults(detail);
       if (!userClosed) open({ fit: true });
@@ -439,6 +452,7 @@
     isOpen: function () { return isOpen; },
     setTitle: function (text) { title.textContent = text; },
     setReopenLabel: function (text) { reopen.textContent = text; },
+    setCloseLabel: function (text) { closeBtn.setAttribute('aria-label', text); closeBtn.title = text; },
     scrollToTop: function () { scroller.scrollTop = 0; }
   };
 })();

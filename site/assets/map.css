@@ -9,7 +9,7 @@
    sticky positioning must go — the page is a fixed-height flex column. */
 .map-header {
   position: relative;
-  z-index: 1000;
+  z-index: 1100;
   flex-shrink: 0;
   border-bottom-color: var(--line);
 }
@@ -1006,12 +1006,6 @@
 /* ---- narrow screens: the panel becomes a bottom sheet ---- */
 
 @media (max-width: 720px) {
-  .map-header { padding: 16px 14px 12px; }
-
-  .map-header .brand { margin-bottom: 10px; }
-
-  .map-header .subtitle-wrap { display: none; }
-
   /* The count chip already says how many; save the line. */
   .scope-chips:not([hidden]) ~ .count { display: none; }
 
