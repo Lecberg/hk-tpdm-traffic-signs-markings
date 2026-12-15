@@ -41,8 +41,12 @@ def main():
     def assets(path):
         return send_from_directory(ROOT / "site", path)
 
-    print(f"LangGraph prototype: http://localhost:{args.port}/map.html", flush=True)
-    print("State is in memory. Restarting this process clears conversations.", flush=True)
+    print(f"HK Traffic Signs Assistant: http://localhost:{args.port}/assistant.html", flush=True)
+    session_db = os.environ.get("SVG_CAD_SESSION_DB", "").strip()
+    if session_db and session_db != ":memory:":
+        print(f"Session history persisted to: {session_db}", flush=True)
+    else:
+        print("Session history is in memory (set SVG_CAD_SESSION_DB to persist across restarts).", flush=True)
     app.run(host="127.0.0.1", port=args.port, threaded=True, debug=False)
 
 
