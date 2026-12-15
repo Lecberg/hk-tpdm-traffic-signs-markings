@@ -416,7 +416,7 @@ class Toolbox:
         }
         if not compact and not found["tables"]:
             model["note"] = ("No TPDM Volume 3 passage matched. Try different English terms or a sign code, "
-                             "or explain that this topic is not covered in TPDM Volume 3.")
+                             "or explain that this topic is not covered in the design manual.")
         cards = [{"tool": "search_tpdm", "result": {"query": query, "edition": found["edition"],
                                                     "matched_total": found["matched_total"],
                                                     "items": registered_items, "tables": found["tables"]}}]

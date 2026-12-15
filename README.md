@@ -4,7 +4,7 @@
 
 # Hong Kong Traffic Signs & Road Markings Assistant
 
-A grounded AI engineering assistant for Hong Kong traffic signs, road markings, and **TPDM Volume 3** —<br>
+A grounded AI engineering assistant for Hong Kong traffic signs, road markings, and **official design rules** —<br>
 combining a LangGraph tool-calling agent, citation-backed manual RAG, inline spatial maps over ~157,000 surveyed signs, and 1,327 downloadable SVG/DXF CAD drawings.
 
 [![Tests](https://github.com/Lecberg/hk-tpdm-traffic-signs-markings/actions/workflows/test.yml/badge.svg)](https://github.com/Lecberg/hk-tpdm-traffic-signs-markings/actions/workflows/test.yml)
@@ -13,7 +13,7 @@ combining a LangGraph tool-calling agent, citation-backed manual RAG, inline spa
 ![LangGraph Agent](https://img.shields.io/badge/agent-LangGraph%20%2B%20FTS5%20RAG-0f5fd7)
 ![1,327 drawings](https://img.shields.io/badge/drawings-1%2C327-0f5fd7)
 
-**[Run the Assistant](#quick-start)** · **[Agent Loop](#agent-loop-framework)** · **[TPDM RAG System](#tpdm-volume-3-rag-mechanism)** · [Public Gallery](https://lecberg.github.io/hk-tpdm-traffic-signs-markings/) · [Public Map](https://lecberg.github.io/hk-tpdm-traffic-signs-markings/map.html) · [CLI Converter](#convert-your-own-files-svg2dxf)
+**[Run the Assistant](#quick-start)** · **[Agent Loop](#agent-loop-framework)** · **[Design Manual RAG](#design-manual-rag-mechanism)** · [Public Gallery](https://lecberg.github.io/hk-tpdm-traffic-signs-markings/) · [Public Map](https://lecberg.github.io/hk-tpdm-traffic-signs-markings/map.html) · [CLI Converter](#convert-your-own-files-svg2dxf)
 
 <br>
 
@@ -33,13 +33,13 @@ combining a LangGraph tool-calling agent, citation-backed manual RAG, inline spa
 
 At the core of this project is a **full-page bilingual AI Assistant** (`English` / `繁體中文`) built for Hong Kong traffic engineering workflows. Ask questions in plain language and get verified answers backed by three local data planes — without hallucinations, invented coordinates, or unverified manual quotes:
 
-1. **TPDM Volume 3 Design Rules (RAG):** Searches 1,638 clauses, 72 structured tables, and 436 diagram references from the Transport Department's *Transport Planning and Design Manual (TPDM) Volume 3 (August 2026)*, returning concise takeaways paired with clickable PDF page links and full clause/table cards.
+1. **Official Design Rules Q&A (RAG):** Searches 1,638 clauses, 72 structured tables, and 436 diagram references from Hong Kong Transport Department's *Transport Planning and Design Manual (TPDM) Volume 3 (August 2026)*, returning concise takeaways paired with clickable PDF page links and full clause/table cards.
 2. **Surveyed Sign Spatial Analytics & Inline Maps:** Resolves Hong Kong places, counts and compares ~157,000 surveyed Transport Department traffic signs within any radius (`0.01–5 km`), and opens interactive **inline Leaflet mini-maps directly inside chat responses** when you click **Show on map**.
 3. **CAD Drawing Catalog & Persistent Sessions:** Surfaces matching `TS` / `RM` drawings with one-click **SVG** and AutoCAD-ready **DXF** downloads, and persists multi-session chat history (plus agent context for follow-ups) locally in SQLite across Docker and computer restarts.
 
 | Module | Role in the Project | Runtime |
 | --- | --- | --- |
-| 💬 **[Assistant (`assistant.html`)](#the-assistant)** | Core AI workspace: multi-turn chat, TPDM Volume 3 RAG with citations, spatial sign counts, inline mini-maps, CAD downloads, and persistent session history sidebar. | Local Docker + model API key |
+| 💬 **[Assistant (`assistant.html`)](#the-assistant)** | Core AI workspace: multi-turn chat, citation-backed design manual RAG, spatial sign counts, inline mini-maps, CAD downloads, and persistent session history sidebar. | Local Docker + model API key |
 | 🗺️ **[Map (`map.html`)](#interactive-map)** | Standalone full-screen map of ~157,000 surveyed sign locations with manual place/code search, draggable radius circle, and per-drawing breakdown. | Browser (public site or Docker) |
 | 🗂️ **[Gallery (`index.html`)](#drawing-gallery)** | Searchable catalog of 1,327 drawings (1,176 traffic signs, 151 road markings) with SVG and DXF downloads. | Browser (public site or Docker) |
 | 📐 **[`svg2dxf`](#convert-your-own-files-svg2dxf)** | Python CLI converting custom SVG traffic drawings into clean, solid-fill AutoCAD DXF files. | Python 3.9+ |
@@ -56,11 +56,11 @@ Ask location-based questions (*“Stop signs near Mong Kok within 500 metres”*
 
 <sub>Follow-up turn inside a renamed, persisted session (<code>Mong Kok Stop Audit</code>): the assistant remembers the previous Mong Kok + <code>TS_101</code> context, expands to 1 km (36 surveyed records), opens an inline Leaflet mini-map right inside the response, and attaches SVG/DXF downloads.</sub>
 
-### Citation-Backed TPDM Volume 3 Q&A
+### Citation-Backed Design Manual Q&A
 
 Ask design, siting, visibility, or sign/marking pairing questions in English or Traditional Chinese (*“When is a Stop sign justified over Give Way?”*, *“What road markings pair with TS 102?”*, *“讓路標誌要配咩路面標記？”*). Replies are compressed into scannable takeaways with verified section/table citations, followed by deterministic clause cards (with expandable full clause text and diagram page links) and structured tables.
 
-![Assistant answering a TPDM Volume 3 visibility rule question with concise bold bullets, clause citation card, and the full 5-row Table 2.3.2.1](docs/assistant-tpdm-qa.png)
+![Assistant answering a visibility design rule question with concise bold bullets, clause citation card, and the full 5-row Table 2.3.2.1](docs/assistant-tpdm-qa.png)
 
 <sub>Answering “When is a Stop sign justified over Give Way?”: the reply cites verified handles expanded to <code>[TPDM §2.3.2.6–2.3.2.18, pp. 20–22]</code> and <code>[Table 2.3.2.1, p. 21]</code>, backed by clickable Transport Department PDF links and the structured 5-row visibility table.</sub>
 
@@ -83,7 +83,7 @@ The assistant runs on a bounded **LangGraph** state machine (`src/svg2dxf/server
 | --- | --- | --- |
 | **Drawing Catalog** | `search_signs`, `get_sign`, `choose_drawing` | Look up `TS`/`RM` codes and bilingual names across 1,327 drawings; prompt the user when multiple drawings match. |
 | **Spatial Survey Map** | `resolve_place`, `find_nearby_signs` | Resolve HK places (local gazetteer + Lands Department API) into opaque `p1` handles; count surveyed signs inside a `0.01–5 km` circle. |
-| **TPDM Volume 3 RAG** | `search_tpdm`, `read_tpdm_section`, `get_tpdm_table` | Search clauses/tables by engineering terms or `TS`/`RM` codes, expand neighboring clauses within a topic, fetch structured tables, and issue opaque `[c1]`/`[t1]` evidence handles. |
+| **Design Manual RAG** | `search_tpdm`, `read_tpdm_section`, `get_tpdm_table` | Search clauses/tables by engineering terms or `TS`/`RM` codes, expand neighboring clauses within a topic, fetch structured tables, and issue opaque `[c1]`/`[t1]` evidence handles. |
 
 ### Grounding, Verification & Safety Guardrails
 
@@ -98,11 +98,11 @@ The assistant runs on a bounded **LangGraph** state machine (`src/svg2dxf/server
 
 ---
 
-## TPDM Volume 3 RAG Mechanism
+## Design Manual RAG Mechanism
 
-Rather than deploying an external vector database or heavy runtime embedding stack, TPDM RAG is built as a **zero-dependency, deterministic SQLite FTS5 hybrid retrieval pipeline** engineered specifically for structured regulatory manuals.
+Rather than deploying an external vector database or heavy runtime embedding stack, the manual RAG pipeline is built as a **zero-dependency, deterministic SQLite FTS5 hybrid retriever** engineered specifically for structured regulatory manuals.
 
-![TPDM Volume 3 two-stage SQLite FTS5 RAG pipeline: Stage 1 offline indexing into data/tpdm.sqlite and Stage 2 read-only runtime retrieval with opaque handles and grounded UI output](docs/tpdm-rag-pipeline.svg)
+![Design Manual two-stage SQLite FTS5 RAG pipeline: Stage 1 offline indexing into data/tpdm.sqlite and Stage 2 read-only runtime retrieval with opaque handles and grounded UI output](docs/tpdm-rag-pipeline.svg)
 
 ### Why This RAG Design Works Well for Technical Standards
 - **Structure-Preserving Parsing (`scripts/build_tpdm_index.py`):** Preserves numbered clause hierarchy (`1,638` clauses across all 7 chapters), governing topic codes, page ranges, and `436` diagram captions/pages. A custom `normalize_table_rows()` pass expands borderless stacked-line PDF tables (such as `Table 2.3.2.1`'s five speed/visibility rows) while keeping spanning remarks intact.
@@ -219,7 +219,7 @@ Writes a clean, solid-fill `sign.dxf` beside `sign.svg`.
 
 ## Data Sources & Attribution
 
-- **TPDM Volume 3 (August 2026 Edition):** Transport Department, HKSAR Government (*Traffic Signs and Road Markings*). Indexed excerpts and tables are provided for reference; TPDM is a design framework — always verify against the official PDF and current Hong Kong legislation.
+- **Transport Planning and Design Manual (TPDM) Volume 3 (August 2026 Edition):** Transport Department, HKSAR Government (*Traffic Signs and Road Markings*). Indexed excerpts and tables are provided for reference; the manual is a design framework — always verify against the official PDF and current Hong Kong legislation.
 - **Surveyed Traffic Sign Locations:** Transport Department [Digitized Traffic Aids Drawings open data](https://data.gov.hk/en-data/dataset/hk-td-tis_16-traffic-aids-drawings-v2). Surveyed records do not necessarily equal unique physical sign posts, and road-marking locations are not included in the survey dataset.
 - **Place Lookup & Map Tiles:** Local Hong Kong gazetteer + Lands Department GeoData location/tile APIs (map tiles require an internet connection).
 
@@ -231,7 +231,7 @@ Writes a clean, solid-fill `sign.dxf` beside `sign.svg`.
 | --- | --- |
 | `src/svg2dxf/server/` | Flask API (`app.py`), LangGraph agent & verify gate (`search_agent.py`), tool registry (`tools.py`), TPDM SQLite FTS5 retriever (`tpdm.py`), persistent session store (`session_store.py`), spatial query engine (`geo.py`), and deterministic card presenter (`presentation.py`). |
 | `site/` | Frontend pages (`assistant.html`, `map.html`, `index.html`), full-page chat & history UI (`assets/assistant.js`), reusable inline Leaflet mini-map (`assets/inline-map.js`), map/gallery scripts, drawings, and pre-partitioned map data. |
-| `data/` | Read-only TPDM Volume 3 SQLite index (`tpdm.sqlite`), index audit report (`tpdm-index-report.json`), 25-case RAG eval suite (`tpdm-eval-cases.json`), verified bilingual sign metadata (`sign-metadata.json`), and place gazetteer (`places.json`). |
+| `data/` | Read-only design manual SQLite index (`tpdm.sqlite`), index audit report (`tpdm-index-report.json`), 25-case RAG eval suite (`tpdm-eval-cases.json`), verified bilingual sign metadata (`sign-metadata.json`), and place gazetteer (`places.json`). |
 | `scripts/` | Offline TPDM PDF indexer (`build_tpdm_index.py`), RAG & agent evaluation runners (`eval_tpdm_rag.py`, `eval_agent.py`), site/map builders, and Playwright UI check (`check_agent_ui.py`). |
 | `docker/`, `compose.yaml` | Read-only hardened Docker containers + `assistant_history` named volume. |
 | `tests/` | 85 automated unit, API, agent-loop, TPDM RAG, and SQLite restart-persistence tests. |

@@ -113,44 +113,44 @@ def _summary(tool_results, language):
         elif name == "search_tpdm":
             n = result.get("matched_total", 0)
             if n == 0 and not result.get("tables"):
-                parts.append("在 TPDM 第三冊中找不到相關條文。" if zh else
-                             "No matching passage was found in TPDM Volume 3.")
+                parts.append("在設計手冊中找不到相關條文。" if zh else
+                             "No matching passage was found in the design manual.")
             else:
                 items = result.get("items") or []
                 first = items[0] if items else None
                 if first:
                     parts.append(
-                        f"在 TPDM 第三冊找到 {n} 項相關條文（包括第 {first['clause_range']} 條，第 {first['pdf_page_start']} 頁）。"
+                        f"在設計手冊找到 {n} 項相關條文（包括第 {first['clause_range']} 條，第 {first['pdf_page_start']} 頁）。"
                         if zh else
-                        f"Found {n} matching TPDM Volume 3 clause(s) (including §{first['clause_range']}, p. {first['pdf_page_start']})."
+                        f"Found {n} matching design manual clause(s) (including §{first['clause_range']}, p. {first['pdf_page_start']})."
                     )
                 else:
-                    parts.append(f"在 TPDM 第三冊找到 {n} 項相關條文。" if zh else
-                                 f"Found {n} matching TPDM Volume 3 clause(s).")
+                    parts.append(f"在設計手冊找到 {n} 項相關條文。" if zh else
+                                 f"Found {n} matching design manual clause(s).")
         elif name == "read_tpdm_section":
             parts.append(
-                f"TPDM 第三冊第 {result['clause_range']} 條（第 {result['pdf_page_start']} 頁）。"
+                f"設計手冊第 {result['clause_range']} 條（第 {result['pdf_page_start']} 頁）。"
                 if zh else
-                f"TPDM Volume 3 §{result['clause_range']} (p. {result['pdf_page_start']})."
+                f"Design manual §{result['clause_range']} (p. {result['pdf_page_start']})."
             )
         elif name == "get_tpdm_table":
             parts.append(
-                f"TPDM 第三冊 {result['table_id']}（第 {result['pdf_page']} 頁）。"
+                f"設計手冊 {result['table_id']}（第 {result['pdf_page']} 頁）。"
                 if zh else
-                f"TPDM Volume 3 {result['table_id']} (p. {result['pdf_page']})."
+                f"Design manual {result['table_id']} (p. {result['pdf_page']})."
             )
         elif name == "tpdm_citation":
             if result.get("kind") == "table":
                 parts.append(
-                    f"TPDM 第三冊 {result['table_id']}（第 {result['pdf_page']} 頁）。"
+                    f"設計手冊 {result['table_id']}（第 {result['pdf_page']} 頁）。"
                     if zh else
-                    f"TPDM Volume 3 {result['table_id']} (p. {result['pdf_page']})."
+                    f"Design manual {result['table_id']} (p. {result['pdf_page']})."
                 )
             else:
                 parts.append(
-                    f"TPDM 第三冊第 {result['clause_range']} 條（第 {result['pdf_page_start']} 頁）。"
+                    f"設計手冊第 {result['clause_range']} 條（第 {result['pdf_page_start']} 頁）。"
                     if zh else
-                    f"TPDM Volume 3 §{result['clause_range']} (p. {result['pdf_page_start']})."
+                    f"Design manual §{result['clause_range']} (p. {result['pdf_page_start']})."
                 )
     distinct = []
     for part in parts:

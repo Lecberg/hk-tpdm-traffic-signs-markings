@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 472" width="940" height="472" role="img" aria-label="TPDM Volume 3 two-stage SQLite FTS5 RAG pipeline diagram">
-  <title>TPDM Volume 3 RAG Pipeline</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 472" width="940" height="472" role="img" aria-label="Design Manual two-stage SQLite FTS5 RAG pipeline diagram">
+  <title>Design Manual RAG Pipeline</title>
   <defs>
     <style>
       text { font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif; }
@@ -22,7 +22,7 @@
   <rect x="1" y="1" width="938" height="470" rx="16" fill="#ffffff" stroke="#e3e7ee" stroke-width="1.5" />
 
   <!-- Header & Compact Legend -->
-  <text x="24" y="29" font-size="14.5" font-weight="700" fill="#141a24">TPDM Volume 3 RAG Pipeline</text>
+  <text x="24" y="29" font-size="14.5" font-weight="700" fill="#141a24">Design Manual RAG Pipeline</text>
   <text x="24" y="47" font-size="11.5" fill="#5c6675">Offline PDF indexing into read-only SQLite FTS5 · zero external vector database</text>
 
   <g transform="translate(556, 22)" font-size="11.5" fill="#5c6675">

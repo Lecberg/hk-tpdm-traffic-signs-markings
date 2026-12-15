@@ -59,7 +59,7 @@
     box.appendChild(el('h2', '', 'Assistant requires the local Docker edition'));
     box.appendChild(el('p', '',
       'The static edition serves the drawing gallery and interactive map directly in your browser. ' +
-      'Start the local Docker stack to chat with the AI assistant and query TPDM Volume 3 rules.'));
+      'Start the local Docker stack to chat with the AI assistant and check official design rules.'));
     var actions = el('div', 'assistant-agent-actions');
     var toGallery = el('a', 'assistant-link', 'Browse gallery');
     toGallery.href = 'index.html';
@@ -176,7 +176,7 @@
     var words = {
       en: {
         pageTitle: 'HK Traffic Signs Assistant',
-        subtitle: 'Ask about surveyed signs, compare places, or check TPDM Volume 3 rules',
+        subtitle: 'Ask about surveyed signs, compare places, or check design rules',
         assistantLabel: 'Assistant',
         records: 'surveyed records',
         incomplete: 'Incomplete data',
@@ -198,7 +198,7 @@
         request: 'Ask the assistant',
         refine: 'Follow up or ask another question',
         send: 'Send',
-        placeholder: 'Ask about surveyed signs, TPDM design rules, or compare places…',
+        placeholder: 'Ask about surveyed signs, design rules, or compare places…',
         examples: 'Examples',
         about: 'LangGraph · tool-calling agent',
         newChat: '+ New chat',
@@ -207,15 +207,15 @@
         memoryEphemeral: 'Conversation context stays in memory for this run. Restarting the backend clears it.',
         pickAbove: 'Choose a result above, or click a numbered pin on the map.',
         emptyTitle: 'How can I help with Hong Kong traffic signs?',
-        emptyBody: 'Count surveyed signs around any location, compare districts, download SVG/DXF drawings, or check TPDM Volume 3 design rules with citations.',
+        emptyBody: 'Count surveyed signs around any location, compare districts, download SVG/DXF drawings, or check official design rules with citations.',
         showOnMap: 'Show on map',
         hideMap: 'Hide map',
         viewDrawings: 'View in gallery',
-        tpdmSources: 'TPDM Volume 3 references',
+        tpdmSources: 'Manual references',
         openPdfPage: 'Open PDF',
         showExcerpt: 'Full clause text',
         diagrams: 'Diagrams',
-        tpdmNote: 'TPDM Volume 3 (Aug 2026) is a design framework; exercise professional judgement and check current legislation.',
+        tpdmNote: 'Source: Transport Planning and Design Manual (TPDM) Volume 3 (Aug 2026), a design framework — exercise professional judgement and check current legislation.',
         allSigns: 'All traffic signs',
         cancelSearch: 'Cancel search',
         dataNotes: 'Data notes',
@@ -246,7 +246,7 @@
         statuses: { complete: 'Complete', waiting: 'Your choice', working: 'Working', failed: 'Failed', cancelled: 'Cancelled' },
         starters: [
           { tag: 'Map count', text: 'Stop signs near Mong Kok within 500 metres' },
-          { tag: 'TPDM rules', text: 'When is a Stop sign justified over Give Way?' },
+          { tag: 'Design rules', text: 'When is a Stop sign justified over Give Way?' },
           { tag: 'Compare', text: 'Compare Stop signs near Mong Kok and Tsim Sha Tsui' },
           { tag: 'Markings', text: 'What road markings pair with TS 102?' },
           { tag: 'Area summary', text: 'Which sign is most common near Causeway Bay?' },
@@ -264,7 +264,7 @@
       },
       'zh-Hant': {
         pageTitle: '香港交通標誌助手',
-        subtitle: '查詢已測量交通標誌、比較地點，或查閱 TPDM 第三冊設計規則',
+        subtitle: '查詢已測量交通標誌、比較地點，或查閱設計規則',
         assistantLabel: '助手',
         records: '個已測量的標誌紀錄',
         incomplete: '資料不完整',
@@ -286,7 +286,7 @@
         request: '詢問助手',
         refine: '繼續追問或提出新問題',
         send: '傳送',
-        placeholder: '搜尋標誌、查詢 TPDM 設計規則或比較地點…',
+        placeholder: '搜尋標誌、查詢設計規則或比較地點…',
         examples: '例子',
         about: 'LangGraph · 工具調用代理',
         newChat: '+ 新對話',
@@ -295,15 +295,15 @@
         memoryEphemeral: '對話內容僅保留在此執行階段，重新啟動後端會清除。',
         pickAbove: '請選擇上方結果，或點擊地圖上的編號標記。',
         emptyTitle: '想查詢什麼香港交通標誌或設計規則？',
-        emptyBody: '你可以點算地點附近已測量的標誌、比較兩個區域、下載 SVG/DXF 圖紙，或查閱附條文出處的 TPDM 第三冊設計指引。',
+        emptyBody: '你可以點算地點附近已測量的標誌、比較兩個區域、下載 SVG/DXF 圖紙，或查閱附條文出處的官方設計指引。',
         showOnMap: '在地圖顯示',
         hideMap: '隱藏地圖',
         viewDrawings: '在圖庫查看',
-        tpdmSources: 'TPDM 第三冊參考條文',
+        tpdmSources: '設計手冊參考條文',
         openPdfPage: '開啟 PDF',
         showExcerpt: '完整條文',
         diagrams: '圖示',
-        tpdmNote: '《運輸策劃及設計手冊》第三冊（2026 年 8 月版）為設計參考框架，應用時請配合專業判斷及最新法例。',
+        tpdmNote: '資料來源：《運輸策劃及設計手冊》（TPDM）第三冊（2026 年 8 月版）；屬設計參考框架，應用時請配合專業判斷及最新法例。',
         allSigns: '全部交通標誌',
         cancelSearch: '取消搜尋',
         dataNotes: '資料說明',
@@ -334,7 +334,7 @@
         statuses: { complete: '完成', waiting: '等待選擇', working: '處理中', failed: '未完成', cancelled: '已取消' },
         starters: [
           { tag: '地點點算', text: '旺角 500 米內的停車標誌' },
-          { tag: 'TPDM 規則', text: '什麼情況下需要用停車標誌而不是讓路標誌？' },
+          { tag: '設計規則', text: '什麼情況下需要用停車標誌而不是讓路標誌？' },
           { tag: '區域比較', text: '比較旺角和尖沙咀 500 米內的停車標誌' },
           { tag: '路面標記', text: '讓路標誌（TS 102）要配咩路面標記？' },
           { tag: '區域統計', text: '銅鑼灣附近最常見的交通標誌是什麼？' },
