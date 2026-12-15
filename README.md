@@ -13,7 +13,7 @@ combining a LangGraph tool-calling agent, citation-backed manual RAG, inline spa
 ![LangGraph Agent](https://img.shields.io/badge/agent-LangGraph%20%2B%20FTS5%20RAG-0f5fd7)
 ![1,327 drawings](https://img.shields.io/badge/drawings-1%2C327-0f5fd7)
 
-**[Run the Assistant](#quick-start)** · **[Agent Loop](#agent-loop-framework)** · **[TPDM RAG System](#tpdm-volume-3-rag-mechanism)** · [Public Gallery](https://lecberg.github.io/hk-tpdm-traffic-signs-markings/) · [Public Map](https://lecberg.github.io/hk-tpdm-traffic-signs-markings/map.html) · [CLI Converter](#convert-your-own-files)
+**[Run the Assistant](#quick-start)** · **[Agent Loop](#agent-loop-framework)** · **[TPDM RAG System](#tpdm-volume-3-rag-mechanism)** · [Public Gallery](https://lecberg.github.io/hk-tpdm-traffic-signs-markings/) · [Public Map](https://lecberg.github.io/hk-tpdm-traffic-signs-markings/map.html) · [CLI Converter](#convert-your-own-files-svg2dxf)
 
 <br>
 
@@ -40,9 +40,9 @@ At the core of this project is a **full-page bilingual AI Assistant** (`English`
 | Module | Role in the Project | Runtime |
 | --- | --- | --- |
 | 💬 **[Assistant (`assistant.html`)](#the-assistant)** | Core AI workspace: multi-turn chat, TPDM Volume 3 RAG with citations, spatial sign counts, inline mini-maps, CAD downloads, and persistent session history sidebar. | Local Docker + model API key |
-| 🗺️ **[Map (`map.html`)](#companion-tools)** | Standalone full-screen map of ~157,000 surveyed sign locations with manual place/code search, draggable radius circle, and per-drawing breakdown. | Browser (public site or Docker) |
-| 🗂️ **[Gallery (`index.html`)](#companion-tools)** | Searchable catalog of 1,327 drawings (1,176 traffic signs, 151 road markings) with SVG and DXF downloads. | Browser (public site or Docker) |
-| 📐 **[`svg2dxf`](#convert-your-own-files)** | Python CLI converting custom SVG traffic drawings into clean, solid-fill AutoCAD DXF files. | Python 3.9+ |
+| 🗺️ **[Map (`map.html`)](#interactive-map)** | Standalone full-screen map of ~157,000 surveyed sign locations with manual place/code search, draggable radius circle, and per-drawing breakdown. | Browser (public site or Docker) |
+| 🗂️ **[Gallery (`index.html`)](#drawing-gallery)** | Searchable catalog of 1,327 drawings (1,176 traffic signs, 151 road markings) with SVG and DXF downloads. | Browser (public site or Docker) |
+| 📐 **[`svg2dxf`](#convert-your-own-files-svg2dxf)** | Python CLI converting custom SVG traffic drawings into clean, solid-fill AutoCAD DXF files. | Python 3.9+ |
 
 ---
 
@@ -52,7 +52,7 @@ At the core of this project is a **full-page bilingual AI Assistant** (`English`
 
 Ask location-based questions (*“Stop signs near Mong Kok within 500 metres”*, *“Make it 1 kilometre”*, *“Compare Stop signs near Mong Kok and Tsim Sha Tsui”*, or *“Which sign is most common near Causeway Bay?”*). Clicking **Show on map** expands an interactive Leaflet mini-map directly inside that answer card — keeping you in the chat thread — with zoom tiers (clusters, dots, SVG sign plates), **Re-center**, **Expand / Compact**, and an optional **Open in Map tab ↗** link.
 
-![Full-page Assistant tab showing persistent session history sidebar, Mong Kok 1 km Stop sign follow-up, embedded inline Leaflet mini-map, and TS_101 CAD downloads](docs/assistant-screenshot.png)
+![Full-page Assistant tab showing persistent session history sidebar, Mong Kok 1 km Stop sign follow-up, embedded inline Leaflet mini-map, and TS_101 CAD downloads](docs/assistant-inline-map.png)
 
 <sub>Follow-up turn inside a renamed, persisted session (<code>Mong Kok Stop Audit</code>): the assistant remembers the previous Mong Kok + <code>TS_101</code> context, expands to 1 km (36 surveyed records), opens an inline Leaflet mini-map right inside the response, and attaches SVG/DXF downloads.</sub>
 
@@ -60,7 +60,7 @@ Ask location-based questions (*“Stop signs near Mong Kok within 500 metres”*
 
 Ask design, siting, visibility, or sign/marking pairing questions in English or Traditional Chinese (*“When is a Stop sign justified over Give Way?”*, *“What road markings pair with TS 102?”*, *“讓路標誌要配咩路面標記？”*). Replies are compressed into scannable takeaways with verified section/table citations, followed by deterministic clause cards (with expandable full clause text and diagram page links) and structured tables.
 
-![Assistant answering a TPDM Volume 3 visibility rule question with concise bold bullets, clause citation card, and structured Table 2.3.2.1](docs/assistant-tpdm-screenshot.png)
+![Assistant answering a TPDM Volume 3 visibility rule question with concise bold bullets, clause citation card, and the full 5-row Table 2.3.2.1](docs/assistant-tpdm-qa.png)
 
 <sub>Answering “When is a Stop sign justified over Give Way?”: the reply cites verified handles expanded to <code>[TPDM §2.3.2.6–2.3.2.18, pp. 20–22]</code> and <code>[Table 2.3.2.1, p. 21]</code>, backed by clickable Transport Department PDF links and the structured 5-row visibility table.</sub>
 
@@ -102,23 +102,7 @@ The assistant runs on a bounded **LangGraph** state machine (`src/svg2dxf/server
 
 Rather than deploying an external vector database or heavy runtime embedding stack, TPDM RAG is built as a **zero-dependency, deterministic SQLite FTS5 hybrid retrieval pipeline** engineered specifically for structured regulatory manuals.
 
-```mermaid
-flowchart TB
-    subgraph Offline["Stage 1 — Offline Indexing (scripts/build_tpdm_index.py)"]
-        pdf["TPDM Volume 3 PDF<br/>(Aug 2026 · 764 pages)"] --> parse["PyMuPDF Parser<br/>Clauses + find_tables() +<br/>multiline stacked-row expansion"]
-        meta["site/index.json +<br/>data/sign-metadata.json"] --> enrich["Cross-Linker & Normalizer<br/>TS/RM catalog codes vs Cap. 374G TC codes<br/>+ bilingual sign terms + diagram pages"]
-        parse --> enrich
-        enrich --> db[("data/tpdm.sqlite (3.8 MB)<br/>clauses · tables · diagrams · clause_codes<br/>FTS5: clauses_fts · tables_fts")]
-    end
-
-    subgraph Online["Stage 2 — Runtime Retrieval & Grounding (read_only Docker)"]
-        q["User Query (EN / 中文)"] --> route["Agent Tool Calls<br/>search_tpdm → read_tpdm_section / get_tpdm_table"]
-        db -- "mode=ro&immutable=1<br/>(zero WAL/SHM writes)" --> ret["TpdmIndex (tpdm.py)<br/>Exact ID/Code Boost + Weighted FTS5 BM25<br/>+ min_token_hits=2 OR filter"]
-        route <--> ret
-        ret --> ev["Session Evidence Registry<br/>Opaque handles [c1], [t1] +<br/>neighbor section bundling"]
-        ev --> gate["Verify Gate → Finish<br/>Verified citations + structured UI cards +<br/>official td.gov.hk #page=N links"]
-    end
-```
+![TPDM Volume 3 two-stage SQLite FTS5 RAG pipeline: Stage 1 offline indexing into data/tpdm.sqlite and Stage 2 read-only runtime retrieval with opaque handles and grounded UI output](docs/tpdm-rag-pipeline.svg)
 
 ### Why This RAG Design Works Well for Technical Standards
 - **Structure-Preserving Parsing (`scripts/build_tpdm_index.py`):** Preserves numbered clause hierarchy (`1,638` clauses across all 7 chapters), governing topic codes, page ranges, and `436` diagram captions/pages. A custom `normalize_table_rows()` pass expands borderless stacked-line PDF tables (such as `Table 2.3.2.1`'s five speed/visibility rows) while keeping spanning remarks intact.
@@ -136,7 +120,7 @@ flowchart TB
 
 ## Quick Start
 
-### 1. Run with Docker (Recommended — Full Assistant, RAG & History)
+### Run with Docker (Recommended — Full Assistant, RAG & History)
 
 1. Install [Docker Desktop](https://www.docker.com/products/docker-desktop/) (or Docker Engine + Compose).
 2. Copy `.env.example` to `.env` and configure a model provider:
@@ -210,7 +194,7 @@ Both the **Gallery** and **Map** run inside Docker alongside the Assistant **and
 
 Explore ~157,000 surveyed Transport Department traffic signs across Hong Kong. Filter by drawing code (`TS101`), search any place with a draggable search radius (`250 m – 5 km`), right-click anywhere to inspect nearby signs, or type a natural-language question to jump straight into the Assistant.
 
-[![Interactive map showing 2,080 surveyed signs within 500 m of Mong Kok and per-drawing breakdown](docs/map-current-screenshot.png)](https://lecberg.github.io/hk-tpdm-traffic-signs-markings/map.html)
+[![Interactive map showing 2,080 surveyed signs within 500 m of Mong Kok and per-drawing breakdown](docs/map-overview.png)](https://lecberg.github.io/hk-tpdm-traffic-signs-markings/map.html)
 
 ### Drawing Gallery
 
@@ -218,7 +202,7 @@ Explore ~157,000 surveyed Transport Department traffic signs across Hong Kong. F
 
 Browse and search all **1,327** Hong Kong TPDM drawings (1,176 traffic signs and 151 road markings) by code, view surveyed map counts per sign, and download crisp **SVG** or AutoCAD-ready **DXF** files.
 
-[![Gallery of Hong Kong TPDM traffic sign drawings with SVG and DXF download buttons](docs/gallery-screenshot.png)](https://lecberg.github.io/hk-tpdm-traffic-signs-markings/)
+[![Gallery of Hong Kong TPDM traffic sign drawings with SVG and DXF download buttons](docs/gallery-overview.png)](https://lecberg.github.io/hk-tpdm-traffic-signs-markings/)
 
 ### Convert Your Own Files (`svg2dxf`)
 
