@@ -99,7 +99,7 @@ def test_verify_rejects_invalid_handle_and_missing_citation():
     turn = start(client, "Where should a Stop sign be placed?").json["turn"]
     assert turn["status"] == "complete"
     assert model.calls == 3
-    assert "TPDM Volume 3 §2.3.2.6" in turn["answer"]
+    assert "Design manual §2.3.2.6" in turn["answer"]
     assert "used the standard summary" in turn["trace"][-1]["detail"]
     # Fallback still attaches the real fetched TPDM card
     assert tpdm_blocks(turn)[0]["items"][0]["clause_id"] == "2.3.2.6"
@@ -108,12 +108,12 @@ def test_verify_rejects_invalid_handle_and_missing_citation():
 def test_zero_hit_tpdm_search_allows_clean_abstention():
     client, model = client_for(
         tools(call("search_tpdm", query="helicopter landing pad clearance", chapter="ALL", code="")),
-        say("Helicopter landing pad rules are not covered in TPDM Volume 3."),
+        say("Helicopter landing pad rules are not covered in the design manual."),
     )
     turn = start(client, "What are the TPDM rules for helicopter landing pads?").json["turn"]
     assert turn["status"] == "complete"
     assert model.calls == 2
-    assert "not covered in TPDM Volume 3" in turn["answer"]
+    assert "not covered in the design manual" in turn["answer"]
     assert "numbers checked" in turn["trace"][-1]["detail"]
 
 
