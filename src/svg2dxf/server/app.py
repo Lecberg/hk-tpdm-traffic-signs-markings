@@ -19,9 +19,14 @@ from .catalog import Catalog, normalize_code
 from .geo import MapData
 from .places import PlaceLookup
 from .presentation import present
+from .session_store import SessionStore, new_memory
+from .tpdm import TpdmIndex
 
 TTL = 3600
 MAX_SESSIONS = 100
+MAX_SAVED_SESSIONS = 200
+MAX_HISTORY_TURNS = 20
+SESSION_ID_RE = re.compile(r"^[A-Za-z0-9_-]{8,64}$")
 HK = (22.1, 113.8, 22.65, 114.5)
 
 
@@ -54,10 +59,12 @@ def _payload():
     return data
 
 
-def create_app(site_dir=None, data_dir=None, provider=None):
+def create_app(site_dir=None, data_dir=None, provider=None, session_db=None):
     root = Path(__file__).resolve().parents[3]
     site = Path(site_dir or os.environ.get("SVG_CAD_SITE", root / "site"))
     data = Path(data_dir or os.environ.get("SVG_CAD_DATA", root / "data"))
+    db_path = session_db if session_db is not None else (os.environ.get("SVG_CAD_SESSION_DB", "").strip() or None)
+    session_store = SessionStore(db_path)
     catalog = Catalog(site, data / "sign-metadata.json")
     map_data = MapData(site / "map-data")
     places = json.loads((data / "places.json").read_text(encoding="utf-8"))
@@ -76,6 +83,7 @@ def create_app(site_dir=None, data_dir=None, provider=None):
     ):
         raise ValueError("place index contains an invalid entry")
     place_lookup = PlaceLookup(places)
+    tpdm_index = TpdmIndex.open_optional(data / "tpdm.sqlite")
     app = Flask(__name__)
     app.config["MAX_CONTENT_LENGTH"] = 64 * 1024
     sessions = {}
@@ -88,7 +96,13 @@ def create_app(site_dir=None, data_dir=None, provider=None):
     if provider and hasattr(provider, "complete"):
         from .search_agent import SearchAgent
         from .tools import Toolbox
-        search_agent = SearchAgent(provider, Toolbox(catalog, place_lookup, lambda args: map_query(args)))
+        search_agent = SearchAgent(
+            provider,
+            Toolbox(catalog, place_lookup, lambda args: map_query(args), tpdm_index=tpdm_index),
+        )
+
+    def valid_session_id(sid):
+        return isinstance(sid, str) and bool(SESSION_ID_RE.fullmatch(sid))
 
     def expire():
         now = time.time()
@@ -97,32 +111,58 @@ def create_app(site_dir=None, data_dir=None, provider=None):
                    if now - state["seen"] > TTL and not state["lock"].locked()]
             for sid in old:
                 forget(sessions.pop(sid))
+                if not session_store.persistent:
+                    session_store.delete_session(sid)
 
     def forget(state):
         if search_agent:
             for turn in state["agent_turns"]:
-                search_agent.forget(turn["thread_id"])
+                if turn.get("thread_id"):
+                    search_agent.forget(turn["thread_id"])
 
-    def new_memory():
-        return {"places": {}, "current": None, "turns": []}
+    def hydrate_locked(sid):
+        if not valid_session_id(sid):
+            return None
+        if sid in sessions:
+            state = sessions[sid]
+            state["seen"] = time.time()
+            return state
+        loaded = session_store.get_session(sid, max_turns=MAX_HISTORY_TURNS)
+        if loaded is None:
+            return None
+        state = {
+            "seen": time.time(),
+            "agent_turns": loaded["turns"],
+            "agent_memory": loaded["memory"],
+            "agent_requests": {},
+            "lock": threading.Lock(),
+            "request_times": [],
+        }
+        sessions[sid] = state
+        return state
 
-    def session(create=True):
+    def session(create=True, sid_override=None):
         expire()
-        sid = request.cookies.get("svgcad_session")
+        sid = sid_override if sid_override is not None else request.cookies.get("svgcad_session")
         with session_lock:
-            if sid in sessions:
-                state = sessions[sid]
-                state["seen"] = time.time()
-                g.session_id = sid
-                return sid, state, False
+            if sid:
+                state = hydrate_locked(sid)
+                if state is not None:
+                    g.session_id = sid
+                    return sid, state, False
             if not create:
                 raise ApiError("not_found", "No active session was found", 404)
-            if len(sessions) >= MAX_SESSIONS:
+            if session_store.count_recent(time.time() - TTL) >= MAX_SESSIONS:
                 raise ApiError("busy", "Too many active sessions. Try later.", 503)
             sid = secrets.token_urlsafe(24)
-            state = {"seen": time.time(), "agent_turns": [], "agent_memory": new_memory(),
+            now = time.time()
+            state = {"seen": now, "agent_turns": [], "agent_memory": new_memory(),
                      "agent_requests": {}, "lock": threading.Lock(), "request_times": []}
+            session_store.create_session(sid, now=now)
             sessions[sid] = state
+            if session_store.persistent:
+                busy_ids = [s for s, st in sessions.items() if st["lock"].locked()]
+                session_store.prune_oldest(MAX_SAVED_SESSIONS, TTL, exclude_ids=busy_ids)
             g.session_id = sid
             return sid, state, True
 
@@ -131,7 +171,7 @@ def create_app(site_dir=None, data_dir=None, provider=None):
         host = request.host.split(":")[0].lower()
         if host not in ("localhost", "127.0.0.1"):
             raise ApiError("invalid_host", "Use localhost to access this service", 403)
-        if request.method in ("POST", "PUT", "DELETE"):
+        if request.method in ("POST", "PUT", "PATCH", "DELETE"):
             origin = request.headers.get("Origin")
             if origin and urlsplit(origin).netloc.lower() != request.host.lower():
                 raise ApiError("invalid_origin", "Request must come from this website", 403)
@@ -168,13 +208,40 @@ def create_app(site_dir=None, data_dir=None, provider=None):
     def capabilities():
         coverage = catalog.search("", 1)["coverage"]
         from .search_agent import MAX_MODEL_CALLS, MAX_TOOL_CALLS
-        return jsonify(api_version=1, version="0.3.0", provider=provider_name if provider else None,
+        return jsonify(api_version=1, version="0.4.0", provider=provider_name if provider else None,
                        configured_provider=provider_name, model=model if provider else None,
-                       features={"search": True, "map_query": True, "search_agent": bool(search_agent)},
+                       features={"search": True, "map_query": True,
+                                 "search_agent": bool(search_agent),
+                                 "tpdm_qa": bool(search_agent and tpdm_index)},
+                       tpdm=tpdm_index.info() if tpdm_index else None,
                        agent={"framework": "LangGraph", "loop": "tool-calling",
                               "max_model_calls": MAX_MODEL_CALLS, "max_tool_calls": MAX_TOOL_CALLS,
-                              "storage": "in-memory", "survives_restart": False},
+                              "storage": "sqlite" if session_store.persistent else "in-memory",
+                              "survives_restart": session_store.persistent},
                        metadata_coverage=coverage, places=len(places), session_ttl_seconds=TTL)
+
+    @app.get("/api/tpdm/search")
+    def tpdm_search():
+        if not tpdm_index:
+            raise ApiError("tpdm_unavailable", "TPDM Volume 3 index is not available", 503)
+        query = request.args.get("q", "").strip()[:160]
+        if not query:
+            raise ApiError("invalid_argument", "Enter a TPDM search query")
+        chapter = request.args.get("chapter", "ALL").strip().upper()
+        if chapter not in ("ALL", "1", "2", "3", "4", "5", "6", "7"):
+            raise ApiError("invalid_argument", "chapter must be ALL or 1 through 7")
+        code = request.args.get("code", "").strip()[:24]
+        limit = _int(request.args.get("limit", 8), "limit", 1, 20)
+        return jsonify(tpdm_index.search(query, chapter=chapter, code=code, limit=limit))
+
+    @app.get("/api/tpdm/tables/<path:table_id>")
+    def tpdm_table(table_id):
+        if not tpdm_index:
+            raise ApiError("tpdm_unavailable", "TPDM Volume 3 index is not available", 503)
+        table = tpdm_index.get_table(table_id)
+        if not table:
+            raise ApiError("not_found", "That TPDM table is not in the index", 404)
+        return jsonify(table)
 
     @app.get("/api/signs")
     def signs():
@@ -240,8 +307,8 @@ def create_app(site_dir=None, data_dir=None, provider=None):
         if not isinstance(raw, dict) or set(raw) - {"page", "map_point", "scope"}:
             raise ApiError("invalid_argument", "Invalid page context")
         page = raw.get("page")
-        if page not in ("gallery", "map"):
-            raise ApiError("invalid_argument", "Page must be gallery or map")
+        if page not in ("gallery", "map", "assistant"):
+            raise ApiError("invalid_argument", "Page must be gallery, map, or assistant")
         context = {"page": page}
         point = raw.get("map_point")
         if point is not None:
@@ -280,9 +347,84 @@ def create_app(site_dir=None, data_dir=None, provider=None):
                 raise ApiError("turn_in_progress", "Wait for the current assistant request", 409)
             state = sessions.pop(sid, None)
         if state:
+            for turn in state["agent_turns"]:
+                if turn.get("status") == "waiting":
+                    turn.update(status="cancelled", pending=None, answer="Search cancelled.")
+                    session_store.save_turn(sid, turn, state["agent_memory"])
             forget(state)
         response = jsonify(status="reset")
         response.delete_cookie("svgcad_session", path="/api")
+        return response
+
+    @app.get("/api/sessions")
+    def list_saved_sessions():
+        query = request.args.get("q", "").strip()[:120]
+        active = request.cookies.get("svgcad_session")
+        active_id = active if (valid_session_id(active) and session_store.exists(active)) else None
+        return jsonify(
+            sessions=session_store.list_sessions(query=query, limit=MAX_SAVED_SESSIONS),
+            active_id=active_id,
+            persistent=session_store.persistent,
+        )
+
+    @app.get("/api/sessions/<session_id>")
+    def load_saved_session(session_id):
+        if not valid_session_id(session_id):
+            raise ApiError("invalid_argument", "Invalid session ID")
+        with session_lock:
+            state = hydrate_locked(session_id)
+            if state is None:
+                raise ApiError("not_found", "That conversation was not found", 404)
+            loaded = session_store.get_session(session_id, max_turns=MAX_HISTORY_TURNS)
+            turns = [public_agent_turn(turn) for turn in state["agent_turns"]]
+            g.session_id = session_id
+        return jsonify(session=loaded["session"], turns=turns)
+
+    @app.patch("/api/sessions/<session_id>")
+    def rename_saved_session(session_id):
+        if not valid_session_id(session_id):
+            raise ApiError("invalid_argument", "Invalid session ID")
+        args = _payload()
+        title = args.get("title")
+        clean = " ".join(title.split()).strip() if isinstance(title, str) else ""
+        if not 1 <= len(clean) <= 120:
+            raise ApiError("invalid_argument", "Title must be 1–120 characters")
+        updated = session_store.rename_session(session_id, clean)
+        if updated is None:
+            raise ApiError("not_found", "That conversation was not found", 404)
+        return jsonify(session=updated)
+
+    @app.delete("/api/sessions/<session_id>")
+    def delete_saved_session(session_id):
+        if not valid_session_id(session_id):
+            raise ApiError("invalid_argument", "Invalid session ID")
+        with session_lock:
+            state = sessions.get(session_id)
+            if state and state["lock"].locked():
+                raise ApiError("turn_in_progress", "Wait for the current assistant request", 409)
+            state = sessions.pop(session_id, None)
+        if state:
+            forget(state)
+        deleted = session_store.delete_session(session_id)
+        if not deleted:
+            raise ApiError("not_found", "That conversation was not found", 404)
+        response = jsonify(status="deleted", id=session_id)
+        if request.cookies.get("svgcad_session") == session_id:
+            response.delete_cookie("svgcad_session", path="/api")
+        return response
+
+    @app.delete("/api/sessions")
+    def clear_saved_sessions():
+        with session_lock:
+            busy_ids = {sid for sid, st in sessions.items() if st["lock"].locked()}
+            to_drop = [sid for sid in list(sessions) if sid not in busy_ids]
+            dropped_states = [sessions.pop(sid) for sid in to_drop]
+        for state in dropped_states:
+            forget(state)
+        deleted = session_store.clear_all(exclude_ids=busy_ids)
+        response = jsonify(status="cleared", deleted=deleted)
+        if request.cookies.get("svgcad_session") not in busy_ids:
+            response.delete_cookie("svgcad_session", path="/api")
         return response
 
     def current_search(memory, context):
@@ -307,6 +449,7 @@ def create_app(site_dir=None, data_dir=None, provider=None):
 
     def remember(memory, turn, learned):
         memory["places"] = learned["places"]
+        memory["evidence"] = learned.get("evidence", {})
         if learned["current"]:
             memory["current"] = learned["current"]
         memory["turns"] = (memory["turns"] + [{"message": turn["message"], "answer": turn["answer"]}])[-4:]
@@ -340,7 +483,7 @@ def create_app(site_dir=None, data_dir=None, provider=None):
             request_id = ""
         if not request_id or raw_id.lower() != request_id:
             raise ApiError("invalid_argument", "request_id must be a standard UUID")
-        _, state, _ = session()
+        sid, state, _ = session()
         if not state["lock"].acquire(blocking=False):
             raise ApiError("turn_in_progress", "Wait for the current assistant request", 429)
         slot = False
@@ -387,10 +530,13 @@ def create_app(site_dir=None, data_dir=None, provider=None):
                         "status": "working", "answer": "", "blocks": [], "actions": [],
                         "pending": None, "trace": [], "search": {}}
                 state["agent_turns"].append(turn)
-                while len(state["agent_turns"]) > 8:
-                    search_agent.forget(state["agent_turns"].pop(0)["thread_id"])
+                while len(state["agent_turns"]) > MAX_HISTORY_TURNS:
+                    old_turn = state["agent_turns"].pop(0)
+                    if old_turn.get("thread_id"):
+                        search_agent.forget(old_turn["thread_id"])
             if operation == "cancel":
-                search_agent.forget(turn["thread_id"])
+                if turn.get("thread_id"):
+                    search_agent.forget(turn["thread_id"])
                 turn.update(status="cancelled", pending=None, answer="Search cancelled.")
             else:
                 turn["status"] = "working"
@@ -409,13 +555,16 @@ def create_app(site_dir=None, data_dir=None, provider=None):
                         remember(state["agent_memory"], turn, learned)
                 except (ValueError, TimeoutError) as error:
                     turn.update(status="failed", pending=None, answer=str(error)[:200])
-                    search_agent.forget(turn["thread_id"])
+                    if turn.get("thread_id"):
+                        search_agent.forget(turn["thread_id"])
                 except Exception:
                     app.logger.exception("Search agent failed")
                     turn.update(status="failed", pending=None,
                                 answer="The agent could not finish. Manual search is still available.")
-                    search_agent.forget(turn["thread_id"])
-            response = {"turn": public_agent_turn(turn)}
+                    if turn.get("thread_id"):
+                        search_agent.forget(turn["thread_id"])
+            session_meta = session_store.save_turn(sid, turn, state["agent_memory"])
+            response = {"turn": public_agent_turn(turn), "session": session_meta}
             state["agent_requests"][request_id] = json.loads(json.dumps(response))
             while len(state["agent_requests"]) > 64:
                 state["agent_requests"].pop(next(iter(state["agent_requests"])))

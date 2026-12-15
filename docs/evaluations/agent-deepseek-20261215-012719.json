@@ -1,0 +1,110 @@
+{
+ "checked_at": "2026-12-14T17:27:19.428888+00:00",
+ "provider": "deepseek",
+ "model": "deepseek-flash",
+ "summary": {
+  "en": "4/4",
+  "zh-Hant": "2/2",
+  "model_reply_kept": "6/6"
+ },
+ "cases": [
+  {
+   "case": 1,
+   "message": "Stop signs near Mong Kok within 500 metres",
+   "language": "en",
+   "pass": true,
+   "problems": [],
+   "model_calls": 3,
+   "seconds": 1.9,
+   "reply_checked": true,
+   "tools": [
+    "resolve_place",
+    "search_signs",
+    "find_nearby_signs",
+    "reply"
+   ],
+   "answer": "Within 500 metres of Mong Kok there are 10 surveyed Stop sign records (TS_101) — counts are surveyed records, not necessarily unique physical signs."
+  },
+  {
+   "case": 1,
+   "message": "Make it 1 kilometre",
+   "language": "en",
+   "pass": true,
+   "problems": [],
+   "model_calls": 2,
+   "seconds": 0.9,
+   "reply_checked": true,
+   "tools": [
+    "find_nearby_signs",
+    "reply"
+   ],
+   "answer": "Within 1 kilometre of Mong Kok there are 36 surveyed Stop sign records (TS_101) — counts are surveyed records, not necessarily unique physical signs."
+  },
+  {
+   "case": 3,
+   "message": "Compare Stop signs near Mong Kok and Tsim Sha Tsui",
+   "language": "en",
+   "pass": true,
+   "problems": [],
+   "model_calls": 3,
+   "seconds": 2.0,
+   "reply_checked": true,
+   "tools": [
+    "search_signs",
+    "resolve_place",
+    "resolve_place",
+    "find_nearby_signs",
+    "find_nearby_signs",
+    "reply"
+   ],
+   "answer": "Within 0.5 km of each place, there are 10 surveyed Stop sign (TS_101) records near Mong Kok and 3 near Tsim Sha Tsui. These are surveyed records, not necessarily unique physical signs. Let me know if you'd like a different radius."
+  },
+  {
+   "case": 5,
+   "message": "Show drawing RM1001",
+   "language": "en",
+   "pass": true,
+   "problems": [],
+   "model_calls": 2,
+   "seconds": 0.9,
+   "reply_checked": true,
+   "tools": [
+    "get_sign",
+    "reply"
+   ],
+   "answer": "Drawing RM1001 is a road-marking (RM) drawing in the catalog; its download card (DXF and SVG) is shown in the panel."
+  },
+  {
+   "case": 13,
+   "message": "旺角500米內的停車標誌",
+   "language": "zh-Hant",
+   "pass": true,
+   "problems": [],
+   "model_calls": 4,
+   "seconds": 2.4,
+   "reply_checked": true,
+   "tools": [
+    "resolve_place",
+    "search_signs",
+    "find_nearby_signs",
+    "reply"
+   ],
+   "answer": "旺角500米範圍內有10條已調查的「停車」標誌（TS_101）記錄。"
+  },
+  {
+   "case": 13,
+   "message": "改為一公里",
+   "language": "zh-Hant",
+   "pass": true,
+   "problems": [],
+   "model_calls": 2,
+   "seconds": 1.1,
+   "reply_checked": true,
+   "tools": [
+    "find_nearby_signs",
+    "reply"
+   ],
+   "answer": "旺角1公里範圍內有36條已調查的「停車」標誌（TS_101）記錄。"
+  }
+ ]
+}

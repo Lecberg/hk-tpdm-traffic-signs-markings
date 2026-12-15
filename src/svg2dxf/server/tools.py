@@ -1,11 +1,11 @@
 """The lookups the search agent's model can call, and their guardrails.
 
-The model never passes coordinates. ``resolve_place`` gives each place a
-handle such as ``p1``, and ``find_nearby_signs`` only accepts handles that
-were issued in this session, plus ``current`` (the search now on the map)
-and ``map_point`` (the selected pin or the map centre) when the page sent
-them. A bad argument comes back to the model as an error it can fix; it
-never fails the turn.
+The model never passes coordinates or invents TPDM citations. ``resolve_place``
+gives each place a handle such as ``p1``, and ``find_nearby_signs`` only accepts
+handles issued in this session (plus ``current`` and ``map_point``). Likewise,
+TPDM tools register fetched clauses and tables under session handles ``c1`` and
+``t1`` so every citation can be verified deterministically. A bad argument comes
+back to the model as an error it can fix; it never fails the turn.
 """
 
 import json
@@ -13,6 +13,7 @@ import math
 import re
 
 from .catalog import normalize_code, normalize_text
+from .tpdm import normalize_table_id, normalize_tpdm_code
 
 MAX_CHOICES = 10
 CODE = re.compile(r"(TS|RM)[\s_-]?\d+[A-Z]?", re.I)
@@ -26,7 +27,7 @@ def _function(name, description, properties, required):
                        "required": required, "additionalProperties": False}}}
 
 
-TOOLS = [
+BASE_TOOLS = [
     _function("search_signs",
               "Search the drawing catalog by code (TS101, RM1001) or by a short reviewed name "
               "such as 'Stop' or 'No entry' (English or Chinese). Only about 100 drawings have "
@@ -60,7 +61,34 @@ TOOLS = [
               ["codes"]),
 ]
 
-TOOL_NAMES = [tool["function"]["name"] for tool in TOOLS]
+TPDM_TOOLS = [
+    _function("search_tpdm",
+              "Search Hong Kong TPDM Volume 3 (Traffic Signs and Road Markings, August 2026) "
+              "for design rules, siting criteria, mounting sizes, or paired signs and road markings. "
+              "Use concise English engineering keywords (or a TS/RM code). Returns handles like c1 "
+              "and matching table IDs.",
+              {"query": {"type": "string", "description": "Concise English keywords, clause number, or sign name."},
+               "chapter": {"type": "string", "enum": ["ALL", "1", "2", "3", "4", "5", "6", "7"],
+                           "description": "Filter by chapter 1-7, or ALL if unspecified."},
+               "code": {"type": "string", "description": "Optional sign/marking code such as TS101 or RM1013, or empty."}},
+              ["query", "chapter", "code"]),
+    _function("read_tpdm_section",
+              "Read the full verbatim TPDM Volume 3 text for a clause or subsection (such as '2.3.2.6' "
+              "or '6.3'), optionally including neighboring clauses on the same topic, plus all "
+              "cross-referenced tables, diagrams, and TS/RM codes. Returns a handle like c2.",
+              {"section_id": {"type": "string", "description": "Clause or subsection number such as '2.3.2.6' or '5.3.2'."},
+               "include_neighbors": {"type": "boolean",
+                                     "description": "True to include adjacent clauses on the same sign or topic."}},
+              ["section_id", "include_neighbors"]),
+    _function("get_tpdm_table",
+              "Read a structured TPDM Volume 3 table by ID (such as 'Table 2.3.2.1' or '2.2.2.1'), "
+              "returning exact column headers, rows, and remarks under a handle like t1.",
+              {"table_id": {"type": "string", "description": "Table ID such as 'Table 2.3.2.1'."}},
+              ["table_id"]),
+]
+
+TOOLS = list(BASE_TOOLS)
+TOOL_NAMES = [tool["function"]["name"] for tool in BASE_TOOLS + TPDM_TOOLS]
 
 
 class ToolError(Exception):
@@ -72,12 +100,13 @@ class Outcome:
 
     ``model`` is the compact view the model reads, ``cards`` the full results
     for the panel, ``pending`` a choice the user must make first, ``places``
-    the place registry after the call, and ``detail`` one line for the trace.
+    and ``evidence`` the session registries after the call, and ``detail`` one
+    line for the trace.
     """
 
-    def __init__(self, model=None, cards=(), pending=None, places=None, detail=""):
+    def __init__(self, model=None, cards=(), pending=None, places=None, evidence=None, detail=""):
         self.model, self.cards, self.pending = model, list(cards), pending
-        self.places, self.detail = places, detail
+        self.places, self.evidence, self.detail = places, evidence, detail
 
 
 def place_brief(place):
@@ -101,6 +130,21 @@ def register(places, item):
     return {**places, pid: item}, pid
 
 
+def register_evidence(evidence, item):
+    """Add a TPDM clause or table to the session registry under handle cN or tN."""
+    prefix = "t" if item.get("kind") == "table" else "c"
+    key = item.get("key")
+    for handle, known in evidence.items():
+        if handle.startswith(prefix) and known.get("key") == key:
+            # Update in place if we upgraded a single-clause snippet to a full section bundle
+            if len(item.get("text", "")) > len(known.get("text", "")):
+                return {**evidence, handle: {**item, "handle": handle}}, handle
+            return evidence, handle
+    taken = [int(h[1:]) for h in evidence if re.fullmatch(prefix + r"\d+", h)]
+    handle = prefix + str(max(taken, default=0) + 1)
+    return {**evidence, handle: {**item, "handle": handle}}, handle
+
+
 def _allowed(args, keys):
     extra = sorted(set(args) - set(keys))
     if extra:
@@ -119,27 +163,43 @@ def _text(args, key, limit=120):
 
 
 class Toolbox:
-    def __init__(self, catalog, place_lookup, map_query):
+    def __init__(self, catalog, place_lookup, map_query, tpdm_index=None):
         self.catalog = catalog
         self.place_lookup = place_lookup
         self.map_query = map_query
-        self.handlers = {"search_signs": self._search_signs, "get_sign": self._get_sign,
-                         "resolve_place": self._resolve_place,
-                         "find_nearby_signs": self._find_nearby_signs,
-                         "choose_drawing": self._choose_drawing}
+        self.tpdm_index = tpdm_index
+        self.handlers = {
+            "search_signs": self._search_signs,
+            "get_sign": self._get_sign,
+            "resolve_place": self._resolve_place,
+            "find_nearby_signs": self._find_nearby_signs,
+            "choose_drawing": self._choose_drawing,
+        }
+        if tpdm_index is not None:
+            self.handlers.update({
+                "search_tpdm": self._search_tpdm,
+                "read_tpdm_section": self._read_tpdm_section,
+                "get_tpdm_table": self._get_tpdm_table,
+            })
 
-    def run(self, name, raw_arguments, places, remaining=None):
+    @property
+    def tools(self):
+        return BASE_TOOLS + TPDM_TOOLS if self.tpdm_index is not None else list(BASE_TOOLS)
+
+    def run(self, name, raw_arguments, places, remaining=None, evidence=None):
+        evidence = {} if evidence is None else evidence
         try:
             handler = self.handlers.get(name)
             if not handler:
-                raise ToolError(f"Unknown tool {name!r}. Use one of: {', '.join(TOOL_NAMES)}.")
+                available = ", ".join(self.handlers)
+                raise ToolError(f"Unknown tool {name!r}. Use one of: {available}.")
             try:
                 args = json.loads(raw_arguments) if str(raw_arguments or "").strip() else {}
             except (TypeError, ValueError):
                 raise ToolError("Arguments must be a JSON object.")
             if not isinstance(args, dict):
                 raise ToolError("Arguments must be a JSON object.")
-            return handler(args, places, remaining)
+            return handler(args, places, remaining, evidence)
         except ToolError as error:
             return Outcome({"error": str(error)}, detail="Error: " + str(error))
 
@@ -162,7 +222,7 @@ class Toolbox:
             raise ToolError(f"{code.strip()} is not in the catalog. Never guess codes; search first.")
         return detail
 
-    def _search_signs(self, args, places, remaining):
+    def _search_signs(self, args, places, remaining, evidence):
         _allowed(args, ("query", "category"))
         query = _text(args, "query")
         category = args.get("category", "ALL")
@@ -184,13 +244,13 @@ class Toolbox:
         return Outcome(model, [{"tool": "search_signs", "result": result}],
                        detail=f'{result["matched_total"]} drawing(s) for "{query}"')
 
-    def _get_sign(self, args, places, remaining):
+    def _get_sign(self, args, places, remaining, evidence):
         _allowed(args, ("code",))
         detail = self._detail(args.get("code"))
         model = {**self._sign_brief(detail), "downloads": sorted(detail["downloads"])}
         return Outcome(model, [{"tool": "get_sign", "result": detail}], detail="Drawing " + detail["code"])
 
-    def _choose_drawing(self, args, places, remaining):
+    def _choose_drawing(self, args, places, remaining, evidence):
         _allowed(args, ("codes",))
         codes = args.get("codes")
         if not isinstance(codes, list) or not 2 <= len(codes) <= 8:
@@ -209,7 +269,7 @@ class Toolbox:
 
     # -- places and the map ---------------------------------------------------
 
-    def _resolve_place(self, args, places, remaining):
+    def _resolve_place(self, args, places, remaining, evidence):
         _allowed(args, ("query",))
         query = _text(args, "query")
         try:
@@ -239,7 +299,7 @@ class Toolbox:
                                 "choices": choices},
                        detail=f'"{query}" → {len(choices)} places; waiting for your choice')
 
-    def _find_nearby_signs(self, args, places, remaining):
+    def _find_nearby_signs(self, args, places, remaining, evidence):
         _allowed(args, ("place_id", "radius_km", "code"))
         pid = args.get("place_id")
         if not isinstance(pid, str) or pid not in places:
@@ -279,6 +339,178 @@ class Toolbox:
             [{"tool": "find_nearby_signs", "result": result}]
         label = f'{result["matched_total"]} records within {radius} km of {place.get("name_en", pid)}'
         return Outcome(model, cards, detail=label + (f", {drawing['code']}" if drawing else ""))
+
+    # -- TPDM Volume 3 RAG ----------------------------------------------------
+
+    def _search_tpdm(self, args, places, remaining, evidence):
+        _allowed(args, ("query", "chapter", "code"))
+        query = _text(args, "query", limit=160)
+        chapter = str(args.get("chapter", "ALL")).strip().upper()
+        if chapter not in ("ALL", "1", "2", "3", "4", "5", "6", "7"):
+            raise ToolError("chapter must be ALL or 1 through 7.")
+        raw_code = (args.get("code") or "").strip()
+        norm_code = ""
+        if raw_code:
+            norm_code = normalize_tpdm_code(raw_code)
+            if not norm_code:
+                raise ToolError("code must be a valid TS/RM code such as TS101 or RM1013, or empty.")
+
+        found = self.tpdm_index.search(query, chapter=chapter, code=norm_code, limit=5)
+        reg = dict(evidence)
+        compact = []
+        registered_items = []
+        for cl in found["results"]:
+            ev = {
+                "kind": "clause",
+                "key": "clause:" + cl["clause_id"],
+                "clause_id": cl["clause_id"],
+                "clause_range": cl["clause_id"],
+                "clause_ids": [cl["clause_id"]],
+                "chapter": cl["chapter"],
+                "chapter_title": cl["chapter_title"],
+                "subsection": cl["subsection"],
+                "subsection_title": cl["subsection_title"],
+                "pdf_page_start": cl["pdf_page_start"],
+                "pdf_page_end": cl["pdf_page_end"],
+                "edition": cl["edition"],
+                "source_url": cl["source_url"],
+                "snippet": cl["snippet"],
+                "text": cl["text"],
+                "codes": cl["codes"],
+                "catalog_codes": cl["catalog_codes"],
+                "tc_codes": cl["tc_codes"],
+                "referenced_tables": cl["referenced_tables"],
+                "referenced_diagrams": cl["referenced_diagrams"],
+                "section_refs": cl["section_refs"],
+                "chapter_refs": cl["chapter_refs"],
+            }
+            reg, handle = register_evidence(reg, ev)
+            registered_items.append(reg[handle])
+            entry = {
+                "handle": handle,
+                "clause_id": cl["clause_id"],
+                "chapter": cl["chapter"],
+                "subsection_title": cl["subsection_title"],
+                "pdf_page": cl["pdf_page_start"],
+                "snippet": cl["snippet"],
+            }
+            if cl["catalog_codes"]:
+                entry["catalog_codes"] = cl["catalog_codes"]
+            if cl["referenced_tables"]:
+                entry["referenced_tables"] = cl["referenced_tables"]
+            if cl["referenced_diagrams"]:
+                entry["referenced_diagrams"] = [d["diagram_id"] for d in cl["referenced_diagrams"]]
+            if cl["section_refs"]:
+                entry["section_refs"] = cl["section_refs"]
+            if cl["chapter_refs"]:
+                entry["chapter_refs"] = cl["chapter_refs"]
+            compact.append(entry)
+
+        model = {
+            "query": query,
+            "chapter": chapter,
+            "edition": found["edition"],
+            "matched_total": found["matched_total"],
+            "results": compact,
+            "tables": found["tables"],
+        }
+        if not compact and not found["tables"]:
+            model["note"] = ("No TPDM Volume 3 passage matched. Try different English terms or a sign code, "
+                             "or explain that this topic is not covered in TPDM Volume 3.")
+        cards = [{"tool": "search_tpdm", "result": {"query": query, "edition": found["edition"],
+                                                    "matched_total": found["matched_total"],
+                                                    "items": registered_items, "tables": found["tables"]}}]
+        detail = f'{found["matched_total"]} TPDM clause(s) for "{query}"'
+        if found["tables"]:
+            detail += f', {len(found["tables"])} table(s)'
+        return Outcome(model, cards, evidence=reg, detail=detail)
+
+    def _read_tpdm_section(self, args, places, remaining, evidence):
+        _allowed(args, ("section_id", "include_neighbors"))
+        section_id = _text(args, "section_id", limit=32)
+        include_neighbors = args.get("include_neighbors", True)
+        if not isinstance(include_neighbors, bool):
+            raise ToolError("include_neighbors must be true or false.")
+
+        bundle = self.tpdm_index.read_section(section_id, include_neighbors=include_neighbors)
+        if not bundle:
+            raise ToolError(f"TPDM section {section_id!r} was not found. Call search_tpdm first.")
+
+        ev = {
+            "kind": "clause",
+            "key": "section:" + bundle["clause_range"],
+            "clause_id": bundle["clause_ids"][0],
+            "clause_range": bundle["clause_range"],
+            "clause_ids": bundle["clause_ids"],
+            "chapter": bundle["chapter"],
+            "chapter_title": bundle["chapter_title"],
+            "subsection": bundle["subsection"],
+            "subsection_title": bundle["subsection_title"],
+            "pdf_page_start": bundle["pdf_page_start"],
+            "pdf_page_end": bundle["pdf_page_end"],
+            "edition": bundle["edition"],
+            "source_url": bundle["source_url"],
+            "snippet": bundle["snippet"],
+            "text": bundle["text"],
+            "codes": bundle["codes"],
+            "catalog_codes": bundle["catalog_codes"],
+            "tc_codes": bundle["tc_codes"],
+            "referenced_tables": bundle["referenced_tables"],
+            "referenced_diagrams": bundle["referenced_diagrams"],
+            "section_refs": bundle["section_refs"],
+            "chapter_refs": bundle["chapter_refs"],
+        }
+        reg, handle = register_evidence(dict(evidence), ev)
+        model = {
+            "handle": handle,
+            "clause_range": bundle["clause_range"],
+            "chapter": bundle["chapter"],
+            "subsection_title": bundle["subsection_title"],
+            "pdf_page_start": bundle["pdf_page_start"],
+            "pdf_page_end": bundle["pdf_page_end"],
+            "edition": bundle["edition"],
+            "text": bundle["text"],
+            "catalog_codes": bundle["catalog_codes"],
+            "referenced_tables": bundle["referenced_tables"],
+            "referenced_diagrams": [d["diagram_id"] for d in bundle["referenced_diagrams"]],
+            "section_refs": bundle["section_refs"],
+            "chapter_refs": bundle["chapter_refs"],
+            "truncated": bundle["truncated"],
+        }
+        cards = [{"tool": "read_tpdm_section", "result": reg[handle]}]
+        return Outcome(model, cards, evidence=reg,
+                       detail=f'TPDM §{bundle["clause_range"]} (p. {bundle["pdf_page_start"]}) → {handle}')
+
+    def _get_tpdm_table(self, args, places, remaining, evidence):
+        _allowed(args, ("table_id",))
+        raw_id = _text(args, "table_id", limit=32)
+        tid = normalize_table_id(raw_id)
+        if not tid:
+            raise ToolError("Use a table ID such as 'Table 2.3.2.1' or '2.3.2.1'.")
+        table = self.tpdm_index.get_table(tid)
+        if not table:
+            raise ToolError(f"{tid} was not found in TPDM Volume 3. Call search_tpdm first.")
+
+        ev = {
+            "kind": "table",
+            "key": "table:" + table["table_id"],
+            **table,
+        }
+        reg, handle = register_evidence(dict(evidence), ev)
+        model = {
+            "handle": handle,
+            "table_id": table["table_id"],
+            "title": table["title"],
+            "chapter": table["chapter"],
+            "pdf_page": table["pdf_page"],
+            "edition": table["edition"],
+            "headers": table["headers"],
+            "rows": table["rows"],
+            "remarks": table["remarks"],
+        }
+        cards = [{"tool": "get_tpdm_table", "result": reg[handle]}]
+        return Outcome(model, cards, evidence=reg,
+                       detail=f'{table["table_id"]} (p. {table["pdf_page"]}) → {handle}')
 
     # -- a user's choice ------------------------------------------------------
 

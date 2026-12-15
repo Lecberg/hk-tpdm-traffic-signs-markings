@@ -1,0 +1,33 @@
+{
+  "edition": "TPDM Volume 3, August 2026",
+  "revision": "6558c828b87b",
+  "sqlite_bytes": 3796992,
+  "page_count": 764,
+  "clauses": 1638,
+  "tables": 72,
+  "diagrams": 436,
+  "linked_catalog_codes": 452,
+  "clauses_by_chapter": {
+    "1": 27,
+    "2": 389,
+    "3": 511,
+    "4": 96,
+    "5": 392,
+    "6": 148,
+    "7": 75
+  },
+  "spot_checks": {
+    "all_7_chapters_present": true,
+    "stop_clause_2_3_2_6_present": true,
+    "table_2_3_2_1_present": true,
+    "table_2_3_2_1_row_count": 5,
+    "table_2_3_2_1_has_50_30": true,
+    "table_2_3_2_1_has_remarks": true,
+    "give_way_2_3_2_20_links_rm": [
+      "RM_1013",
+      "RM_1115",
+      "TS_102"
+    ]
+  },
+  "warnings": []
+}

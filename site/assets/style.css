@@ -131,7 +131,7 @@ body {
   -webkit-backdrop-filter: blur(14px) saturate(1.4);
   backdrop-filter: blur(14px) saturate(1.4);
   border-bottom: 1px solid transparent;
-  padding: 28px 20px 18px;
+  padding: 14px 20px;
   position: sticky;
   top: 0;
   z-index: 10;
@@ -144,23 +144,43 @@ body {
 
 /* Condensed state — set by app.js once the page has scrolled past the top. */
 .site-header.scrolled {
-  padding-top: 13px;
-  padding-bottom: 13px;
+  padding-top: 14px;
+  padding-bottom: 12px;
   border-bottom-color: var(--line);
   box-shadow: var(--shadow-sm);
 }
 
 .header-inner { max-width: 1200px; margin: 0 auto; }
 
+.header-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px 18px;
+  min-height: 46px;
+}
+
 .brand {
   display: flex;
   align-items: center;
   gap: 13px;
-  margin-bottom: 16px;
-  transition: margin-bottom var(--dur-slow) var(--ease-out);
+  min-width: 0;
 }
 
-.site-header.scrolled .brand { margin-bottom: 12px; }
+.brand > div { min-width: 0; }
+
+.header-top > .section-nav { justify-self: center; }
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 0;
+}
+
+.header-top + .controls { margin-top: 12px; }
+.site-header.scrolled .header-top + .controls { margin-top: 10px; }
 
 .logo {
   display: block;
@@ -178,6 +198,9 @@ h1 {
   font-weight: 650;
   letter-spacing: -.015em;
   line-height: 1.25;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   transition: font-size var(--dur-slow) var(--ease-out);
 }
 
@@ -205,6 +228,9 @@ h1 {
   margin: 3px 0 0;
   color: var(--muted);
   font-size: var(--fs-md);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 /* ---------------------------------------------------------------------------
@@ -307,7 +333,7 @@ h1 {
 
 .tab:focus-visible { outline-offset: -1px; }
 
-/* The same two section links appear on both pages. */
+/* Site section links shared across pages (Assistant is revealed in Docker mode). */
 .section-nav {
   display: inline-flex;
   align-items: center;
@@ -333,6 +359,8 @@ h1 {
   white-space: nowrap;
   transition: background-color var(--dur) var(--ease-out), color var(--dur) var(--ease-out);
 }
+
+.section-nav a[hidden] { display: none; }
 
 .section-nav a:hover { color: var(--ink); background: var(--accent-soft); }
 
@@ -639,6 +667,30 @@ a[download].is-downloading {
 .site-footer a:hover { text-decoration-color: currentColor; }
 
 .site-footer abbr { text-decoration: underline dotted; cursor: help; }
+
+@media (max-width: 900px) {
+  .header-top {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px 12px;
+  }
+
+  .header-top > .section-nav {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: center;
+  }
+
+  .header-actions {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+
+@media (max-width: 720px) {
+  .site-header { padding: 12px 14px; }
+  .header-top { min-height: 40px; }
+  .header-top .subtitle-wrap { display: none; }
+}
 
 /* ---------------------------------------------------------------------------
    Reduced motion — keep every feature, drop the movement

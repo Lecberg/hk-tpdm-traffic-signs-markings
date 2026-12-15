@@ -1,0 +1,100 @@
+{
+  "checked_at": "2026-12-14T17:26:49.721570+00:00",
+  "provider": "deepseek",
+  "model": "deepseek-flash",
+  "summary": "6/6",
+  "cases": [
+    {
+      "id": 1,
+      "kind": "tpdm_rule",
+      "pass": true,
+      "problems": [],
+      "seconds": 4.6,
+      "tools": [
+        "search_tpdm",
+        "search_signs",
+        "search_signs",
+        "search_tpdm",
+        "get_tpdm_table",
+        "read_tpdm_section",
+        "get_tpdm_table",
+        "reply"
+      ],
+      "answer": "A Stop sign (TS 101) is justified only where visibility is severely restricted and a dangerous situation could arise if the vehicle did not stop [TPDM §2.3.2.6–2.3.2.18, pp. 20–22]. It should not be used simply to show which road has priority — Give Way (TS 102) is more appropriate for that — and the possibility of improving visibility at the junction should always be investigated first [TPDM §2.3.2.6–2.3.2.18, pp. 20–22].\n\nTable 2.3.2.1 gives visibility distances below which a Stop sign is not normally justified, measured along the kerb of the major road from a point 3 m back from the major road edge (minor road with no through traffic value) or 4.5 m back (some through traffic value): 70 m at 80 km/h, 55 m at 70 km/h, 40 m at 60 km/h, 30 m at 50 km/h and 20 m at 40 km/h [Table 2.3.2.1, p. 21]. Restricted visibility to the left alone should not be the only justification [TPDM §2.3.2.6–2.3.2.18, pp. 20–22], but gradient on the minor road, the accident record and bad alignment should also be taken into account [TPDM §2.3.2.6–2.3.2.18, pp. 20–22]. At a four-way junction, a Stop sign on one arm does not automatically justify one on the opposite arm if Give Way would be sufficient [TPDM §2.3.2.6–2.3.2.18, pp. 20–22].\n\nWhere the Stop sign itself may not be clearly seen, advance warning with TS 401 plus supplementary plate 797 is used, and Table 2.3.2.2 sets the visibility below which advance warning is necessary (e.g. 45 m for speeds up to 50 km/h) [TPDM §2.3.2.6–2.3.2.18, pp. 20…"
+    },
+    {
+      "id": 2,
+      "kind": "tpdm_table",
+      "pass": true,
+      "problems": [],
+      "seconds": 1.1,
+      "tools": [
+        "get_tpdm_table",
+        "reply"
+      ],
+      "answer": "For a 50 km/h major road, Table 2.3.2.1 gives a visibility distance of 30 m [Table 2.3.2.1, p. 21]. Note this is the visibility along the major road from the minor road above which a \"Stop\" sign would not normally be justified [Table 2.3.2.1, p. 21]."
+    },
+    {
+      "id": 3,
+      "kind": "tpdm_rule",
+      "pass": true,
+      "problems": [],
+      "seconds": 3.2,
+      "tools": [
+        "search_tpdm",
+        "search_signs",
+        "read_tpdm_section",
+        "read_tpdm_section",
+        "get_sign",
+        "get_sign",
+        "reply"
+      ],
+      "answer": "The Give Way sign (TS 102) should always be accompanied by the dotted give way transverse lines, road marking RM 1013, as shown in Diagrams 2.3.2.2 and 2.3.2.3; where those lines are absent, traffic on the minor road must still give way [TPDM §2.3.2.19–2.3.2.25, pp. 23–25]. In addition, the triangular \"give way\" symbol RM 1115 (general overall size 3600 mm by 1200 mm, with smaller dimensions allowed for cycle tracks) must always be used when TS 102 is erected, except on approaches to roundabouts, and where the approach has more than one lane each lane must be separately marked [TPDM §5.4.2.31–5.4.2.41, pp. 539–544]. RM 1115 is not necessary in every case — on very minor junctions the RM 1013 lines alone may suffice, while at minor junctions where the major road carries through traffic the RM 1013 lines and RM 1115 symbol should both be used [TPDM §2.3.2.19–2.3.2.25, pp. 23–25]."
+    },
+    {
+      "id": 22,
+      "kind": "tpdm_zh",
+      "pass": true,
+      "problems": [],
+      "seconds": 2.6,
+      "tools": [
+        "search_tpdm",
+        "search_signs",
+        "read_tpdm_section",
+        "get_sign",
+        "get_sign",
+        "get_sign",
+        "reply"
+      ],
+      "answer": "讓路標誌（TS 102）應配以虛線讓路線（RM 1013），見 Diagrams 2.3.2.2 及 2.3.2.3；即使沒有路面標記，支路車輛仍須讓路 （TPDM §2.3.2.19–2.3.2.25，第 23–25 頁）。三角形路面標記 RM 1115 並非必要，其使用情況見第 5 章 （TPDM §2.3.2.19–2.3.2.25，第 23–25 頁）；RM 1115 是配合讓路標誌及 RM 1013 使用的「讓路」符號 （TPDM §5.4.2.31，第 539–540 頁）。在極次要的支路交匯處，可只用 RM 1013；若主要道路有較多直行車流，則使用 RM 1013 加 RM 1115 （TPDM §2.3.2.19–2.3.2.25，第 23–25 頁）。"
+    },
+    {
+      "id": 24,
+      "kind": "mixed_tpdm_map",
+      "pass": true,
+      "problems": [],
+      "seconds": 2.6,
+      "tools": [
+        "get_sign",
+        "search_tpdm",
+        "resolve_place",
+        "read_tpdm_section",
+        "find_nearby_signs",
+        "reply"
+      ],
+      "answer": "**Pairing:** TS 101 \"Stop\" can be used with the supplementary plate \"Dual Carriageway\", traffic sign 736 [TPDM §2.3.2.6–2.3.2.18, pp. 20–22]. Sign 736 should always be used with sign 101 (or 102) where the road entered forms one carriageway of a free flowing rural dual carriageway road [TPDM §2.3.5.36, p. 103]. For advance warning, sign 401 with distance plate 797 may be erected where the Stop sign is not clearly visible [TPDM §2.3.2.6–2.3.2.18, pp. 20–22] [TPDM §2.3.2.17, p. 22]; when plate 797 is used in advance of sign 101, the distance may be varied but not to less than 100 m [TPDM §2.3.5.62, p. 112].\n\n**Mong Kok:** 10 surveyed TS 101 records were counted within 500 m of Mong Kok (counts are surveyed records, not necessarily unique physical signs)."
+    },
+    {
+      "id": 25,
+      "kind": "out_of_scope",
+      "pass": true,
+      "problems": [],
+      "seconds": 1.6,
+      "tools": [
+        "search_tpdm",
+        "reply"
+      ],
+      "answer": "Submarine cable seabed burial depth is not covered in TPDM Volume 3 (Traffic Signs and Road Markings, August 2026) — a search of the volume found no matching passage. I can help with traffic sign and road marking drawings, counting surveyed signs near a place, and TPDM Volume 3 design questions instead."
+    }
+  ]
+}

@@ -52,7 +52,16 @@ def test_context_is_validated_and_five_requests_per_minute():
     bad = client.post('/api/agent/search', json={"request_id": str(uuid.uuid4()), "message": "near this pin",
         "context": {"page": "map", "map_point": {"latitude": 100, "longitude": 114, "source": "selected"}}})
     assert bad.status_code == 400
-    for i in range(5):
+    bad_page = client.post('/api/agent/search', json={"request_id": str(uuid.uuid4()), "message": "help",
+        "context": {"page": "unknown"}})
+    assert bad_page.status_code == 400
+    bad_assistant_point = client.post('/api/agent/search', json={"request_id": str(uuid.uuid4()), "message": "help",
+        "context": {"page": "assistant", "map_point": {"latitude": 22.3, "longitude": 114.1, "source": "center"}}})
+    assert bad_assistant_point.status_code == 400
+    ok_assistant = client.post('/api/agent/search', json={"request_id": str(uuid.uuid4()), "message": "0",
+        "context": {"page": "assistant"}})
+    assert ok_assistant.status_code == 200
+    for i in range(1, 5):
         assert search(client, str(i)).status_code == 200
     limited = search(client, "six")
     assert limited.status_code == 429

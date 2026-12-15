@@ -23,7 +23,8 @@ def client(tmp_path):
 def test_capabilities_and_code_forms(client):
     cap = client.get('/api/capabilities').json
     assert cap['api_version'] == 1
-    assert cap['features'] == {'search': True, 'map_query': True, 'search_agent': False}
+    assert cap['features'] == {'search': True, 'map_query': True, 'search_agent': False, 'tpdm_qa': False}
+    assert cap['tpdm'] is not None and cap['tpdm']['clauses'] > 1000
     assert cap['metadata_coverage']['total_drawings'] == 1327
     assert cap['metadata_coverage']['verified_bilingual'] == 100
     assert cap['metadata_coverage']['source_checked_bilingual'] == 0
