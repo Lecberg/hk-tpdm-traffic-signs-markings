@@ -124,6 +124,36 @@ def run_live_eval(cases: list[dict], wanted: set[int] | None) -> int:
                     problems.append("no TPDM citation cards returned")
                 if "checked" not in turn["trace"][-1]["detail"]:
                     problems.append(f"unverified reply: {turn['trace'][-1]['detail']}")
+
+                got_clauses: set[str] = set()
+                got_tables: set[str] = set()
+                table_texts: list[str] = []
+                for card in turn.get("tool_results") or []:
+                    res = card.get("result") or {}
+                    if res.get("kind") == "table" or card.get("tool") == "get_tpdm_table":
+                        if res.get("table_id"):
+                            got_tables.add(res["table_id"])
+                        table_texts.append(res.get("plain_text") or json.dumps(res.get("rows") or []))
+                    else:
+                        for cl_id in res.get("clause_ids") or []:
+                            got_clauses.add(cl_id)
+                        if res.get("clause_id"):
+                            got_clauses.add(res["clause_id"])
+
+                exp_clauses = case.get("expect_clauses_any") or []
+                if exp_clauses and not any(c in got_clauses for c in exp_clauses):
+                    problems.append(f"clauses miss: expected any of {exp_clauses}, got {sorted(got_clauses)[:8]}")
+
+                exp_tables = case.get("expect_tables_any") or []
+                if exp_tables and not any(t in got_tables for t in exp_tables):
+                    problems.append(f"tables miss: expected any of {exp_tables}, got {sorted(got_tables)}")
+
+                exp_vals = case.get("expect_table_values") or []
+                if exp_vals:
+                    haystack = (turn.get("answer") or "") + "\n" + "\n".join(table_texts)
+                    missing_vals = [v for v in exp_vals if v not in haystack]
+                    if missing_vals:
+                        problems.append(f"table values missing: {missing_vals}")
             if "expect_map" in case:
                 maps = [b for b in turn["blocks"] if b["type"] == "map"]
                 if not maps:

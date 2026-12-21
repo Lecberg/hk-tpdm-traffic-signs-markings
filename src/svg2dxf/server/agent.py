@@ -8,6 +8,7 @@ checks the numbers in its reply against those results.
 from urllib.parse import urlsplit
 
 MAX_TOKENS = 800
+DEEPSEEK_THINKING_MAX_TOKENS = 4096
 
 
 class ChatCompletionsProvider:
@@ -24,13 +25,23 @@ class ChatCompletionsProvider:
         """One chat-completions step. ``final`` forbids further tool calls.
 
         Returns ``{"content": str, "tool_calls": [{"id", "name", "arguments"}]}``
-        with ``arguments`` left as the raw JSON text; the agent parses it so a
+        (plus ``"reasoning_content"`` when returned by a thinking model) with
+        ``arguments`` left as the raw JSON text; the agent parses it so a
         malformed call becomes an error the model can see and fix.
         """
-        options = {"model": self.model, "messages": messages, "tools": tools,
+        payload_messages = (
+            messages
+            if self.provider_name == "deepseek"
+            else [{k: v for k, v in m.items() if k != "reasoning_content"} for m in messages]
+        )
+        options = {"model": self.model, "messages": payload_messages, "tools": tools,
                    "tool_choice": "none" if final else "auto", "timeout": timeout}
         if self.provider_name == "deepseek":
-            options.update(max_tokens=MAX_TOKENS, extra_body={"thinking": {"type": "disabled"}})
+            options.update(
+                max_tokens=DEEPSEEK_THINKING_MAX_TOKENS,
+                reasoning_effort="high",
+                extra_body={"thinking": {"type": "enabled"}},
+            )
         elif self.provider_name == "custom":
             options.update(max_tokens=MAX_TOKENS)
         else:
@@ -40,7 +51,11 @@ class ChatCompletionsProvider:
         calls = [{"id": getattr(call, "id", None) or "", "name": call.function.name,
                   "arguments": call.function.arguments or ""}
                  for call in (getattr(message, "tool_calls", None) or [])]
-        return {"content": getattr(message, "content", None) or "", "tool_calls": calls}
+        result = {"content": getattr(message, "content", None) or "", "tool_calls": calls}
+        reasoning = getattr(message, "reasoning_content", None)
+        if reasoning is not None:
+            result["reasoning_content"] = reasoning
+        return result
 
 
 def provider_from_env(environ):

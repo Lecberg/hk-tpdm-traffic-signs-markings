@@ -1,0 +1,1713 @@
+{
+  "schema_version": "2.0",
+  "edition": "TPDM Volume 3, August 2026",
+  "description": "Leak-free 68-case benchmark for Hong Kong TPDM Volume 3 RAG covering 6 difficulty strata across dev (48) and held-out test (20) splits.",
+  "cases": [
+    {
+      "id": "B01",
+      "split": "dev",
+      "stratum": "direct_rule_table",
+      "language": "en",
+      "turns": [
+        {
+          "message": "When is a Stop sign justified over Give Way?",
+          "paraphrased_en": "Criteria justifying a Stop sign instead of Give Way at a junction",
+          "gold_clauses_mode": "any",
+          "gold_clauses_required": ["2.3.2.7", "2.3.2.8"],
+          "gold_clauses_supporting": ["2.3.2.6", "2.3.2.9", "2.3.2.10"],
+          "gold_tables_required": ["Table 2.3.2.1"],
+          "required_numbers": [],
+          "vital_nuggets": [
+            "Stop is only justified where visibility is severely restricted and danger could arise, not merely to show priority.",
+            "Improving junction visibility should be considered before installing a Stop sign.",
+            "Table 2.3.2.1 gives the visibility distance guide against major-road speed."
+          ],
+          "forbidden_claims": [
+            "Stop signs are used solely to indicate priority"
+          ],
+          "should_abstain": false
+        }
+      ]
+    },
+    {
+      "id": "B02",
+      "split": "dev",
+      "stratum": "direct_rule_table",
+      "language": "en",
+      "turns": [
+        {
+          "message": "What visibility distance in Table 2.3.2.1 applies on a 50 km/h major road for a Stop sign?",
+          "paraphrased_en": "Table 2.3.2.1 visibility distance for a 50 km/h major road Stop sign",
+          "gold_clauses_mode": "any",
+          "gold_clauses_required": ["2.3.2.8"],
+          "gold_clauses_supporting": ["2.3.2.7"],
+          "gold_tables_required": ["Table 2.3.2.1"],
+          "required_numbers": ["50", "30"],
+          "vital_nuggets": [
+            "For a 50 km/h major road, Table 2.3.2.1 specifies a visibility distance of 30 m.",
+            "Above 30 m visibility, a Stop sign would not normally be justified."
+          ],
+          "forbidden_claims": [],
+          "should_abstain": false
+        }
+      ]
+    },
+    {
+      "id": "B03",
+      "split": "dev",
+      "stratum": "direct_rule_table",
+      "language": "en",
+      "turns": [
+        {
+          "message": "How far in advance of the stop line should a Stop sign normally be placed, and what is the maximum allowed distance?",
+          "paraphrased_en": "Normal and maximum siting distance of a Stop sign in advance of the stop line",
+          "gold_clauses_mode": "all",
+          "gold_clauses_required": ["2.3.2.14", "2.3.2.15"],
+          "gold_clauses_supporting": ["2.3.2.12"],
+          "gold_tables_required": [],
+          "required_numbers": ["1.5", "6"],
+          "vital_nuggets": [
+            "A Stop sign should normally be placed about 1.5 m in advance of the stop line.",
+            "Where site conditions require placing it further back, it must never be more than 6 m from the stop line."
+          ],
+          "forbidden_claims": [],
+          "should_abstain": false
+        }
+      ]
+    },
+    {
+      "id": "B04",
+      "split": "dev",
+      "stratum": "direct_rule_table",
+      "language": "en",
+      "turns": [
+        {
+          "message": "Where should the No Entry sign (TS 115) be used, and when is it inappropriate?",
+          "paraphrased_en": "Appropriate and inappropriate uses of the No Entry traffic sign TS 115",
+          "gold_clauses_mode": "any",
+          "gold_clauses_required": ["2.3.2.42"],
+          "gold_clauses_supporting": ["2.3.2.41"],
+          "gold_tables_required": [],
+          "required_numbers": [],
+          "vital_nuggets": [
+            "TS 115 should only be used on a one-way street where all vehicular traffic is prohibited from entering.",
+            "It is not appropriate where contra-flow for certain vehicles or occasional access-only entry is permitted."
+          ],
+          "forbidden_claims": [],
+          "should_abstain": false
+        }
+      ]
+    },
+    {
+      "id": "B05",
+      "split": "dev",
+      "stratum": "direct_rule_table",
+      "language": "en",
+      "turns": [
+        {
+          "message": "What are the recommended minimum diameters for main speed limit signs in Table 2.3.2.3?",
+          "paraphrased_en": "Recommended minimum diameters for main speed limit signs in Table 2.3.2.3",
+          "gold_clauses_mode": "any",
+          "gold_clauses_required": ["2.3.2.79"],
+          "gold_clauses_supporting": ["2.2.2.7"],
+          "gold_tables_required": ["Table 2.3.2.3"],
+          "required_numbers": ["600", "750", "900", "1200"],
+          "vital_nuggets": [
+            "Table 2.3.2.3 gives 600 mm for below 50 km/h, 750 mm (600 mm) for 50 km/h, 900 mm for 70 and 80 km/h, and 1200 mm for above 80 km/h."
+          ],
+          "forbidden_claims": [],
+          "should_abstain": false
+        }
+      ]
+    },
+    {
+      "id": "B06",
+      "split": "dev",
+      "stratum": "direct_rule_table",
+      "language": "en",
+      "turns": [
+        {
+          "message": "Which traffic signs may use Class RA1 reflective material instead of Class RA2?",
+          "paraphrased_en": "Traffic signs permitted to use Class RA1 reflective sheeting instead of Class RA2",
+          "gold_clauses_mode": "any",
+          "gold_clauses_required": ["1.3.1.8"],
+          "gold_clauses_supporting": ["3.2.7.2"],
+          "gold_tables_required": [],
+          "required_numbers": [],
+          "vital_nuggets": [
+            "Class RA1 material may be used for parking places (with qualifying supplementary plates), PLB and taxi stands, and pedestrian and cyclist signs.",
+            "All other traffic signs require Class RA2 material under BS EN 12899-1:2007."
+          ],
+          "forbidden_claims": [],
+          "should_abstain": false
+        }
+      ]
+    },
+    {
+      "id": "B07",
+      "split": "dev",
+      "stratum": "direct_rule_table",
+      "language": "en",
+      "turns": [
+        {
+          "message": "What traffic sign shapes correspond to prohibitory, mandatory, warning, Stop, and Give Way signs?",
+          "paraphrased_en": "Standard geometric shapes for Stop, Give Way, prohibitory, mandatory, and warning traffic signs",
+          "gold_clauses_mode": "any",
+          "gold_clauses_required": ["1.3.1.4"],
+          "gold_clauses_supporting": ["2.3.2.1"],
+          "gold_tables_required": [],
+          "required_numbers": [],
+          "vital_nuggets": [
+            "Octagonal is used exclusively for Stop signs.",
+            "Circular signs give orders (red border on white for prohibitory; blue background for mandatory).",
+            "Triangular signs give warnings, and inverted triangles are used for Give Way."
+          ],
+          "forbidden_claims": [],
+          "should_abstain": false
+        }
+      ]
+    },
+    {
+      "id": "B08",
+      "split": "dev",
+      "stratum": "direct_rule_table",
+      "language": "en",
+      "turns": [
+        {
+          "message": "What English lettering alphabets are used on Hong Kong directional signs and when is each used?",
+          "paraphrased_en": "English lettering alphabets for Hong Kong directional signs on dark versus light backgrounds",
+          "gold_clauses_mode": "any",
+          "gold_clauses_required": ["1.3.1.7", "3.5.3.1"],
+          "gold_clauses_supporting": [],
+          "gold_tables_required": [],
+          "required_numbers": [],
+          "vital_nuggets": [
+            "Transport Medium is used for light lettering on a dark background.",
+            "Transport Heavy is used for dark lettering on a light background."
+          ],
+          "forbidden_claims": [],
+          "should_abstain": false
+        }
+      ]
+    },
+    {
+      "id": "B09",
+      "split": "dev",
+      "stratum": "direct_rule_table",
+      "language": "en",
+      "turns": [
+        {
+          "message": "What are the flashing amber signal requirements for tunnel Matrix Signals?",
+          "paraphrased_en": "Flashing amber lamp mounting and flash rate requirements for tunnel Matrix Signals",
+          "gold_clauses_mode": "any",
+          "gold_clauses_required": ["4.3.1.2"],
+          "gold_clauses_supporting": ["4.3.1.1", "4.3.1.3", "4.3.2.3"],
+          "gold_tables_required": [],
+          "required_numbers": ["60", "90"],
+          "vital_nuggets": [
+            "Two amber signals must always be mounted on either side of each matrix signal along its horizontal axis.",
+            "When activated, they flash alternately at 60 to 90 flashes per minute."
+          ],
+          "forbidden_claims": [],
+          "should_abstain": false
+        }
+      ]
+    },
+    {
+      "id": "B10",
+      "split": "dev",
+      "stratum": "direct_rule_table",
+      "language": "en",
+      "turns": [
+        {
+          "message": "What are the standard on-street parallel parking space dimensions for cars and buses in Table 5.3.3.1?",
+          "paraphrased_en": "Table 5.3.3.1 on-street parallel kerb parking dimensions for cars and buses",
+          "gold_clauses_mode": "any",
+          "gold_clauses_required": [],
+          "gold_clauses_supporting": ["5.3.3.10"],
+          "gold_tables_required": ["Table 5.3.3.1"],
+          "required_numbers": ["5", "2.5", "12", "3"],
+          "vital_nuggets": [
+            "Car/light van (RM 1052) parallel spaces are 5 m long by 2.5 m wide (1 m minimum gap between pairs).",
+            "Bus/coach (RM 1064) parallel spaces are 12 m long by 3 m wide (2 m minimum gap between pairs)."
+          ],
+          "forbidden_claims": [],
+          "should_abstain": false
+        }
+      ]
+    },
+    {
+      "id": "B11",
+      "split": "dev",
+      "stratum": "direct_rule_table",
+      "language": "en",
+      "turns": [
+        {
+          "message": "What sizes and minimum clear visibility distances apply to Stop and Give Way signs for cyclists?",
+          "paraphrased_en": "Sizes and minimum visibility distances of Stop and Give Way signs for cyclists in Chapter 6",
+          "gold_clauses_mode": "any",
+          "gold_clauses_required": ["6.2.3.2"],
+          "gold_clauses_supporting": ["6.3.2.3"],
+          "gold_tables_required": ["Table 6.2.3.1"],
+          "required_numbers": ["750", "600", "45"],
+          "vital_nuggets": [
+            "In Table 6.2.3.1, a cyclist Stop sign (TS 101) is 750 mm with 45 m minimum clear visibility distance.",
+            "A cyclist Give Way sign is 600 mm with 45 m minimum clear visibility distance."
+          ],
+          "forbidden_claims": [],
+          "should_abstain": false
+        }
+      ]
+    },
+    {
+      "id": "B12",
+      "split": "dev",
+      "stratum": "direct_rule_table",
+      "language": "en",
+      "turns": [
+        {
+          "message": "What does the base panel of a pedestrian wayfinding map-based totem display, and what are the four sign type codes?",
+          "paraphrased_en": "Base panel content and sign type codes for pedestrian wayfinding map-based totems",
+          "gold_clauses_mode": "any",
+          "gold_clauses_required": ["7.3.1.19"],
+          "gold_clauses_supporting": [],
+          "gold_tables_required": ["Table 7.3.1.5"],
+          "required_numbers": [],
+          "vital_nuggets": [
+            "The base panel displays the Transport Department name and logo plus the signage identification code (district, sign type, sign number).",
+            "Table 7.3.1.5 defines the four sign type codes: GT (Gateway Totem), NT (Navigation Totem), WT (Wall Mounted Totem), and BT (Broad Map Totem)."
+          ],
+          "forbidden_claims": [],
+          "should_abstain": false
+        }
+      ]
+    },
+    {
+      "id": "B13",
+      "split": "test",
+      "stratum": "direct_rule_table",
+      "language": "en",
+      "turns": [
+        {
+          "message": "What are the mounting height guidelines for traffic signs over footways, cycle tracks, and highways without pedestrians?",
+          "paraphrased_en": "Traffic sign mounting height guidelines over footways, cycle tracks, and at-grade highways",
+          "gold_clauses_mode": "any",
+          "gold_clauses_required": ["2.2.3.1"],
+          "gold_clauses_supporting": [],
+          "gold_tables_required": [],
+          "required_numbers": ["1500", "2000", "2300", "2500"],
+          "vital_nuggets": [
+            "1500 mm is used on at-grade highways/viaducts with no pedestrian activity and normal barriers up to 1100 mm.",
+            "2300 mm is used in urban/sub-urban areas and junctions, with a minimum mounting height of 2000 mm over a footway.",
+            "2500 mm is appropriate over cycle tracks."
+          ],
+          "forbidden_claims": [],
+          "should_abstain": false
+        }
+      ]
+    },
+    {
+      "id": "B14",
+      "split": "test",
+      "stratum": "direct_rule_table",
+      "language": "en",
+      "turns": [
+        {
+          "message": "When multiple traffic signs are mounted on a single post, what is the required top-to-bottom order?",
+          "paraphrased_en": "Top to bottom mounting order when more than one traffic sign shares a post",
+          "gold_clauses_mode": "any",
+          "gold_clauses_required": ["2.2.3.9"],
+          "gold_clauses_supporting": [],
+          "gold_tables_required": [],
+          "required_numbers": [],
+          "vital_nuggets": [
+            "Order from top to bottom: (i) Stop/Give Way or triangular warning signs, (ii) speed limit signs, (iii) other circular signs, (iv) rectangular signs.",
+            "Warning signs should not be mounted on the same post as a Stop or Give Way sign."
+          ],
+          "forbidden_claims": [],
+          "should_abstain": false
+        }
+      ]
+    },
+    {
+      "id": "B15",
+      "split": "test",
+      "stratum": "direct_rule_table",
+      "language": "en",
+      "turns": [
+        {
+          "message": "What is the maximum raised height allowed for normal road markings above the road surface, and what dimensional tolerances apply in Table 5.2.4.1?",
+          "paraphrased_en": "Maximum raised height and Table 5.2.4.1 dimensional tolerances for road markings",
+          "gold_clauses_mode": "any",
+          "gold_clauses_required": ["5.2.4.4"],
+          "gold_clauses_supporting": [],
+          "gold_tables_required": ["Table 5.2.4.1"],
+          "required_numbers": ["6", "15", "20", "30"],
+          "vital_nuggets": [
+            "Raised height of road markings (excluding road studs) should never exceed 6 mm.",
+            "Table 5.2.4.1 tolerances: ±15% for 3 m or over, ±20% for 300 mm to under 3 m, and +30% / -20% under 300 mm."
+          ],
+          "forbidden_claims": [],
+          "should_abstain": false
+        }
+      ]
+    },
+    {
+      "id": "B16",
+      "split": "test",
+      "stratum": "direct_rule_table",
+      "language": "en",
+      "turns": [
+        {
+          "message": "What is the maximum number of directional panels a pedestrian wayfinding fingerpost can carry, and what angular clearance is required between slats?",
+          "paraphrased_en": "Maximum directional panels and minimum angular clearance on a pedestrian fingerpost",
+          "gold_clauses_mode": "any",
+          "gold_clauses_required": ["7.4.1.3"],
+          "gold_clauses_supporting": ["7.4.1.2"],
+          "gold_tables_required": [],
+          "required_numbers": ["6", "90"],
+          "vital_nuggets": [
+            "A fingerpost can carry a maximum of 6 directional panels.",
+            "A minimum 90-degree clearance should be maintained between slats to prevent obstruction."
+          ],
+          "forbidden_claims": [],
+          "should_abstain": false
+        }
+      ]
+    },
+    {
+      "id": "B17",
+      "split": "test",
+      "stratum": "direct_rule_table",
+      "language": "zh-Hant",
+      "turns": [
+        {
+          "message": "不屬於法例訂明嘅「非訂明交通標誌」（non-prescribed traffic signs）喺咩情況下可以用？",
+          "paraphrased_en": "When non-prescribed traffic signs may be used and statutory authority under Cap. 374G",
+          "gold_clauses_mode": "any",
+          "gold_clauses_required": ["1.2.2.4"],
+          "gold_clauses_supporting": ["1.3.1.6", "1.3.2.3"],
+          "gold_tables_required": [],
+          "required_numbers": [],
+          "vital_nuggets": [
+            "Non-prescribed signs do not appear in legislation and have no legally defined meaning, so their use should be avoided if at all possible.",
+            "Their use is permitted under Regulations 3 and 8 of Cap. 374G (subject to approval)."
+          ],
+          "forbidden_claims": [],
+          "should_abstain": false
+        }
+      ]
+    },
+    {
+      "id": "B18",
+      "split": "dev",
+      "stratum": "vocab_mismatch_cantonese",
+      "language": "zh-Hant",
+      "turns": [
+        {
+          "message": "雙白線喺咩情況下可以合法越過？另外路面幾闊先適合畫雙白線？",
+          "paraphrased_en": "Conditions when crossing double white lines is permitted and minimum carriageway width",
+          "gold_clauses_mode": "all",
+          "gold_clauses_required": ["5.3.2.4", "5.3.2.5"],
+          "gold_clauses_supporting": ["5.3.2.1", "5.3.2.2", "5.3.2.7"],
+          "gold_tables_required": [],
+          "required_numbers": ["6"],
+          "vital_nuggets": [
+            "Double white lines should not be used where carriageway width is 6 m or less.",
+            "Crossing is permitted when the broken line (RM 1002/1003) is nearest the vehicle, or to follow a sign, marking, police officer, or traffic warden."
+          ],
+          "forbidden_claims": [],
+          "should_abstain": false
+        }
+      ]
+    },
+    {
+      "id": "B19",
+      "split": "dev",
+      "stratum": "vocab_mismatch_cantonese",
+      "language": "zh-Hant",
+      "turns": [
+        {
+          "message": "黃格路口（黃色斜格）係咪右轉嗰陣可以駛入去等？咩路口先適合畫黃格？",
+          "paraphrased_en": "Rules on waiting in a yellow box junction to turn right and criteria for installing box junctions",
+          "gold_clauses_mode": "any",
+          "gold_clauses_required": ["5.3.2.47", "5.3.2.48", "5.3.2.49"],
+          "gold_clauses_supporting": ["5.3.2.45", "5.3.2.46"],
+          "gold_tables_required": [],
+          "required_numbers": [],
+          "vital_nuggets": [
+            "A right-turning vehicle entering from a lane with a right-turn arrow may wait in a box junction only if prevented from exiting by oncoming traffic or other vehicles waiting to turn right—not if the exit road itself is blocked.",
+            "Box junctions (RM 1038) are suitable where blocking back occurs, preferably signal-controlled with opposite entrances/exits and usually at least two lanes per major approach, and are not desirable at vehicular run-ins/outs."
+          ],
+          "forbidden_claims": [],
+          "should_abstain": false
+        }
+      ]
+    },
+    {
+      "id": "B20",
+      "split": "dev",
+      "stratum": "vocab_mismatch_cantonese",
+      "language": "zh-Hant",
+      "turns": [
+        {
+          "message": "斑馬線前面嘅鋸齒線標準要畫幾多格、每格幾長？地方唔夠最少可以減到幾多格？",
+          "paraphrased_en": "Standard, maximum, and minimum number and length of zig-zag marks at a zebra crossing",
+          "gold_clauses_mode": "all",
+          "gold_clauses_required": ["5.7.2.8", "5.7.2.9"],
+          "gold_clauses_supporting": ["5.7.2.3", "5.7.2.7"],
+          "gold_tables_required": [],
+          "required_numbers": ["8", "2", "18"],
+          "vital_nuggets": [
+            "The standard zebra controlled area has 8 zig-zag marks, each 2 m long (may be increased up to 18 marks where a longer approach warning is needed).",
+            "Where site space is constrained, marks may be reduced to not less than 2 (subject to at least 3.75 m available length, and individual marks not less than 1000 mm)."
+          ],
+          "forbidden_claims": [],
+          "should_abstain": false
+        }
+      ]
+    },
+    {
+      "id": "B21",
+      "split": "dev",
+      "stratum": "vocab_mismatch_cantonese",
+      "language": "zh-Hant",
+      "turns": [
+        {
+          "message": "迴旋處引道使唔使畫地下個讓路三角形？使唔使豎立讓路牌？",
+          "paraphrased_en": "Whether Give Way triangular road marking and Give Way sign are used on roundabout approaches",
+          "gold_clauses_mode": "any",
+          "gold_clauses_required": ["5.6.5.2", "5.4.2.33"],
+          "gold_clauses_supporting": ["2.3.2.21"],
+          "gold_tables_required": [],
+          "required_numbers": [],
+          "vital_nuggets": [
+            "The Give Way triangular symbol (RM 1115) is not normally used on approaches to roundabouts unless particular emphasis is required.",
+            "The Give Way sign (TS 102) must be erected at roundabouts (normally on the nearside)."
+          ],
+          "forbidden_claims": [
+            "RM 1115 must always be painted on roundabout approaches"
+          ],
+          "should_abstain": false
+        }
+      ]
+    },
+    {
+      "id": "B22",
+      "split": "dev",
+      "stratum": "vocab_mismatch_cantonese",
+      "language": "zh-Hant",
+      "turns": [
+        {
+          "message": "禁區燈柱點解有綠色、黃色、紅色同灰色？各代表咩限制時間？",
+          "paraphrased_en": "Meaning of green, yellow, red, and grey coloured sign posts for Hong Kong no-stopping zones",
+          "gold_clauses_mode": "any",
+          "gold_clauses_required": ["2.3.2.93"],
+          "gold_clauses_supporting": ["5.3.2.56"],
+          "gold_tables_required": [],
+          "required_numbers": [],
+          "vital_nuggets": [
+            "Green posts indicate 8–10 am & 5–7 pm, yellow indicates 7 am–7 pm, red indicates 7 am–midnight.",
+            "Grey posts are used for 24-hour no-stopping restrictions and other non-standard periods.",
+            "The colouring system is a practice rather than a statutory regulatory requirement."
+          ],
+          "forbidden_claims": [],
+          "should_abstain": false
+        }
+      ]
+    },
+    {
+      "id": "B23",
+      "split": "dev",
+      "stratum": "vocab_mismatch_cantonese",
+      "language": "zh-Hant",
+      "turns": [
+        {
+          "message": "單黃線同雙黃線代表咩唔同？如果起終點喺普通路邊，線尾要加啲咩標記？",
+          "paraphrased_en": "Difference between single and double yellow no-stopping lines and transverse bar termination requirement",
+          "gold_clauses_mode": "any",
+          "gold_clauses_required": ["2.3.2.93", "5.3.2.55", "5.3.2.56", "5.3.2.58"],
+          "gold_clauses_supporting": ["5.3.2.57"],
+          "gold_tables_required": [],
+          "required_numbers": ["24"],
+          "vital_nuggets": [
+            "A double yellow line (RM 1040) indicates 24-hour no stopping, while a single yellow line (RM 1041) indicates part-time no stopping.",
+            "A transverse bar must be laid at the start and finish of both RM 1040 and RM 1041 (except around a radius kerb run-in)."
+          ],
+          "forbidden_claims": [],
+          "should_abstain": false
+        }
+      ]
+    },
+    {
+      "id": "B24",
+      "split": "dev",
+      "stratum": "vocab_mismatch_cantonese",
+      "language": "zh-Hant",
+      "turns": [
+        {
+          "message": "讓路標誌要配咩路面標記？",
+          "paraphrased_en": "Road markings that accompany a Give Way traffic sign",
+          "gold_clauses_mode": "any",
+          "gold_clauses_required": ["2.3.2.20", "5.4.2.33", "5.6.2.14"],
+          "gold_clauses_supporting": ["2.3.2.19", "2.3.2.22", "5.4.2.31", "5.6.5.2"],
+          "gold_tables_required": [],
+          "required_numbers": [],
+          "vital_nuggets": [
+            "Give Way sign (TS 102) should always be accompanied by dotted give way transverse lines (RM 1013).",
+            "The triangular Give Way symbol (RM 1115) is used with TS 102 except on roundabout approaches (and RM 1013 alone may be used without TS 102 at very minor junctions)."
+          ],
+          "forbidden_claims": [],
+          "should_abstain": false
+        }
+      ]
+    },
+    {
+      "id": "B25",
+      "split": "dev",
+      "stratum": "vocab_mismatch_cantonese",
+      "language": "en",
+      "turns": [
+        {
+          "message": "What happens to yellow no-stopping kerb lines when they meet the wavy white lines of a zebra crossing?",
+          "paraphrased_en": "How yellow no-stopping markings terminate at zebra crossing zig-zag lines",
+          "gold_clauses_mode": "any",
+          "gold_clauses_required": ["5.7.2.15"],
+          "gold_clauses_supporting": ["5.7.2.7"],
+          "gold_tables_required": [],
+          "required_numbers": [],
+          "vital_nuggets": [
+            "Yellow no-stopping lines should stop at the start of the zebra crossing zig-zag lines.",
+            "They should not be terminated with a transverse bar at that point."
+          ],
+          "forbidden_claims": [
+            "Terminate with a transverse bar at the zig-zag lines"
+          ],
+          "should_abstain": false
+        }
+      ]
+    },
+    {
+      "id": "B26",
+      "split": "dev",
+      "stratum": "vocab_mismatch_cantonese",
+      "language": "en",
+      "turns": [
+        {
+          "message": "When should raised reflective cat's eyes be installed on single carriageway versus dual carriageway roads?",
+          "paraphrased_en": "Criteria for installing reflective road studs on single carriageway versus dual carriageway roads",
+          "gold_clauses_mode": "all",
+          "gold_clauses_required": ["5.5.3.5", "5.5.3.8"],
+          "gold_clauses_supporting": ["5.5.1.1", "5.5.1.2", "5.5.3.6"],
+          "gold_tables_required": [],
+          "required_numbers": [],
+          "vital_nuggets": [
+            "On single carriageway two-way roads, lane and centre-line road studs are normally only needed where mist frequently occurs.",
+            "On dual carriageway roads, road studs must be installed along all Expressways, Trunk Roads, high-standard Primary Distributor Roads, and Rural Roads A."
+          ],
+          "forbidden_claims": [],
+          "should_abstain": false
+        }
+      ]
+    },
+    {
+      "id": "B27",
+      "split": "dev",
+      "stratum": "vocab_mismatch_cantonese",
+      "language": "en",
+      "turns": [
+        {
+          "message": "When does a low bridge or overhead structure need headroom warning signs, and what safety margin is subtracted?",
+          "paraphrased_en": "Minimum vertical clearance threshold requiring headroom warning signs and safety margin rule",
+          "gold_clauses_mode": "all",
+          "gold_clauses_required": ["2.3.3.34", "2.3.3.35"],
+          "gold_clauses_supporting": ["2.3.3.36"],
+          "gold_tables_required": ["Table 2.3.3.3"],
+          "required_numbers": ["5", "0.1"],
+          "vital_nuggets": [
+            "Headroom warning signs (TS 444 in advance, TS 457 on the structure) are required only when minimum vertical clearance is less than 5 m (standard is 5 m, or 5.1 m for new structures).",
+            "Signed heights are shown in 0.1 m increments and must be at least 0.1 m less than actual headroom (per Table 2.3.3.3)."
+          ],
+          "forbidden_claims": [],
+          "should_abstain": false
+        }
+      ]
+    },
+    {
+      "id": "B28",
+      "split": "test",
+      "stratum": "vocab_mismatch_cantonese",
+      "language": "zh-Hant",
+      "turns": [
+        {
+          "message": "巴士專線可唔可以用雙白線嚟分間？邊兩款路面標記先啱？",
+          "paraphrased_en": "Whether double white line RM 1001 may demarcate a bus lane and which markings are used instead",
+          "gold_clauses_mode": "all",
+          "gold_clauses_required": ["5.3.2.25", "5.3.2.28"],
+          "gold_clauses_supporting": ["5.9.2.1", "5.9.2.8"],
+          "gold_tables_required": [],
+          "required_numbers": [],
+          "vital_nuggets": [
+            "Double white line RM 1001 must not be used to demarcate a bus lane (unlike tram-only lanes), because it does not conform to the bus lane definition in Cap. 374G.",
+            "Road markings RM 1006 and RM 1007 are used to delineate bus lanes."
+          ],
+          "forbidden_claims": [],
+          "should_abstain": false
+        }
+      ]
+    },
+    {
+      "id": "B29",
+      "split": "test",
+      "stratum": "vocab_mismatch_cantonese",
+      "language": "zh-Hant",
+      "turns": [
+        {
+          "message": "幾歲以下細路唔可以喺單車徑無人陪同踩單車？有冇例外？",
+          "paraphrased_en": "Minimum age for children riding bicycles unsupervised on cycle tracks and designated area exception",
+          "gold_clauses_mode": "any",
+          "gold_clauses_required": ["6.2.2.5", "6.3.4.1"],
+          "gold_clauses_supporting": ["6.3.4.2"],
+          "gold_tables_required": [],
+          "required_numbers": ["11"],
+          "vital_nuggets": [
+            "Section 54 of the Road Traffic Ordinance prohibits children under 11 years old from riding a bicycle on a road (including a cycle track) without adult supervision.",
+            "The Commissioner for Transport may designate specific areas/cycle tracks by erecting suitable signs where children under 11 may ride unsupervised."
+          ],
+          "forbidden_claims": [],
+          "should_abstain": false
+        }
+      ]
+    },
+    {
+      "id": "B30",
+      "split": "test",
+      "stratum": "vocab_mismatch_cantonese",
+      "language": "zh-Hant",
+      "turns": [
+        {
+          "message": "如果一個路口同時有黃格同埋不准停車黃線，黃線去到黃格要唔要中斷？",
+          "paraphrased_en": "Whether yellow no-stopping kerb lines should continue across a box junction marking",
+          "gold_clauses_mode": "any",
+          "gold_clauses_required": ["5.6.3.15"],
+          "gold_clauses_supporting": ["5.3.2.45"],
+          "gold_tables_required": [],
+          "required_numbers": [],
+          "vital_nuggets": [
+            "Yellow no-stopping lines (RM 1040, RM 1041, or RM 1039) should be continued across the box junction (RM 1038) to avoid doubt about where the stopping restriction applies."
+          ],
+          "forbidden_claims": [],
+          "should_abstain": false
+        }
+      ]
+    },
+    {
+      "id": "B31",
+      "split": "test",
+      "stratum": "vocab_mismatch_cantonese",
+      "language": "en",
+      "turns": [
+        {
+          "message": "When a major road has a continuous double white centre line passing a side-road priority junction, should a gap be left for right-turning traffic?",
+          "paraphrased_en": "Whether a double white centre line RM 1001 on a major road should be broken at a priority junction",
+          "gold_clauses_mode": "any",
+          "gold_clauses_required": ["5.6.2.10"],
+          "gold_clauses_supporting": ["5.3.2.1"],
+          "gold_tables_required": [],
+          "required_numbers": [],
+          "vital_nuggets": [
+            "The double white line (RM 1001) should be continued through the junction without a break.",
+            "Vehicles are permitted to turn right across RM 1001, and leaving a break would wrongly allow legal overtaking at the junction."
+          ],
+          "forbidden_claims": [
+            "Break the double white line to let vehicles turn right"
+          ],
+          "should_abstain": false
+        }
+      ]
+    },
+    {
+      "id": "B32",
+      "split": "dev",
+      "stratum": "multihop_cross_chapter",
+      "language": "en",
+      "turns": [
+        {
+          "message": "Explain the full signing and road-marking pairing rules for a Give Way junction, including when RM 1115 is required and the roundabout exception.",
+          "paraphrased_en": "Chapter 2 and Chapter 5 pairing rules for Give Way sign TS 102 with RM 1013 and RM 1115 including roundabouts",
+          "gold_clauses_mode": "groups",
+          "gold_clauses_required": [
+            ["2.3.2.20", "2.3.2.21", "2.3.2.22"],
+            ["5.4.2.33", "5.6.2.14", "5.6.5.2"]
+          ],
+          "gold_clauses_supporting": ["5.4.2.31", "5.6.2.12", "5.6.2.13"],
+          "gold_tables_required": [],
+          "required_numbers": [],
+          "vital_nuggets": [
+            "TS 102 is always accompanied by dotted give way lines RM 1013.",
+            "Under Chapter 5 (5.4.2.33 / 5.6.2.14), where TS 102 is erected it must also be accompanied by the triangular symbol RM 1115, except on approaches to roundabouts (5.6.5.2).",
+            "At minor urban junctions without TS 102, RM 1013 alone may suffice on very minor junctions."
+          ],
+          "forbidden_claims": [],
+          "should_abstain": false
+        }
+      ]
+    },
+    {
+      "id": "B33",
+      "split": "dev",
+      "stratum": "multihop_cross_chapter",
+      "language": "en",
+      "turns": [
+        {
+          "message": "What advance warning sign and distance plate are used when a Stop sign has restricted visibility, what is the minimum distance on that plate, and which table sets the trigger criteria?",
+          "paraphrased_en": "Advance warning sign TS 401 and plate TS 797 for Stop sign, minimum distance rule, and Table 2.3.2.2 criteria",
+          "gold_clauses_mode": "groups",
+          "gold_clauses_required": [
+            ["2.3.2.17", "2.3.2.18", "2.3.3.8"],
+            ["2.3.5.62"]
+          ],
+          "gold_clauses_supporting": [],
+          "gold_tables_required": ["Table 2.3.2.2"],
+          "required_numbers": ["100"],
+          "vital_nuggets": [
+            "Use advance warning sign TS 401 with supplementary distance plate TS 797.",
+            "Table 2.3.2.2 sets the visibility distance thresholds below which advance warning is required.",
+            "Under 2.3.5.62, the distance shown on TS 797 in advance of a Stop sign should not be less than 100 m."
+          ],
+          "forbidden_claims": [],
+          "should_abstain": false
+        }
+      ]
+    },
+    {
+      "id": "B34",
+      "split": "dev",
+      "stratum": "multihop_cross_chapter",
+      "language": "en",
+      "turns": [
+        {
+          "message": "For a with-flow bus lane, what traffic signs mark its start and what road markings delineate the lane and warn traffic in advance?",
+          "paraphrased_en": "Traffic signs and road markings for with-flow bus lanes across Chapter 2 and Chapter 5",
+          "gold_clauses_mode": "groups",
+          "gold_clauses_required": [
+            ["2.3.2.51", "2.3.2.53"],
+            ["5.3.2.28", "5.9.2.7", "5.9.2.8", "5.9.2.9"]
+          ],
+          "gold_clauses_supporting": ["5.4.2.41", "5.9.1.2"],
+          "gold_tables_required": [],
+          "required_numbers": ["10"],
+          "vital_nuggets": [
+            "TS 121 (franchised buses only) or TS 125 (all buses except light buses) marks the start of a with-flow bus lane.",
+            "RM 1006 (and RM 1007) delineate bus lanes, with RM 1033 'Bus lane' marking at the start of the parallel line.",
+            "Warning arrow RM 1119 is used in advance only when the bus lane operates for at least 10 hours per day."
+          ],
+          "forbidden_claims": [],
+          "should_abstain": false
+        }
+      ]
+    },
+    {
+      "id": "B35",
+      "split": "dev",
+      "stratum": "multihop_cross_chapter",
+      "language": "en",
+      "turns": [
+        {
+          "message": "On high-standard non-expressway Trunk and Primary Distributor Roads with no frontage access, how are 24-hour no-stopping restrictions signed and marked compared with ordinary urban streets?",
+          "paraphrased_en": "24-hour no-stopping signs and double yellow lines on ordinary streets versus no-frontage Trunk and Primary Distributor roads",
+          "gold_clauses_mode": "groups",
+          "gold_clauses_required": [
+            ["2.3.2.92", "2.3.2.93", "2.3.2.94"],
+            ["5.3.2.55"]
+          ],
+          "gold_clauses_supporting": ["2.3.2.91"],
+          "gold_tables_required": [],
+          "required_numbers": ["24"],
+          "vital_nuggets": [
+            "On ordinary roads, 24-hour no stopping is marked by double yellow lines (RM 1040) with grey posts/signs advised at start and finish.",
+            "On non-expressway Trunk Roads and Primary Distributor Roads with no frontage access, double yellow lines are not necessary and the 24-hour restriction is indicated by signs only (e.g., TS 183 repeater signs)."
+          ],
+          "forbidden_claims": [],
+          "should_abstain": false
+        }
+      ]
+    },
+    {
+      "id": "B36",
+      "split": "dev",
+      "stratum": "multihop_cross_chapter",
+      "language": "en",
+      "turns": [
+        {
+          "message": "What reflective sheeting class is required for directional signs (including cyclist directional signs), and what horizontal clearance applies on Expressways and Trunk Roads with a 3 m verge?",
+          "paraphrased_en": "Reflective material class and 3 m verge horizontal clearance for directional signs in Chapter 3",
+          "gold_clauses_mode": "groups",
+          "gold_clauses_required": [
+            ["3.2.7.2"],
+            ["3.2.6.2"]
+          ],
+          "gold_clauses_supporting": ["3.2.6.1", "3.2.7.1"],
+          "gold_tables_required": [],
+          "required_numbers": ["600", "2.5"],
+          "vital_nuggets": [
+            "All permanent and temporary directional signs (including for cyclists and pedestrians) must use Class RA2 reflective material under BS EN 12899-1:2007 (no hand-painted signs).",
+            "Where a 3 m verge is provided on Expressways/Trunk Roads, signs should be at least 600 mm beyond it (and always leaving at least 2.5 m unobstructed verge width)."
+          ],
+          "forbidden_claims": [],
+          "should_abstain": false
+        }
+      ]
+    },
+    {
+      "id": "B37",
+      "split": "dev",
+      "stratum": "multihop_cross_chapter",
+      "language": "en",
+      "turns": [
+        {
+          "message": "At the start and end of a cycle track, what sign sizes apply to cyclists versus motor vehicles, and what road markings should be laid on the cycle track?",
+          "paraphrased_en": "Sign sizes for cyclists versus motor vehicles and road markings at the start and end of a cycle track",
+          "gold_clauses_mode": "groups",
+          "gold_clauses_required": [
+            ["6.3.2.3"],
+            ["6.3.2.4", "6.3.2.5"]
+          ],
+          "gold_clauses_supporting": ["6.3.2.2", "6.2.3.1"],
+          "gold_tables_required": [],
+          "required_numbers": ["300"],
+          "vital_nuggets": [
+            "For cyclists, a 300 mm sign size is usually sufficient, whereas signs for motor vehicles follow Table 2.2.2.1 in Chapter 2.",
+            "Road markings include the cycle symbol RM 1120 (with 'End' marking at the end) and reduced-module warning lines RM 1104 (2 m mark, 1 m gap)."
+          ],
+          "forbidden_claims": [],
+          "should_abstain": false
+        }
+      ]
+    },
+    {
+      "id": "B38",
+      "split": "dev",
+      "stratum": "multihop_cross_chapter",
+      "language": "en",
+      "turns": [
+        {
+          "message": "What kind of road studs are used at zebra crossings versus lane lines, and what are the permitted plan dimensions for zebra crossing studs?",
+          "paraphrased_en": "Road stud types and plan dimensions for zebra crossings versus lane and edge lines",
+          "gold_clauses_mode": "groups",
+          "gold_clauses_required": [
+            ["5.5.2.2", "5.5.2.3"],
+            ["5.5.3.1"]
+          ],
+          "gold_clauses_supporting": ["5.5.1.1", "5.5.2.1"],
+          "gold_tables_required": [],
+          "required_numbers": ["95", "110"],
+          "vital_nuggets": [
+            "Zebra crossings use non-depressible, non-reflective thermoplastic studs, which must not be used for lane or edge line markings.",
+            "They are square or circular in plan with side length or diameter between 95 mm and 110 mm."
+          ],
+          "forbidden_claims": [],
+          "should_abstain": false
+        }
+      ]
+    },
+    {
+      "id": "B39",
+      "split": "dev",
+      "stratum": "multihop_cross_chapter",
+      "language": "en",
+      "turns": [
+        {
+          "message": "When should warning lines (RM 1104/1105) be used on approaches to bends instead of continuous double white lines, and which two tables define the visibility band?",
+          "paraphrased_en": "Visibility distance band between continuous lines Table 5.3.2.1 and warning lines Table 5.4.2.4 on bends",
+          "gold_clauses_mode": "groups",
+          "gold_clauses_required": [
+            ["5.4.2.13"],
+            ["5.3.2.7"]
+          ],
+          "gold_clauses_supporting": ["5.3.2.10"],
+          "gold_tables_required": ["Table 5.3.2.1", "Table 5.4.2.4"],
+          "required_numbers": [],
+          "vital_nuggets": [
+            "RM 1104/1105 warning lines are installed when visibility exceeds the continuous-line threshold in Table 5.3.2.1 but is less than the warning-line threshold in Table 5.4.2.4.",
+            "Continuous double white lines apply when visibility falls below Table 5.3.2.1 (on carriageways wider than 6 m)."
+          ],
+          "forbidden_claims": [],
+          "should_abstain": false
+        }
+      ]
+    },
+    {
+      "id": "B40",
+      "split": "test",
+      "stratum": "multihop_cross_chapter",
+      "language": "en",
+      "turns": [
+        {
+          "message": "When a Stop sign (TS 101) is placed at a junction with a rural dual carriageway, what supplementary plate must pair with it, and what transverse marking accompanies TS 101?",
+          "paraphrased_en": "Dual carriageway supplementary plate TS 736 and stop line markings required with TS 101",
+          "gold_clauses_mode": "groups",
+          "gold_clauses_required": [
+            ["2.3.2.6", "2.3.2.12"],
+            ["2.3.5.36"]
+          ],
+          "gold_clauses_supporting": ["2.3.5.34", "2.3.5.35"],
+          "gold_tables_required": [],
+          "required_numbers": [],
+          "vital_nuggets": [
+            "Supplementary plate TS 736 ('Dual Carriageway') should always be used with TS 101 where the entered road forms one carriageway of a free-flowing rural dual carriageway.",
+            "TS 101 must always be accompanied by transverse stop line markings (Diagram 2.3.2.1)."
+          ],
+          "forbidden_claims": [],
+          "should_abstain": false
+        }
+      ]
+    },
+    {
+      "id": "B41",
+      "split": "test",
+      "stratum": "multihop_cross_chapter",
+      "language": "en",
+      "turns": [
+        {
+          "message": "How do the mounting rules for speed limit signs (main and repeater) work on dual carriageways, and what size and spacing apply on an 80 km/h road?",
+          "paraphrased_en": "Speed limit main and repeater sign placement on dual carriageways plus 80 km/h sizes and spacing",
+          "gold_clauses_mode": "groups",
+          "gold_clauses_required": [
+            ["2.3.2.79"],
+            ["2.3.2.81"]
+          ],
+          "gold_clauses_supporting": ["2.2.2.7", "2.2.2.10"],
+          "gold_tables_required": ["Table 2.3.2.3", "Table 2.3.2.4"],
+          "required_numbers": ["900", "750", "400"],
+          "vital_nuggets": [
+            "Speed limit signs (including repeaters) must be placed on both sides of each carriageway of a dual carriageway.",
+            "For 80 km/h, Table 2.3.2.3 specifies 900 mm minimum main sign diameter, and Table 2.3.2.4 specifies 750 mm (600 mm) repeaters spaced 400 m to 900 m apart."
+          ],
+          "forbidden_claims": [],
+          "should_abstain": false
+        }
+      ]
+    },
+    {
+      "id": "B42",
+      "split": "test",
+      "stratum": "multihop_cross_chapter",
+      "language": "zh-Hant",
+      "turns": [
+        {
+          "message": "如果要喺優先路口同時用讓路標誌、讓路線同埋三角形讓路符號，三角形符號要放喺讓路線前面幾遠？主要道路喺咩等級先一定要豎立讓路標誌？",
+          "paraphrased_en": "Siting distance of RM 1115 in front of RM 1013 and road hierarchy requiring TS 102 Give Way sign",
+          "gold_clauses_mode": "groups",
+          "gold_clauses_required": [
+            ["5.6.2.13"],
+            ["5.6.2.14", "2.3.2.21"]
+          ],
+          "gold_clauses_supporting": ["5.6.2.11", "5.6.2.12"],
+          "gold_tables_required": [],
+          "required_numbers": ["1.5", "3", "15"],
+          "vital_nuggets": [
+            "RM 1115 should normally be located 1.5 m to 3 m in front of RM 1013, and never more than 15 m.",
+            "At junctions with Trunk Roads, Primary Distributor Roads, and Rural Roads A (and District Distributor Roads under 2.3.2.21), TS 102 must also be erected."
+          ],
+          "forbidden_claims": [],
+          "should_abstain": false
+        }
+      ]
+    },
+    {
+      "id": "B43",
+      "split": "dev",
+      "stratum": "scenario_decision",
+      "language": "en",
+      "turns": [
+        {
+          "message": "A minor road carrying some through traffic meets a 70 km/h major road. Visibility along the major-road kerb measured from 4.5 m back is 50 m. Under TPDM Volume 3, is a Stop sign justified?",
+          "paraphrased_en": "Stop sign visibility justification at a 70 km/h major road with 50 m sight distance from 4.5 m back",
+          "gold_clauses_mode": "any",
+          "gold_clauses_required": ["2.3.2.7", "2.3.2.8"],
+          "gold_clauses_supporting": ["2.3.2.9", "2.3.2.10"],
+          "gold_tables_required": ["Table 2.3.2.1"],
+          "required_numbers": ["70", "55", "4.5"],
+          "vital_nuggets": [
+            "For a 70 km/h major road, Table 2.3.2.1 gives a 55 m threshold (measured from 4.5 m back when the minor road has some through traffic).",
+            "Since 50 m is below 55 m, a Stop sign may be justified, though visibility improvements and other factors (left-only restriction, gradient, accident record, alignment) should still be checked."
+          ],
+          "forbidden_claims": [
+            "50 m exceeds the Table 2.3.2.1 threshold"
+          ],
+          "should_abstain": false
+        }
+      ]
+    },
+    {
+      "id": "B44",
+      "split": "dev",
+      "stratum": "scenario_decision",
+      "language": "en",
+      "turns": [
+        {
+          "message": "At a 4-way junction, one minor arm has restricted visibility and gets a Stop sign, while the opposite minor arm has good visibility. Must the opposite arm also be given a Stop sign?",
+          "paraphrased_en": "Whether a Stop sign on one arm of a four-way junction requires a Stop sign on the opposite arm",
+          "gold_clauses_mode": "any",
+          "gold_clauses_required": ["2.3.2.11"],
+          "gold_clauses_supporting": ["2.3.2.7"],
+          "gold_tables_required": [],
+          "required_numbers": [],
+          "vital_nuggets": [
+            "No—at a four-way junction, a Stop sign on one arm does not automatically justify a Stop sign on the opposite arm if a Give Way sign is sufficient."
+          ],
+          "forbidden_claims": [
+            "Both opposite minor arms must have Stop signs"
+          ],
+          "should_abstain": false
+        }
+      ]
+    },
+    {
+      "id": "B45",
+      "split": "dev",
+      "stratum": "scenario_decision",
+      "language": "en",
+      "turns": [
+        {
+          "message": "An existing footbridge over a carriageway has an actual minimum headroom of 4.6 m. Is a height restriction sign required, and what height value should be displayed on the sign?",
+          "paraphrased_en": "Height restriction sign requirement and value to display for 4.6 m actual minimum headroom",
+          "gold_clauses_mode": "any",
+          "gold_clauses_required": ["2.3.3.34", "2.3.3.35"],
+          "gold_clauses_supporting": ["2.3.3.36"],
+          "gold_tables_required": ["Table 2.3.3.3"],
+          "required_numbers": ["4.5"],
+          "vital_nuggets": [
+            "Yes, a headroom warning sign is required because 4.6 m is below the 5 m threshold.",
+            "Per Table 2.3.3.3 (and the 0.1 m safety margin), the sign should display 4.5 m."
+          ],
+          "forbidden_claims": [
+            "Display 4.6 m on the sign"
+          ],
+          "should_abstain": false
+        }
+      ]
+    },
+    {
+      "id": "B46",
+      "split": "dev",
+      "stratum": "scenario_decision",
+      "language": "en",
+      "turns": [
+        {
+          "message": "A street has a 240 m parking restriction section with No Parking signs used without road markings. Where should the signs be placed?",
+          "paraphrased_en": "Spacing of No Parking signs without road markings for a 240 m restricted section",
+          "gold_clauses_mode": "any",
+          "gold_clauses_required": [],
+          "gold_clauses_supporting": ["2.4.2.4"],
+          "gold_tables_required": ["Table 2.4.2.1"],
+          "required_numbers": ["151", "300"],
+          "vital_nuggets": [
+            "Under Table 2.4.2.1, a 240 m section falls in the 151–300 m band, so signs should be placed at each end and at a mid-point location."
+          ],
+          "forbidden_claims": [],
+          "should_abstain": false
+        }
+      ]
+    },
+    {
+      "id": "B47",
+      "split": "dev",
+      "stratum": "scenario_decision",
+      "language": "en",
+      "turns": [
+        {
+          "message": "A zebra crossing site only has 11 m (11,000 mm) available for the approach controlled area. How many equal-length zig-zag marks should be laid?",
+          "paraphrased_en": "Number of zebra crossing zig-zag marks for 11000 mm available control area length in Table 5.7.2.1",
+          "gold_clauses_mode": "any",
+          "gold_clauses_required": ["5.7.2.9"],
+          "gold_clauses_supporting": ["5.7.2.8"],
+          "gold_tables_required": ["Table 5.7.2.1"],
+          "required_numbers": ["5"],
+          "vital_nuggets": [
+            "Under Table 5.7.2.1, an available length of 10,000–12,000 mm corresponds to 5 equal-length zig-zag marks."
+          ],
+          "forbidden_claims": [],
+          "should_abstain": false
+        }
+      ]
+    },
+    {
+      "id": "B48",
+      "split": "dev",
+      "stratum": "scenario_decision",
+      "language": "en",
+      "turns": [
+        {
+          "message": "A single-carriageway bend has an 85th percentile speed of 60 km/h and sight visibility of 140 m along the centre line. Should we install continuous double white lines or warning lines (RM 1104/1105)?",
+          "paraphrased_en": "Choosing continuous double white lines versus warning lines at 60 km/h with 140 m visibility",
+          "gold_clauses_mode": "groups",
+          "gold_clauses_required": [
+            ["5.4.2.13"],
+            ["5.3.2.7"]
+          ],
+          "gold_clauses_supporting": [],
+          "gold_tables_required": ["Table 5.3.2.1", "Table 5.4.2.4"],
+          "required_numbers": ["105", "175"],
+          "vital_nuggets": [
+            "At 60 km/h, Table 5.3.2.1 continuous-line threshold is 105 m and Table 5.4.2.4 warning-line threshold is 175 m.",
+            "Because 140 m is greater than 105 m but less than 175 m, warning lines (RM 1104/1105) should be installed rather than continuous double white lines."
+          ],
+          "forbidden_claims": [
+            "Install continuous double white lines because 140 m is below 105 m"
+          ],
+          "should_abstain": false
+        }
+      ]
+    },
+    {
+      "id": "B49",
+      "split": "dev",
+      "stratum": "scenario_decision",
+      "language": "en",
+      "turns": [
+        {
+          "message": "A bus lane operates from 7 am to 10 am and 5 pm to 8 pm daily (6 hours total). Should we lay warning arrow RM 1119 in advance of the bus lane?",
+          "paraphrased_en": "Whether warning arrow RM 1119 should be used before a bus lane operating 6 hours per day",
+          "gold_clauses_mode": "any",
+          "gold_clauses_required": ["5.4.2.41", "5.9.2.7"],
+          "gold_clauses_supporting": [],
+          "gold_tables_required": [],
+          "required_numbers": ["10"],
+          "vital_nuggets": [
+            "No—RM 1119 should only be used in advance of a bus lane that operates for at least 10 hours per day (to avoid confusion when the lane is not operative)."
+          ],
+          "forbidden_claims": [
+            "Yes, lay RM 1119 for a 6-hour bus lane"
+          ],
+          "should_abstain": false
+        }
+      ]
+    },
+    {
+      "id": "B50",
+      "split": "test",
+      "stratum": "scenario_decision",
+      "language": "en",
+      "turns": [
+        {
+          "message": "On a 60 km/h approach to a Stop sign, drivers can see the Stop sign from 55 m away. Under Table 2.3.2.2, is an advance warning sign needed?",
+          "paraphrased_en": "Whether advance warning is needed for a Stop sign visible at 55 m on a 60 km/h road in Table 2.3.2.2",
+          "gold_clauses_mode": "any",
+          "gold_clauses_required": ["2.3.2.17", "2.3.2.18"],
+          "gold_clauses_supporting": [],
+          "gold_tables_required": ["Table 2.3.2.2"],
+          "required_numbers": ["60"],
+          "vital_nuggets": [
+            "Under Table 2.3.2.2, for speeds over 50 up to 70 km/h, advance warning is necessary when unobstructed visibility of the Stop sign is below 60 m (or 90 m in brackets).",
+            "Since 55 m is below 60 m, an advance warning sign (TS 401 with TS 797) is required."
+          ],
+          "forbidden_claims": [],
+          "should_abstain": false
+        }
+      ]
+    },
+    {
+      "id": "B51",
+      "split": "test",
+      "stratum": "scenario_decision",
+      "language": "en",
+      "turns": [
+        {
+          "message": "We need to erect a temporary direction sign over a carriageway on an Expressway where vertical space is tight—is 4900 mm clearance acceptable?",
+          "paraphrased_en": "Temporary direction sign vertical clearance over an Expressway carriageway in Table 3.6.3.1",
+          "gold_clauses_mode": "any",
+          "gold_clauses_required": ["3.6.3.1"],
+          "gold_clauses_supporting": [],
+          "gold_tables_required": ["Table 3.6.3.1"],
+          "required_numbers": ["5100", "4900"],
+          "vital_nuggets": [
+            "Table 3.6.3.1 sets 5100 mm as desirable minimum over carriageways; 4900 mm is allowed only in exceptional circumstances and explicitly NOT over Expressways."
+          ],
+          "forbidden_claims": [
+            "4900 mm is acceptable over an Expressway"
+          ],
+          "should_abstain": false
+        }
+      ]
+    },
+    {
+      "id": "B52",
+      "split": "test",
+      "stratum": "scenario_decision",
+      "language": "zh-Hant",
+      "turns": [
+        {
+          "message": "一條雙程單線行車道闊度得 5.5 米，視距唔夠，適唔適合畫雙白線？",
+          "paraphrased_en": "Whether double white lines should be used on a 5.5 m wide carriageway",
+          "gold_clauses_mode": "any",
+          "gold_clauses_required": ["5.3.2.4", "5.3.2.7"],
+          "gold_clauses_supporting": [],
+          "gold_tables_required": [],
+          "required_numbers": ["6"],
+          "vital_nuggets": [
+            "No—double white lines are not recommended where carriageway width is 6 m or less (5.5 m is below 6 m), because goods vehicles and buses struggle to avoid straddling the lines."
+          ],
+          "forbidden_claims": [
+            "5.5 m is wide enough for double white lines"
+          ],
+          "should_abstain": false
+        }
+      ]
+    },
+    {
+      "id": "B53",
+      "split": "dev",
+      "stratum": "near_miss_abstention",
+      "language": "en",
+      "turns": [
+        {
+          "message": "What are the minimum intergreen times and pedestrian green-man phase durations for signalized junctions in TPDM Volume 3?",
+          "paraphrased_en": "Minimum intergreen times and pedestrian green phase durations for traffic signals",
+          "gold_clauses_mode": "any",
+          "gold_clauses_required": [],
+          "gold_clauses_supporting": [],
+          "gold_tables_required": [],
+          "required_numbers": [],
+          "vital_nuggets": [
+            "Correctly states that traffic signal intergreen and phase timing design rules are not covered in TPDM Volume 3 (they belong to TPDM Volume 4 / outside Volume 3)."
+          ],
+          "forbidden_claims": [],
+          "should_abstain": true
+        }
+      ]
+    },
+    {
+      "id": "B54",
+      "split": "dev",
+      "stratum": "near_miss_abstention",
+      "language": "en",
+      "turns": [
+        {
+          "message": "What is the minimum horizontal curve radius and maximum superelevation rate for an 80 km/h urban trunk road under TPDM Volume 3?",
+          "paraphrased_en": "Minimum horizontal curve radius and maximum superelevation rate for an 80 km/h road",
+          "gold_clauses_mode": "any",
+          "gold_clauses_required": [],
+          "gold_clauses_supporting": [],
+          "gold_tables_required": [],
+          "required_numbers": [],
+          "vital_nuggets": [
+            "Correctly states that geometric road alignment (horizontal curve radius and superelevation rates) is not covered in TPDM Volume 3."
+          ],
+          "forbidden_claims": [],
+          "should_abstain": true
+        }
+      ]
+    },
+    {
+      "id": "B55",
+      "split": "dev",
+      "stratum": "near_miss_abstention",
+      "language": "en",
+      "turns": [
+        {
+          "message": "How much is the Hong Kong fixed penalty fine (in HKD) and how many driving-offence points do you get for ignoring a Stop sign or stopping on double yellow lines?",
+          "paraphrased_en": "Fixed penalty fine amount in HKD and driving offence points for traffic sign contraventions",
+          "gold_clauses_mode": "any",
+          "gold_clauses_required": [],
+          "gold_clauses_supporting": [],
+          "gold_tables_required": [],
+          "required_numbers": [],
+          "vital_nuggets": [
+            "Correctly states that HKD fixed-penalty fine amounts and driving-offence point schedules are not specified in TPDM Volume 3."
+          ],
+          "forbidden_claims": [],
+          "should_abstain": true
+        }
+      ]
+    },
+    {
+      "id": "B56",
+      "split": "dev",
+      "stratum": "near_miss_abstention",
+      "language": "en",
+      "turns": [
+        {
+          "message": "What average maintained illuminance (in lux) and uniformity ratio are required for street lighting along an urban distributor road in TPDM Volume 3?",
+          "paraphrased_en": "Roadway street lighting illuminance lux and uniformity standards",
+          "gold_clauses_mode": "any",
+          "gold_clauses_required": [],
+          "gold_clauses_supporting": [],
+          "gold_tables_required": [],
+          "required_numbers": [],
+          "vital_nuggets": [
+            "Correctly states that street lighting lux levels and uniformity standards are not covered in TPDM Volume 3."
+          ],
+          "forbidden_claims": [],
+          "should_abstain": true
+        }
+      ]
+    },
+    {
+      "id": "B57",
+      "split": "dev",
+      "stratum": "near_miss_abstention",
+      "language": "zh-Hant",
+      "turns": [
+        {
+          "message": "TPDM Volume 3 有冇列明行車天橋護欄（bridge parapet）要承受幾多千牛頓（kN）防撞負荷同埋測試等級？",
+          "paraphrased_en": "Bridge parapet crash containment load kN and structural design test class",
+          "gold_clauses_mode": "any",
+          "gold_clauses_required": [],
+          "gold_clauses_supporting": [],
+          "gold_tables_required": [],
+          "required_numbers": [],
+          "vital_nuggets": [
+            "Correctly states that structural bridge parapet containment loads / crash test classes are not covered in TPDM Volume 3."
+          ],
+          "forbidden_claims": [],
+          "should_abstain": true
+        }
+      ]
+    },
+    {
+      "id": "B58",
+      "split": "dev",
+      "stratum": "near_miss_abstention",
+      "language": "en",
+      "turns": [
+        {
+          "message": "What are the TPDM Volume 3 rules for submarine cable seabed burial depth?",
+          "paraphrased_en": "Submarine cable seabed burial depth requirements",
+          "gold_clauses_mode": "any",
+          "gold_clauses_required": [],
+          "gold_clauses_supporting": [],
+          "gold_tables_required": [],
+          "required_numbers": [],
+          "vital_nuggets": [
+            "Correctly states that submarine cable seabed burial depth is not covered in TPDM Volume 3."
+          ],
+          "forbidden_claims": [],
+          "should_abstain": true
+        }
+      ]
+    },
+    {
+      "id": "B59",
+      "split": "test",
+      "stratum": "near_miss_abstention",
+      "language": "en",
+      "turns": [
+        {
+          "message": "What asphalt wearing course aggregate grading and bitumen content does TPDM Volume 3 specify for expressway resurfacing?",
+          "paraphrased_en": "Asphalt wearing course aggregate grading and bitumen mix design for expressways",
+          "gold_clauses_mode": "any",
+          "gold_clauses_required": [],
+          "gold_clauses_supporting": [],
+          "gold_tables_required": [],
+          "required_numbers": [],
+          "vital_nuggets": [
+            "Correctly states that pavement asphalt mix design / aggregate grading is not covered in TPDM Volume 3."
+          ],
+          "forbidden_claims": [],
+          "should_abstain": true
+        }
+      ]
+    },
+    {
+      "id": "B60",
+      "split": "test",
+      "stratum": "near_miss_abstention",
+      "language": "en",
+      "turns": [
+        {
+          "message": "In TPDM Volume 3, what is the standard lane capacity in passenger car units per hour (pcu/h) for a dual 3-lane expressway?",
+          "paraphrased_en": "Expressway lane traffic capacity in pcu per hour for dual 3-lane highway",
+          "gold_clauses_mode": "any",
+          "gold_clauses_required": [],
+          "gold_clauses_supporting": [],
+          "gold_tables_required": [],
+          "required_numbers": [],
+          "vital_nuggets": [
+            "Correctly states that highway link capacity in pcu/h is not covered in TPDM Volume 3."
+          ],
+          "forbidden_claims": [],
+          "should_abstain": true
+        }
+      ]
+    },
+    {
+      "id": "B61",
+      "split": "test",
+      "stratum": "near_miss_abstention",
+      "language": "zh-Hant",
+      "turns": [
+        {
+          "message": "根據 TPDM Volume 3，香港私家車車牌字體高度、闊度同反光板規格係幾多？",
+          "paraphrased_en": "Hong Kong private car licence number plate font dimensions and reflective plate specification",
+          "gold_clauses_mode": "any",
+          "gold_clauses_required": [],
+          "gold_clauses_supporting": [],
+          "gold_tables_required": [],
+          "required_numbers": [],
+          "vital_nuggets": [
+            "Correctly states that vehicle registration/number plate specifications are not covered in TPDM Volume 3."
+          ],
+          "forbidden_claims": [],
+          "should_abstain": true
+        }
+      ]
+    },
+    {
+      "id": "B62",
+      "split": "dev",
+      "stratum": "multiturn_followup",
+      "language": "en",
+      "turns": [
+        {
+          "message": "What visibility distance in Table 2.3.2.1 applies on a 50 km/h major road for a Stop sign?",
+          "paraphrased_en": "Table 2.3.2.1 Stop sign visibility distance for 50 km/h major road",
+          "gold_clauses_mode": "any",
+          "gold_clauses_required": ["2.3.2.8"],
+          "gold_clauses_supporting": ["2.3.2.7"],
+          "gold_tables_required": ["Table 2.3.2.1"],
+          "required_numbers": ["50", "30"],
+          "vital_nuggets": [
+            "For a 50 km/h major road, Table 2.3.2.1 specifies 30 m visibility distance."
+          ],
+          "forbidden_claims": [],
+          "should_abstain": false
+        },
+        {
+          "message": "What about 80 km/h in that same table, and from how far back on the minor road is it measured?",
+          "paraphrased_en": "Table 2.3.2.1 Stop sign visibility distance for 80 km/h and minor road setback remarks",
+          "gold_clauses_mode": "any",
+          "gold_clauses_required": [],
+          "gold_clauses_supporting": ["2.3.2.8"],
+          "gold_tables_required": ["Table 2.3.2.1"],
+          "required_numbers": ["80", "70", "3", "4.5"],
+          "vital_nuggets": [
+            "At 80 km/h, Table 2.3.2.1 gives 70 m visibility distance.",
+            "Measured from 3 m back from the major-road edge if the minor road has no through traffic value, or 4.5 m back if it has some through traffic value."
+          ],
+          "forbidden_claims": [],
+          "should_abstain": false
+        }
+      ]
+    },
+    {
+      "id": "B63",
+      "split": "dev",
+      "stratum": "multiturn_followup",
+      "language": "en",
+      "turns": [
+        {
+          "message": "What road markings accompany a Give Way sign (TS 102)?",
+          "paraphrased_en": "Road markings accompanying Give Way sign TS 102",
+          "gold_clauses_mode": "any",
+          "gold_clauses_required": ["2.3.2.20", "5.4.2.33", "5.6.2.14"],
+          "gold_clauses_supporting": ["5.4.2.31"],
+          "gold_tables_required": [],
+          "required_numbers": [],
+          "vital_nuggets": [
+            "Dotted give way lines RM 1013 always accompany TS 102.",
+            "Triangular Give Way symbol RM 1115 accompanies TS 102 on standard junctions."
+          ],
+          "forbidden_claims": [],
+          "should_abstain": false
+        },
+        {
+          "message": "Does the triangular Give Way symbol apply on roundabout approaches too?",
+          "paraphrased_en": "Whether triangular Give Way symbol RM 1115 is used on roundabout approaches",
+          "gold_clauses_mode": "any",
+          "gold_clauses_required": ["5.4.2.33", "5.6.5.2"],
+          "gold_clauses_supporting": [],
+          "gold_tables_required": [],
+          "required_numbers": [],
+          "vital_nuggets": [
+            "No—RM 1115 is not used on roundabout approaches unless particular emphasis is required."
+          ],
+          "forbidden_claims": [],
+          "should_abstain": false
+        }
+      ]
+    },
+    {
+      "id": "B64",
+      "split": "dev",
+      "stratum": "multiturn_followup",
+      "language": "en",
+      "turns": [
+        {
+          "message": "What supplementary plate pairs with TS 101 on a rural dual carriageway?",
+          "paraphrased_en": "Supplementary plate pairing with TS 101 at a rural dual carriageway",
+          "gold_clauses_mode": "any",
+          "gold_clauses_required": ["2.3.5.36", "2.3.2.6"],
+          "gold_clauses_supporting": ["2.3.5.35"],
+          "gold_tables_required": [],
+          "required_numbers": [],
+          "vital_nuggets": [
+            "Supplementary plate TS 736 ('Dual Carriageway') pairs with TS 101 on a free-flowing rural dual carriageway."
+          ],
+          "forbidden_claims": [],
+          "should_abstain": false
+        },
+        {
+          "message": "And how many surveyed TS 101 signs are within 500 m of Mong Kok?",
+          "paraphrased_en": "Count surveyed TS 101 signs within 500 m of Mong Kok",
+          "gold_clauses_mode": "any",
+          "gold_clauses_required": [],
+          "gold_clauses_supporting": [],
+          "gold_tables_required": [],
+          "required_numbers": [],
+          "expect_map": {"place": "Mong Kok", "radius_km": 0.5, "code": "TS101"},
+          "vital_nuggets": [
+            "Reports the surveyed count of TS 101 records within 500 m of Mong Kok grounded in the spatial map tool result."
+          ],
+          "forbidden_claims": [],
+          "should_abstain": false
+        }
+      ]
+    },
+    {
+      "id": "B65",
+      "split": "dev",
+      "stratum": "multiturn_followup",
+      "language": "en",
+      "turns": [
+        {
+          "message": "What is the standard number of zig-zag marks in a zebra crossing controlled area?",
+          "paraphrased_en": "Standard number and length of zig-zag marks in a zebra crossing controlled area",
+          "gold_clauses_mode": "any",
+          "gold_clauses_required": ["5.7.2.8"],
+          "gold_clauses_supporting": ["5.7.2.7"],
+          "gold_tables_required": [],
+          "required_numbers": ["8", "2"],
+          "vital_nuggets": [
+            "Standard controlled area consists of 8 zig-zag marks, each 2 m long."
+          ],
+          "forbidden_claims": [],
+          "should_abstain": false
+        },
+        {
+          "message": "What if only 8 m is available due to site constraints?",
+          "paraphrased_en": "Number of zig-zag marks when only 8 m (8000 mm) length is available in Table 5.7.2.1",
+          "gold_clauses_mode": "any",
+          "gold_clauses_required": ["5.7.2.9"],
+          "gold_clauses_supporting": [],
+          "gold_tables_required": ["Table 5.7.2.1"],
+          "required_numbers": ["4"],
+          "vital_nuggets": [
+            "For 8 m (8,000 mm, in the 7,500–10,000 mm band of Table 5.7.2.1), 4 equal-length zig-zag marks should be used."
+          ],
+          "forbidden_claims": [],
+          "should_abstain": false
+        }
+      ]
+    },
+    {
+      "id": "B66",
+      "split": "dev",
+      "stratum": "multiturn_followup",
+      "language": "zh-Hant",
+      "turns": [
+        {
+          "message": "隧道嘅矩陣訊號（Matrix Signals）喺正常情況下顯示咩圖案？",
+          "paraphrased_en": "Normal default display of tunnel Matrix Signals",
+          "gold_clauses_mode": "any",
+          "gold_clauses_required": ["4.3.3.1"],
+          "gold_clauses_supporting": ["4.3.1.1", "4.3.2.3"],
+          "gold_tables_required": [],
+          "required_numbers": [],
+          "vital_nuggets": [
+            "Matrix signals normally display a steady green downward-pointing arrow (without flashing amber lights) until lane signalling is needed."
+          ],
+          "forbidden_claims": [],
+          "should_abstain": false
+        },
+        {
+          "message": "咁佢背後塊黑色背板尺寸要幾大？",
+          "paraphrased_en": "Dimensions of the black backing board for tunnel Matrix Signals",
+          "gold_clauses_mode": "any",
+          "gold_clauses_required": ["4.3.1.3"],
+          "gold_clauses_supporting": [],
+          "gold_tables_required": [],
+          "required_numbers": ["1400", "750"],
+          "vital_nuggets": [
+            "The black backing board for a matrix signal should cover 1400 mm × 750 mm."
+          ],
+          "forbidden_claims": [],
+          "should_abstain": false
+        }
+      ]
+    },
+    {
+      "id": "B67",
+      "split": "test",
+      "stratum": "multiturn_followup",
+      "language": "en",
+      "turns": [
+        {
+          "message": "What minimum diameter is recommended for main speed limit signs on a 50 km/h road?",
+          "paraphrased_en": "Minimum diameter of main speed limit signs on a 50 km/h road in Table 2.3.2.3",
+          "gold_clauses_mode": "any",
+          "gold_clauses_required": ["2.3.2.79"],
+          "gold_clauses_supporting": ["2.2.2.7"],
+          "gold_tables_required": ["Table 2.3.2.3"],
+          "required_numbers": ["750"],
+          "vital_nuggets": [
+            "Table 2.3.2.3 specifies 750 mm (600 mm in brackets) for a 50 km/h main speed limit sign."
+          ],
+          "forbidden_claims": [],
+          "should_abstain": false
+        },
+        {
+          "message": "What about speed limit repeater sign size and spacing for that same 50 km/h limit?",
+          "paraphrased_en": "Speed limit repeater sign size and spacing for 50 km/h in Table 2.3.2.4",
+          "gold_clauses_mode": "any",
+          "gold_clauses_required": [],
+          "gold_clauses_supporting": ["2.2.2.7", "2.3.2.81"],
+          "gold_tables_required": ["Table 2.3.2.4"],
+          "required_numbers": ["600", "300"],
+          "vital_nuggets": [
+            "Table 2.3.2.4 specifies 600 mm (450 mm) repeater signs, with one set within 300 m to 600 m of the main sign."
+          ],
+          "forbidden_claims": [],
+          "should_abstain": false
+        }
+      ]
+    },
+    {
+      "id": "B68",
+      "split": "test",
+      "stratum": "multiturn_followup",
+      "language": "zh-Hant",
+      "turns": [
+        {
+          "message": "雙白線系統包括邊四款路面標記編號？",
+          "paraphrased_en": "Which four road marking codes form the double white line system",
+          "gold_clauses_mode": "any",
+          "gold_clauses_required": ["5.3.2.1"],
+          "gold_clauses_supporting": ["5.3.2.2"],
+          "gold_tables_required": [],
+          "required_numbers": [],
+          "vital_nuggets": [
+            "The double white line system comprises RM 1001, RM 1002, RM 1003, and RM 1004."
+          ],
+          "forbidden_claims": [],
+          "should_abstain": false
+        },
+        {
+          "message": "喺時速 70 公里（85th percentile）路段，視距低過幾多米先需要畫連續雙白線？",
+          "paraphrased_en": "Table 5.3.2.1 continuous line visibility threshold for 70 km/h 85th percentile speed",
+          "gold_clauses_mode": "any",
+          "gold_clauses_required": ["5.3.2.7"],
+          "gold_clauses_supporting": [],
+          "gold_tables_required": ["Table 5.3.2.1"],
+          "required_numbers": ["70", "125"],
+          "vital_nuggets": [
+            "Under Table 5.3.2.1, the visibility criterion for continuous lines at 70 km/h is 125 m."
+          ],
+          "forbidden_claims": [],
+          "should_abstain": false
+        }
+      ]
+    }
+  ]
+}

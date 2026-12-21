@@ -161,7 +161,7 @@ def test_traditional_chinese_tpdm_citation_formatting():
 def test_verbose_tpdm_draft_triggers_one_compression_pass():
     verbose = (
         "Under TPDM Volume 3, the Stop sign is placed on a minor road at its junction with a major road "
-        * 9
+        * 16
         + "[c1]."
     )
     client, model = client_for(
@@ -175,3 +175,120 @@ def test_verbose_tpdm_draft_triggers_one_compression_pass():
     assert any(s["node"] == "verify" and "too long" in s["detail"] for s in turn["trace"])
     assert len(turn["answer"]) < 220
     assert "[TPDM §2.3.2.6, p. 20]" in turn["answer"]
+
+
+def test_clean_abstention_with_noisy_hits_omits_tpdm_cards():
+    client, model = client_for(
+        tools(call("search_tpdm", query="signalized junction intergreen timing", chapter="ALL", code="")),
+        say("Minimum intergreen times and signal phase durations are not covered in TPDM Volume 3."),
+    )
+    turn = start(client, "What are the minimum intergreen times in TPDM Volume 3?").json["turn"]
+    assert turn["status"] == "complete"
+    assert model.calls == 2
+    assert "not covered in TPDM Volume 3" in turn["answer"]
+    assert "checked" in turn["trace"][-1]["detail"]
+    # Clean abstention must not leak leftover noisy search cards onto the UI
+    assert tpdm_blocks(turn) == []
+
+
+def test_abstention_with_voluntary_citation_triggers_cleanup_and_omits_cards():
+    client, model = client_for(
+        tools(call("search_tpdm", query="horizontal curve radius superelevation", chapter="ALL", code="")),
+        say("That isn't covered in TPDM Volume 3. The closest match concerns sign siting near curves [c1]."),
+        say("Minimum horizontal curve radius and superelevation are not covered in TPDM Volume 3."),
+    )
+    turn = start(client, "What is the minimum horizontal curve radius for an 80 km/h road in TPDM Volume 3?").json["turn"]
+    assert turn["status"] == "complete"
+    assert model.calls == 3
+    assert any(s["node"] == "verify" and "Abstention reply cited unrelated" in s["detail"] for s in turn["trace"])
+    assert "after 1 repair" in turn["trace"][-1]["detail"]
+    assert "[TPDM" not in turn["answer"] and "[c1]" not in turn["answer"]
+    assert tpdm_blocks(turn) == []
+
+
+def test_stubborn_abstention_after_repair_still_omits_cards_and_strips_handles():
+    client, model = client_for(
+        tools(call("search_tpdm", query="bridge parapet collision load kN", chapter="ALL", code="")),
+        say("TPDM Volume 3 並冇列明行車天橋護欄的防撞負荷，只提及邊線標記 [c1]。"),
+        say("TPDM Volume 3 沒有列明防撞負荷，只提及邊線標記 [c1]。"),
+    )
+    turn = start(client, "TPDM Volume 3 有冇列明行車天橋護欄防撞負荷？", language="zh-Hant").json["turn"]
+    assert turn["status"] == "complete"
+    assert model.calls == 3
+    assert "沒有列明防撞負荷" in turn["answer"]
+    assert "[c1]" not in turn["answer"] and "TPDM §" not in turn["answer"]
+    assert tpdm_blocks(turn) == []
+
+
+def test_zero_tool_abstention_mentioning_volume_3_passes_number_check():
+    # "TPDM Volume 3" must not trigger an unsupported-number failure for digit 3
+    client, model = client_for(
+        say("Fixed-penalty fines and driving-offence points are not covered in TPDM Volume 3."),
+    )
+    turn = start(client, "How much is the HKD fine for stopping on double yellow lines?").json["turn"]
+    assert turn["status"] == "complete"
+    assert model.calls == 1
+    assert "not covered in TPDM Volume 3" in turn["answer"]
+    assert "numbers checked" in turn["trace"][-1]["detail"]
+
+    # Meanwhile an invented external volume number like "Volume 6" must STILL be caught
+    client_bad, model_bad = client_for(
+        say("Horizontal curve radius is not covered in TPDM Volume 3; see TPDM Volume 6 instead."),
+        say("Horizontal curve radius is not covered in TPDM Volume 3."),
+    )
+    repaired = start(client_bad, "What is the minimum curve radius for an urban road?").json["turn"]
+    assert model_bad.calls == 2
+    assert "Volume 6" not in repaired["answer"]
+    assert any(s["node"] == "verify" and "6" in s["detail"] for s in repaired["trace"])
+
+
+def test_multihop_answer_avoids_premature_compression_and_truncation():
+    # ~1150 raw chars with 3 citations expanding beyond old 1500-char cap should pass without
+    # triggering destructive brevity compression or mid-sentence truncation.
+    body = (
+        "Give Way junction signing and road-marking rules combine Chapter 2 and Chapter 5 [c1][c2][c3].\n"
+        "- **Core pairing:** TS 102 should always be accompanied by dotted give way markings RM 1013 [c1]. "
+        + ("This requirement ensures priority control is clearly conveyed at junctions. " * 6)
+        + "\n- **Triangular symbol RM 1115:** Where TS 102 is erected, RM 1115 must always be used except on "
+        "approaches to roundabouts [c2][c3]. "
+        + ("Additional emphasis is important on major-road junctions with through traffic. " * 5)
+        + "\n- **Minor urban junctions:** Without TS 102, RM 1013 alone may suffice on very minor junctions [c2]."
+    )
+    assert 950 < len(body) < 1350
+    client, model = client_for(
+        tools(
+            call("read_tpdm_section", section_id="2.3.2.20", include_neighbors=True),
+            call("read_tpdm_section", section_id="5.6.2.14", include_neighbors=True),
+            call("read_tpdm_section", section_id="5.6.5.2", include_neighbors=True),
+        ),
+        say(body),
+    )
+    turn = start(client, "Explain Give Way signing and road-marking pairing rules and the roundabout exception.").json["turn"]
+    assert turn["status"] == "complete"
+    assert model.calls == 2  # no unnecessary compression repair pass
+    assert not any(s["node"] == "verify" for s in turn["trace"])
+    assert not turn["answer"].endswith("…")
+    assert "RM 1013 alone may suffice on very minor junctions" in turn["answer"]
+
+
+def test_reasoning_content_forwarded_within_turn_and_never_leaked_to_output():
+    step1 = {
+        "content": "",
+        "reasoning_content": "PRIVATE_COT: check section 2.3.2.6 first",
+        "tool_calls": [call("read_tpdm_section", section_id="2.3.2.6", include_neighbors=False)],
+    }
+    step2 = {
+        "content": "Use Stop (TS 101) only where visibility is severely restricted [c1].",
+        "reasoning_content": "PRIVATE_COT: summarize cleanly with citation",
+        "tool_calls": [],
+    }
+    client, model = client_for(step1, step2)
+    turn = start(client, "When is a Stop sign justified?").json["turn"]
+    assert turn["status"] == "complete"
+    assert model.calls == 2
+    # Step 2 request must include step 1's reasoning_content on the assistant tool_calls message
+    step2_msgs = model.requests[1]["messages"]
+    asst_tool_msg = next(m for m in step2_msgs if m["role"] == "assistant" and m.get("tool_calls"))
+    assert asst_tool_msg["reasoning_content"] == "PRIVATE_COT: check section 2.3.2.6 first"
+    # Private reasoning text must never appear in user-facing output
+    assert "PRIVATE_COT" not in str(turn)

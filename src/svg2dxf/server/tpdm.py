@@ -20,10 +20,92 @@ STOP_WORDS = {
     "will", "with", "would",
 }
 
+# Meta-query boilerplate that carries no TPDM engineering topic; ignored only during loose OR fallback
+FALLBACK_GENERIC_WORDS = {
+    "tpdm", "volume", "vol", "manual", "rule", "rules", "guideline", "guidelines",
+    "standard", "standards", "requirement", "requirements", "under", "hong", "kong", "hk",
+    "apply", "applies", "instead", "about", "much", "many", "need", "needed",
+}
+
+# Compact Hong Kong Cantonese / Traditional Chinese -> English engineering keywords (+ optional TS/RM code)
+CANTONESE_GLOSSARY: list[tuple[str, str, str]] = [
+    ("雙白線", "double white line", "RM_1001"),
+    ("雙黃線", "double yellow line no stopping", "RM_1040"),
+    ("單黃線", "single yellow line no stopping", "RM_1041"),
+    ("黃線", "yellow line no stopping", ""),
+    ("黃色斜格", "box junction", "RM_1038"),
+    ("黃格路口", "box junction", "RM_1038"),
+    ("黃格", "box junction", "RM_1038"),
+    ("斑馬線", "zebra crossing", ""),
+    ("鋸齒線", "zig-zag zebra controlled area", ""),
+    ("迴旋處", "roundabout", ""),
+    ("讓路三角形", "give way symbol triangular", "RM_1115"),
+    ("三角形讓路", "give way symbol triangular", "RM_1115"),
+    ("讓路標誌", "give way sign", "TS_102"),
+    ("讓路牌", "give way sign", "TS_102"),
+    ("讓路線", "give way dotted line", "RM_1013"),
+    ("讓路", "give way", "TS_102"),
+    ("停車標誌", "stop sign", "TS_101"),
+    ("停車牌", "stop sign", "TS_101"),
+    ("停車線", "stop line", "RM_1012"),
+    ("巴士專線", "bus lane", ""),
+    ("巴士線", "bus lane", ""),
+    ("單車徑", "cycle track cyclist", ""),
+    ("單車", "cycle cyclist", ""),
+    ("禁區燈柱", "no stopping sign post colour", ""),
+    ("不准停車", "no stopping", ""),
+    ("禁區", "no stopping restriction zone", ""),
+    ("不准泊車", "no parking", ""),
+    ("泊車位", "parking space", ""),
+    ("禁止駛入", "no entry", "TS_115"),
+    ("不准駛入", "no entry", "TS_115"),
+    ("矩陣訊號", "matrix signal tunnel", ""),
+    ("隧道", "tunnel signal", ""),
+    ("反光路釘", "reflective road stud", ""),
+    ("路釘", "road stud", ""),
+    ("高度限制", "height restriction headroom", ""),
+    ("限高", "height restriction headroom", ""),
+    ("限速", "speed limit", ""),
+    ("速度限制", "speed limit", ""),
+    ("方向指示標誌", "directional sign", ""),
+    ("指路牌", "directional sign", ""),
+    ("非訂明", "non-prescribed", ""),
+    ("行人過路處", "pedestrian crossing", ""),
+    ("過路處", "pedestrian crossing", ""),
+    ("路面標記", "road marking", ""),
+    ("視距", "visibility distance", ""),
+    ("闊度", "width carriageway", ""),
+    ("背板", "backing board", ""),
+    ("附牌", "supplementary plate", ""),
+    ("優先路口", "priority junction", ""),
+    ("無人陪同", "unsupervised children", ""),
+    ("細路", "children age", ""),
+]
+
 CLAUSE_ID_RE = re.compile(r"\b(\d+(?:\.\d+){1,4})\b")
 TABLE_ID_RE = re.compile(r"\bTable\s+(\d+(?:\.\d+)+)\b", re.I)
 CODE_RE = re.compile(r"\b(TS|RM)[\s._-]?(\d{2,4}[A-Z]?)\b", re.I)
 TOKEN_RE = re.compile(r"[A-Za-z0-9]+|[\u4e00-\u9fff]+")
+CJK_RE = re.compile(r"[\u4e00-\u9fff]")
+
+
+def _expand_cjk_glossary(query: str) -> tuple[list[str], list[str]]:
+    """Map Hong Kong Cantonese/Chinese traffic terms to English keywords and optional TS/RM codes."""
+    if not query or not CJK_RE.search(query):
+        return [], []
+    matched_spans: list[str] = []
+    extra_en: list[str] = []
+    extra_codes: list[str] = []
+    # Match longest phrases first and avoid duplicate sub-phrase matches
+    for zh, en, code in sorted(CANTONESE_GLOSSARY, key=lambda x: -len(x[0])):
+        if zh in query and not any(zh in prev for prev in matched_spans):
+            matched_spans.append(zh)
+            for tok in re.findall(r"[A-Za-z0-9]+", en.lower()):
+                if tok not in STOP_WORDS and len(tok) >= 2 and tok not in extra_en:
+                    extra_en.append(tok)
+            if code and code not in extra_codes:
+                extra_codes.append(code)
+    return extra_en, extra_codes
 
 
 def normalize_tpdm_code(raw: str | None) -> str:
@@ -350,26 +432,54 @@ class TpdmIndex:
             if row is not None:
                 add_score(row, 1000.0)
 
-        # 2. Exact normalized TS/RM code matches
+        # 2. Exact normalized TS/RM code matches (plus Cantonese glossary codes when no explicit code given)
+        cjk_en_tokens, cjk_codes = _expand_cjk_glossary(query or "")
+        code_targets: list[tuple[str, float, float]] = []
         if norm_code:
+            code_targets.append((norm_code, 240.0, 110.0))
+        elif cjk_codes:
+            for gc in cjk_codes[:2]:
+                code_targets.append((gc, 175.0, 80.0))
+
+        for target_code, topic_wt, other_wt in code_targets:
             code_rows = con.execute(
                 """SELECT c.* FROM clauses c
                    JOIN clause_codes cc ON cc.clause_id = c.id
                    WHERE cc.code = ?
                    ORDER BY c.seq""",
-                (norm_code,),
+                (target_code,),
             ).fetchall()
             for idx, row in enumerate(code_rows):
-                # Governing topic_code clauses rank highest, with slight early-clause preference
-                base = 240.0 if row["topic_code"] == norm_code else 110.0
+                base = topic_wt if row["topic_code"] == target_code else other_wt
                 add_score(row, base - min(idx * 0.5, 20.0))
 
-        # 3. FTS5 BM25 lexical search (strict AND first, then OR fallback)
-        tokens = _tokenize(query)
-        fts_and = _fts_expr(tokens, "AND")
-        fts_or = _fts_expr(tokens, "OR")
+        # 3. FTS5 BM25 lexical search (strict AND first, then selective OR fallback)
+        raw_tokens = _tokenize(query)
+        if cjk_en_tokens:
+            # Replace long unsegmented CJK sentences with glossary English tokens while keeping ASCII/numbers
+            tokens = [t for t in raw_tokens if not CJK_RE.search(t)]
+            for et in cjk_en_tokens:
+                if et not in tokens:
+                    tokens.append(et)
+            tokens = tokens[:12]
+        else:
+            tokens = raw_tokens
 
-        def run_fts(expr: str, weight: float, cap: int, min_token_hits: int = 1) -> int:
+        specific_tokens = [
+            t for t in tokens
+            if t not in FALLBACK_GENERIC_WORDS and not (t.isdigit() and len(t) == 1)
+        ]
+        fts_and = _fts_expr(tokens, "AND")
+        fts_or = _fts_expr(specific_tokens, "OR")
+
+        def run_fts(
+            expr: str,
+            weight: float,
+            cap: int,
+            min_token_hits: int = 1,
+            hit_tokens: list[str] | None = None,
+            min_abs_bm25: float = 0.0,
+        ) -> int:
             if not expr:
                 return 0
             sql = """
@@ -388,26 +498,48 @@ class TpdmIndex:
                 hits = con.execute(sql, params).fetchall()
             except sqlite3.OperationalError:
                 return 0
+            check_tokens = hit_tokens if hit_tokens is not None else tokens
             kept = 0
             for rank_pos, row in enumerate(hits):
+                abs_bm25 = -float(row["rank"])
+                if min_abs_bm25 > 0.0 and abs_bm25 < min_abs_bm25:
+                    continue
                 if min_token_hits > 1:
                     haystack = (
                         f"{row['chapter_title']} {row['subsection_title']} "
                         f"{row['text']} {row['bilingual_terms']}"
                     ).lower()
-                    matched = sum(1 for tok in tokens if tok in haystack)
+                    matched = sum(1 for tok in check_tokens if tok in haystack)
                     if matched < min_token_hits:
                         continue
-                # bm25() in SQLite is negative (more negative = better match)
-                bm25_boost = min(80.0, max(5.0, -float(row["rank"]) * 6.0))
+                bm25_boost = min(80.0, max(5.0, abs_bm25 * 6.0))
                 add_score(row, weight + bm25_boost - rank_pos * 1.2)
                 kept += 1
             return kept
 
         and_hits = run_fts(fts_and, weight=90.0, cap=25)
-        if and_hits < limit and len(tokens) > 1:
-            min_hits = 2 if len(tokens) >= 3 else 1
-            run_fts(fts_or, weight=30.0, cap=30, min_token_hits=min_hits)
+        if and_hits < limit and len(specific_tokens) > 1:
+            min_hits = 2 if len(specific_tokens) >= 3 else 1
+            run_fts(
+                fts_or,
+                weight=30.0,
+                cap=30,
+                min_token_hits=min_hits,
+                hit_tokens=specific_tokens,
+            )
+
+        # Boost clauses that explicitly reference a Table ID named in the query (reverse clause_refs edge)
+        for m in TABLE_ID_RE.finditer(query or ""):
+            tid = f"Table {m.group(1)}"
+            ref_rows = con.execute(
+                """SELECT c.* FROM clauses c
+                   JOIN clause_refs cr ON cr.clause_id = c.id
+                   WHERE cr.ref_kind = 'table' AND cr.ref_target = ?
+                   ORDER BY c.seq""",
+                (tid,),
+            ).fetchall()
+            for idx, row in enumerate(ref_rows):
+                add_score(row, 140.0 - min(idx * 5.0, 25.0))
 
         # Rank clauses: highest score first, break ties by manual order (seq)
         ranked_ids = sorted(scores, key=lambda cid: (-scores[cid], rows_cache[cid]["seq"]))
@@ -436,8 +568,12 @@ class TpdmIndex:
                 if row is not None:
                     add_table(row, 60.0)
 
-        for expr, wt, min_hits in ((fts_and, 80.0, 1), (fts_or, 25.0, 2 if len(tokens) >= 3 else 1)):
-            if not expr or (wt == 25.0 and len(table_rows) >= 3):
+        tab_or_min = 2 if len(specific_tokens) >= 3 else 1
+        for expr, wt, min_hits, check_toks in (
+            (fts_and, 80.0, 1, tokens),
+            (fts_or, 25.0, tab_or_min, specific_tokens),
+        ):
+            if not expr or (wt == 25.0 and (len(table_rows) >= 3 or len(specific_tokens) < 2)):
                 continue
             sql = """
                 SELECT t.*, bm25(tables_fts, 0.0, 2.5, 1.0) AS rank
@@ -452,11 +588,12 @@ class TpdmIndex:
             sql += " ORDER BY rank LIMIT 6"
             try:
                 for pos, row in enumerate(con.execute(sql, params).fetchall()):
+                    abs_bm25 = -float(row["rank"])
                     if min_hits > 1:
                         haystack = f"{row['table_id']} {row['title']} {row['plain_text']}".lower()
-                        if sum(1 for tok in tokens if tok in haystack) < min_hits:
+                        if sum(1 for tok in check_toks if tok in haystack) < min_hits:
                             continue
-                    add_table(row, wt + min(50.0, max(5.0, -float(row["rank"]) * 5.0)) - pos * 2.0)
+                    add_table(row, wt + min(50.0, max(5.0, abs_bm25 * 5.0)) - pos * 2.0)
             except sqlite3.OperationalError:
                 pass
 
