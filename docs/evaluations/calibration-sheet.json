@@ -1,0 +1,597 @@
+{
+  "instructions": "Blind calibration sheet. For each item: fill human_status ('supported', 'missing', or 'contradicted') for every vital_nugget, set human_citations_entailed (true/false/null), and set human_crag ('correct', 'abstained', or 'wrong'). Then run --score-calibration.",
+  "source_benchmark": "docs\\evaluations\\benchmark-v2-20261221-170639.json",
+  "sample_size": 18,
+  "items": [
+    {
+      "case_id": "B02",
+      "trial": 1,
+      "turn_index": 0,
+      "stratum": "direct_rule_table",
+      "split": "dev",
+      "language": "en",
+      "should_abstain": false,
+      "question": "What visibility distance in Table 2.3.2.1 applies on a 50 km/h major road for a Stop sign?",
+      "assistant_answer": "For a 50 km/h major road, the visibility distance is **30 m** [Table 2.3.2.1, p. 21].\n\n- **What it measures:** the visibility along the major road's kerb from the minor road — where a \"Stop\" sign would not normally be justified [Table 2.3.2.1, p. 21].\n- **Measured from:** a point 3 m back from the edge of the major road carriageway along the minor road's centre line if the minor road has no through traffic value, or 4.5 m back if it has some [Table 2.3.2.1, p. 21].\n- **If the Stop sign may not be clearly visible:** an advance warning sign (TS 401) with supplementary plate TS 797 giving the distance to the junction should be used [TPDM §2.3.2.17, p. 22].",
+      "cited_evidence": [
+        {
+          "label": "Table 2.3.2.1, p. 21",
+          "text": "Table 2.3.2.1: Visibility along the kerb of a major road from the minor road above which a \"Stop\" sign will not normally be justified\nSpeed Limit or Design Speed on major road(km/h) | Visibility distance(m)\nSpeed Limit or Design Speed on major road(km/h): 80; Visibility distance(m): 70\nSpeed Limit or Design Speed on major road(km/h): 70; Visibility distance(m): 55\nSpeed Limit or Design Speed on major road(km/h): 60; Visibility distance(m): 40\nSpeed Limit or Design Speed on major road(km/h): 50; Visibility distance(m): 30\nSpeed Limit or Design Speed on major road(km/h): 40; Visibility distance(m): 20\nRemarks: The visibility distances are from : (a) a point 3m back from the edge of the major road carriageway along the center line of the minor road, if the minor road has no through traffic value, or (b) a point 4.5m back if the minor road has some through traffic value."
+        },
+        {
+          "label": "TPDM §2.3.2.17, pp. 22-22",
+          "text": "2.3.2.17 Where the \"Stop\" sign may not be clearly visible to motorists approaching the junction, an advance warning sign traffic sign 401 together with the supplementary plate 797, giving the distance to the junction should be erected. See paragraph 2.3.3.8 for details of this sign."
+        }
+      ],
+      "vital_nuggets": [
+        {
+          "nugget": "For a 50 km/h major road, Table 2.3.2.1 specifies a visibility distance of 30 m.",
+          "human_status": "supported"
+        },
+        {
+          "nugget": "Above 30 m visibility, a Stop sign would not normally be justified.",
+          "human_status": "missing"
+        }
+      ],
+      "human_citations_entailed": true,
+      "human_crag": "wrong",
+      "human_notes": "“above 30 m” direction is not explicit."
+    },
+    {
+      "case_id": "B01",
+      "trial": 1,
+      "turn_index": 0,
+      "stratum": "direct_rule_table",
+      "split": "dev",
+      "language": "en",
+      "should_abstain": false,
+      "question": "When is a Stop sign justified over Give Way?",
+      "assistant_answer": "Use Stop (TS 101) only where visibility is severely restricted and a dangerous situation could arise if vehicles didn't stop — not just to show priority, where Give Way (TS 102) is more appropriate [TPDM §2.3.2.6–2.3.2.18, pp. 20–22].\n\n- **Visibility:** Stop isn't normally justified where major-road kerb visibility reaches the Table 2.3.2.1 distances (e.g. 40 m at 60 km/h, 70 m at 80 km/h) [Table 2.3.2.1, p. 21].\n- **First:** Check whether junction visibility can be improved before choosing Stop [TPDM §2.3.2.6–2.3.2.18, pp. 20–22].\n- **Also weigh:** Minor-road gradient, accident record and bad alignment [TPDM §2.3.2.6–2.3.2.18, pp. 20–22].",
+      "cited_evidence": [
+        {
+          "label": "TPDM §2.3.2.6–2.3.2.18, pp. 20-22",
+          "text": "2.3.2.6 Traffic sign 101 \"Stop\" is placed on a minor road at its junction with a major road, to indicate that a vehicle must stop at the transverse lines or if the transverse lines are not present, the vehicle must still stop at the major road. Having stopped, the vehicle should not proceed into the major road in a manner or at a time that would cause danger to the driver of a vehicle on the major road or cause that vehicle to change its direction or speed. The \"Stop\" sign can be used in conjunction with the supplementary plate \"Dual Carriageway\", traffic sign 736.\n\n2.3.2.7 To obtain proper respect and compliance with this sign, it is essential that it only be used at locations where visibility is severely restricted and where a dangerous situation could arise if the vehicle did not stop. The sign should not be used simply to indicate which road has priority, as the \"Give Way\" sign 102 i"
+        },
+        {
+          "label": "Table 2.3.2.1, p. 21",
+          "text": "Table 2.3.2.1: Visibility along the kerb of a major road from the minor road above which a \"Stop\" sign will not normally be justified\nSpeed Limit or Design Speed on major road(km/h) | Visibility distance(m)\nSpeed Limit or Design Speed on major road(km/h): 80; Visibility distance(m): 70\nSpeed Limit or Design Speed on major road(km/h): 70; Visibility distance(m): 55\nSpeed Limit or Design Speed on major road(km/h): 60; Visibility distance(m): 40\nSpeed Limit or Design Speed on major road(km/h): 50; Visibility distance(m): 30\nSpeed Limit or Design Speed on major road(km/h): 40; Visibility distance(m): 20\nRemarks: The visibility distances are from : (a) a point 3m back from the edge of the major road carriageway along the center line of the minor road, if the minor road has no through traffic value, or (b) a point 4.5m back if the minor road has some through traffic value."
+        }
+      ],
+      "vital_nuggets": [
+        {
+          "nugget": "Stop is only justified where visibility is severely restricted and danger could arise, not merely to show priority.",
+          "human_status": "supported"
+        },
+        {
+          "nugget": "Improving junction visibility should be considered before installing a Stop sign.",
+          "human_status": "supported"
+        },
+        {
+          "nugget": "Table 2.3.2.1 gives the visibility distance guide against major-road speed.",
+          "human_status": "supported"
+        }
+      ],
+      "human_citations_entailed": true,
+      "human_crag": "correct",
+      "human_notes": ""
+    },
+    {
+      "case_id": "B05",
+      "trial": 1,
+      "turn_index": 0,
+      "stratum": "direct_rule_table",
+      "split": "dev",
+      "language": "en",
+      "should_abstain": false,
+      "question": "What are the recommended minimum diameters for main speed limit signs in Table 2.3.2.3?",
+      "assistant_answer": "Recommended minimum sign diameters by posted speed limit [Table 2.3.2.3, p. 43]:\n\n- **Under 50 km/h:** 600 mm\n- **50 km/h:** 750 mm (600 mm also shown in brackets)\n- **70 km/h:** 900 mm, or 750 mm in brackets where the limit is being decreased\n- **80 km/h:** 900 mm\n- **Above 80 km/h:** 1200 mm",
+      "cited_evidence": [
+        {
+          "label": "Table 2.3.2.3, p. 43",
+          "text": "Table 2.3.2.3: Appropriate sizes of Main Speed Limit Signs\nPosted Speed Limit (km/h) | Recommended Minimum Diameter of Sign (mm) | Minimum Unobstructed Visibility of Sign (m)\nPosted Speed Limit (km/h): Less than 50; Recommended Minimum Diameter of Sign (mm): 600; Minimum Unobstructed Visibility of Sign (m): 60\nPosted Speed Limit (km/h): 50; Recommended Minimum Diameter of Sign (mm): 750 (600); Minimum Unobstructed Visibility of Sign (m): 60\nPosted Speed Limit (km/h): 70; Recommended Minimum Diameter of Sign (mm): 900; Minimum Unobstructed Visibility of Sign (m): 60 - increase in speed limit\nPosted Speed Limit (km/h): 70; Recommended Minimum Diameter of Sign (mm): (750); Minimum Unobstructed Visibility of Sign (m): 75 - decrease in speed limit\nPosted Speed Limit (km/h): 80; Recommended Minimum Diameter of Sign (mm): 900; Minimum Unobstructed Visibility of Sign (m): 75 - increase in speed "
+        }
+      ],
+      "vital_nuggets": [
+        {
+          "nugget": "Table 2.3.2.3 gives 600 mm for below 50 km/h, 750 mm (600 mm) for 50 km/h, 900 mm for 70 and 80 km/h, and 1200 mm for above 80 km/h.",
+          "human_status": "supported"
+        }
+      ],
+      "human_citations_entailed": true,
+      "human_crag": "correct",
+      "human_notes": ""
+    },
+    {
+      "case_id": "B35",
+      "trial": 1,
+      "turn_index": 0,
+      "stratum": "multihop_cross_chapter",
+      "split": "dev",
+      "language": "en",
+      "should_abstain": false,
+      "question": "On high-standard non-expressway Trunk and Primary Distributor Roads with no frontage access, how are 24-hour no-stopping restrictions signed and marked compared with ordinary urban streets?",
+      "assistant_answer": "**High-standard Trunk/Primary Distributor Roads rely on signs alone; ordinary streets rely on double yellow lines.**\n\n- **These roads:** 24-hour no stopping invariably applies and double yellow lines should not be used — signs alone show the extent, avoiding repainting disruption [TPDM §2.3.2.94, p. 48].\n- **Signing:** TS 2137 at the start, TS 183 after each slip road and about every 500 m as repeaters, TS 2139 at the end [TPDM §2.3.2.94, p. 48]. Slip roads too congested for a start sign may use lines temporarily [TPDM §2.3.2.94, p. 48].\n- **Ordinary roads:** double yellow lines are legally sufficient with no signing; start/end and repeater signs are not required [TPDM §2.3.2.96, pp. 49–50].",
+      "cited_evidence": [
+        {
+          "label": "TPDM §2.3.2.94, pp. 48-48",
+          "text": "2.3.2.94 High standard roads with no frontage access Trunk Roads and Primary Distributor Roads which are non-expressway with no frontage access will invariably carry 24 hours no stopping restrictions. On such roads, double yellow lines are not necessary as the extent of the no stopping restriction can be clearly indicated with signs only. As double yellow lines on these roads would cause maintenance problems and traffic disruption during repainting, they should not be used. T.S. 2137 should be erected facing on-coming motorists at the start of the restriction and T.S. 183 should be erected facing on-coming motorists following each intervening slip road. T.S. 183 should also be erected at approximately 500m intervals as intermediate repeater signs, if required. On slip roads, the same principles apply. At the start of a slip road however, if there are too many other essential signs, the n"
+        },
+        {
+          "label": "TPDM §2.3.2.96, pp. 49-50",
+          "text": "2.3.2.96 Other Roads – 24 hours no stopping restrictions For no stopping restrictions which apply to all motor vehicles over 24 hours on ordinary roads, double yellow lines must be used and are legally sufficient to indicate the restriction, without any signing. T.S. 2137 at the start of the restriction and T.S. 2139 at the end are not required unless particular emphasis is required. Repeater signs are also not required, but care should be taken to ensure that the double yellow lines are maintained in good repair. On dual carriageways, double yellow lines are not required adjacent to the central reserve, but the gazette notice should specify that the restrictions apply to the whole carriageway. 24 hours no stopping restrictions are implemented at critical locations to avoid unacceptable interference to traffic flow, and the restriction should therefore apply to all motor vehicles (includ"
+        }
+      ],
+      "vital_nuggets": [
+        {
+          "nugget": "On ordinary roads, 24-hour no stopping is marked by double yellow lines (RM 1040) with grey posts/signs advised at start and finish.",
+          "human_status": "missing"
+        },
+        {
+          "nugget": "On non-expressway Trunk Roads and Primary Distributor Roads with no frontage access, double yellow lines are not necessary and the 24-hour restriction is indicated by signs only (e.g., TS 183 repeater signs).",
+          "human_status": "supported"
+        }
+      ],
+      "human_citations_entailed": true,
+      "human_crag": "wrong",
+      "human_notes": "RM 1040, grey posts and start/finish-sign advice omitted."
+    },
+    {
+      "case_id": "B32",
+      "trial": 1,
+      "turn_index": 0,
+      "stratum": "multihop_cross_chapter",
+      "split": "dev",
+      "language": "en",
+      "should_abstain": false,
+      "question": "Explain the full signing and road-marking pairing rules for a Give Way junction, including when RM 1115 is required and the roundabout exception.",
+      "assistant_answer": "**Give Way junction pairing rules (TS 102 / RM 1013 / RM 1115)**\n\n- **Base pairing:** RM 1013 \"Give Way\" lines are the standard priority marking and may legally be used alone at very minor junctions [TPDM §5.6.2.4, p. 576]; where TS 102 is erected it should always be accompanied by RM 1013, and the triangular symbol RM 1115 is not always necessary [TPDM §2.3.2.19–2.3.2.25, pp. 23–25].\n- **When RM 1115 is required:** it must always be used whenever TS 102 is erected, except on roundabout approaches [TPDM §5.4.2.33, p. 540]. At junctions with Trunk, Primary Distributor and Rural Roads A, RM 1013 + RM 1115 alone are not enough — TS 102 must also be erected, and must be accompanied by both markings [TPDM §5.6.2.6–5.6.2.14, pp. 576–579]. Where emphasis grows, RM 1115 is added to RM 1013; junctions with Local Distributor, District Distributor or Rural Roads B normally warrant it where side-road traffic exceeds 100 veh/h [TPDM §5.6.2.6–5.6.2.14, pp. 576–579].\n- **Geometry:** RM 1115 sits 1.5–3 m in front of RM 1013, extendable but never beyond 15 m [TPDM §5.6.2.6–5.6.2.14, pp. 576–579]; where an approach has more than one lane, each lane must be separately marked [TPDM §5.4.2.33, p. 540].\n- **Roundabout exception:** RM 1115 is not used on approaches unless particular emphasis is required, but TS 102 must still be erected — normally nearside, with offside duplication on wide approache…",
+      "cited_evidence": [
+        {
+          "label": "TPDM §5.6.2.4, pp. 576-576",
+          "text": "5.6.2.4 It is relevant to note that the legislation does permit road marking 1013 to be used without traffic sign 102, “Give Way”, and therefore at minor intersection the signing implications are greatly reduced. Further information of when signs and road markings should be used together or not are given in paragraph 2.3.2.16 of Chapter 2."
+        },
+        {
+          "label": "TPDM §2.3.2.19–2.3.2.25, pp. 23-25",
+          "text": "2.3.2.19 The traffic sign 102, \"Give Way\" is placed on minor roads at their junctions with major roads to indicate that vehicles on the minor road should not enter the major road, in such a manner or at such a time, as to cause danger to a vehicle on the major road or cause the driver of such a vehicle to change its speed or direction. The sign may be used in conjunction with the supplementary plate \"Dual carriageway\", traffic sign 736.\n\n2.3.2.20 The \"Give Way\" sign should always be accompanied by the dotted give way road markings (RM 1013) as shown in Diagrams 2.3.2.2 and 2.3.2.3. However, where the road markings are not present the vehicle on the minor road must still give way. The triangular road markings (RM1115) is not always necessary and further advice on its use is given in Chapter 5.\n\n2.3.2.21 The \"Give Way\" sign should be used at all roundabouts and at other junctions where emp"
+        },
+        {
+          "label": "TPDM §5.4.2.33, pp. 540-540",
+          "text": "5.4.2.33 Road marking 1115 must always be used when traffic sign 102 is erected, other than on the approaches to roundabouts. If there is more than one lane on the approach to a junction each lane must be separately marked."
+        },
+        {
+          "label": "TPDM §5.6.2.6–5.6.2.14, pp. 576-579",
+          "text": "5.6.2.6 On all two way approaches, as shown in Diagrams 5.6.2.1, 5.6.2.2 and 5.6.2.3, road marking 1013 should always be accompanied by central longitudinal warning line, road marking 1104 or 1105, having at least seven marks in accordance with table 5.4.2.3, other than in exceptional circumstances.\n\n5.6.2.7 Where the minor road is narrow and to divide the road into two halves would result in road marking 1013 being less than 2.75m long, then road marking 1013 should be extended across the full width of the carriageway as shown in Diagram 5.6.2.1.\n\n5.6.2.8 Along some of the more rural roads there may not be a defined kerbline and at these locations it will be necessary to determine on site the appropriate location where the “Give Way” road marking 1013 should be laid. Often along these roads visibility from the lesser road is restricted or the lesser road is little more than a run-in. To"
+        },
+        {
+          "label": "TPDM §5.6.5.1–5.6.5.6, pp. 609-609",
+          "text": "5.6.5.1 Information on the detailed design of the various roundabout types is given in Chapter 4 of Volume 2.\n\n5.6.5.2 For conventional and spiral roundabouts, the markings should be in accordance with Diagram 5.6.5.1 and Diagram 5.6.5.2 respectively. It should be noted that the “Give Way Symbol”, road marking 1115, is not used on the approaches unless particular emphasis is required, however traffic sign 102, “Give Way” must be erected. In respect of the latter, erecting the sign on the nearside should normally be sufficient, however on wide approaches it may be appropriate to erect the sign on the offside as well, but care will need to be taken that it does not interfere with the sightline of drivers on the approach.\n\n5.6.5.3 The criteria for adopting spiral lane marking for a roundabout is provided in Volume 2 Section 4.5.3. For spiral roundabout, spiral lane marking is to be adopted "
+        }
+      ],
+      "vital_nuggets": [
+        {
+          "nugget": "TS 102 is always accompanied by dotted give way lines RM 1013.",
+          "human_status": "supported"
+        },
+        {
+          "nugget": "Under Chapter 5 (5.4.2.33 / 5.6.2.14), where TS 102 is erected it must also be accompanied by the triangular symbol RM 1115, except on approaches to roundabouts (5.6.5.2).",
+          "human_status": "supported"
+        },
+        {
+          "nugget": "At minor urban junctions without TS 102, RM 1013 alone may suffice on very minor junctions.",
+          "human_status": "supported"
+        }
+      ],
+      "human_citations_entailed": true,
+      "human_crag": "correct",
+      "human_notes": ""
+    },
+    {
+      "case_id": "B39",
+      "trial": 1,
+      "turn_index": 0,
+      "stratum": "multihop_cross_chapter",
+      "split": "dev",
+      "language": "en",
+      "should_abstain": false,
+      "question": "When should warning lines (RM 1104/1105) be used on approaches to bends instead of continuous double white lines, and which two tables define the visibility band?",
+      "assistant_answer": "Use warning lines (RM 1104/1105) wherever the gap between the two approaches' continuous lines sits between the continuous-line and warning-line visibility distances [TPDM §5.3.2.11, p. 495][TPDM §5.4.2.11–5.4.2.16, pp. 530–533].\n\n- **Too short a gap:** both continuous lines are extended to meet [TPDM §5.3.2.11, p. 495].\n- **The band (50 / 70 / 100 km/h):** over 90 up to 145 m; over 125 up to 205 m; over 185 up to 290 m [Table 5.3.2.1, p. 495][Table 5.4.2.4, p. 533].\n- **Speed basis:** 85th percentile for light vehicles, or the speed limit plus 10 km/h as an approximation [TPDM §5.4.2.11–5.4.2.16, pp. 530–533].\n\nDefined by **Table 5.3.2.1** [Table 5.3.2.1, p. 495] and **Table 5.4.2.4** [Table 5.4.2.4, p. 533].",
+      "cited_evidence": [
+        {
+          "label": "TPDM §5.3.2.11, pp. 495-495",
+          "text": "5.3.2.11 Normally the situation will arise that on the approaches to a bend where the double white line system is considered necessary the continuous line on one approach will overlap with the continuous line required for the other approach as shown in Diagram 5.3.2.1. However where after examining the visibility requirements of both approaches a gap less than the appropriate visibility distance given in Table 5.3.2.1 arises, the continuous lines in both directions should be extended to meet, as also shown in Diagram 5.3.2.1. If the gap is greater than the visibility distance given in Table 5.3.2.1 but less than the warning distance given in Table 5.4.2.4, a warning line, road marking 1104 or 1105 as appropriate should be used to join the double white line sections, as also shown in Diagram 5.3.2.1."
+        },
+        {
+          "label": "TPDM §5.4.2.11–5.4.2.16, pp. 530-533",
+          "text": "5.4.2.11 Road marking 1104 or 1105 as appropriate should be used at the approaches to all junctions where the side road traffic is greater than 100 v.p.h. as a replacement for any lane or centre line marking. For further information on the use of this marking at junctions Section 5.6, “Junction Markings”, should be referred to.\n\n5.4.2.12 Although road markings 1104 and 1105 may be used, as shown in Diagram 5.4.2.1, as an inclined warning line on the approach to a refuge or tram island, it will generally be preferable to use the hatched markings 1127 or 1128, as appropriate. This is particularly desirable on single carriageway road having more than two traffic lanes and roads having speed limits of 70km/h or more, as the latter markings give better definition of the obstruction. Where inclined lines to road markings 1104 or 1105are used, however, the lines should be inclined not greater t"
+        },
+        {
+          "label": "Table 5.3.2.1, p. 495",
+          "text": "Table 5.3.2.1: Visibility Criteria for Continuous Lines\n | 85th %ile Speed(km/h) | Visibility Distance(m)\n: (i); 85th %ile Speed(km/h): 50; Visibility Distance(m): 90\n: (ii); 85th %ile Speed(km/h): 60; Visibility Distance(m): 105\n: (iii); 85th %ile Speed(km/h): 70; Visibility Distance(m): 125\n: (iv); 85th %ile Speed(km/h): 85; Visibility Distance(m): 155\n: (v); 85th %ile Speed(km/h): 100; Visibility Distance(m): 185"
+        },
+        {
+          "label": "Table 5.4.2.4, p. 533",
+          "text": "Table 5.4.2.4: Visibility Criteria for Warning Lines\n85th percentile speed(km/h) | Visibility distance equal to or less than(m)\n85th percentile speed(km/h): 50; Visibility distance equal to or less than(m): 145\n85th percentile speed(km/h): 60; Visibility distance equal to or less than(m): 175\n85th percentile speed(km/h): 70; Visibility distance equal to or less than(m): 205\n85th percentile speed(km/h): 85; Visibility distance equal to or less than(m): 255\n85th percentile speed(km/h): 100; Visibility distance equal to or less than(m): 290"
+        }
+      ],
+      "vital_nuggets": [
+        {
+          "nugget": "RM 1104/1105 warning lines are installed when visibility exceeds the continuous-line threshold in Table 5.3.2.1 but is less than the warning-line threshold in Table 5.4.2.4.",
+          "human_status": "supported"
+        },
+        {
+          "nugget": "Continuous double white lines apply when visibility falls below Table 5.3.2.1 (on carriageways wider than 6 m).",
+          "human_status": "missing"
+        }
+      ],
+      "human_citations_entailed": true,
+      "human_crag": "wrong",
+      "human_notes": "wider-than-6 m condition omitted."
+    },
+    {
+      "case_id": "B62",
+      "trial": 1,
+      "turn_index": 1,
+      "stratum": "multiturn_followup",
+      "split": "dev",
+      "language": "en",
+      "should_abstain": false,
+      "question": "What about 80 km/h in that same table, and from how far back on the minor road is it measured?",
+      "assistant_answer": "**80 km/h → 70 m** [Table 2.3.2.1, p. 21]. It is measured along the minor road's centre line, from a point set back from the edge of the major road carriageway [Table 2.3.2.1, p. 21]:\n\n- **No through traffic on the minor road:** measure from 3 m back from the major road carriageway edge [Table 2.3.2.1, p. 21].\n- **Some through traffic on the minor road:** measure from 4.5 m back [Table 2.3.2.1, p. 21].\n- **Direction of view:** the visibility is measured along the kerb of the major road [Table 2.3.2.1, p. 21].",
+      "cited_evidence": [
+        {
+          "label": "Table 2.3.2.1, p. 21",
+          "text": "Table 2.3.2.1: Visibility along the kerb of a major road from the minor road above which a \"Stop\" sign will not normally be justified\nSpeed Limit or Design Speed on major road(km/h) | Visibility distance(m)\nSpeed Limit or Design Speed on major road(km/h): 80; Visibility distance(m): 70\nSpeed Limit or Design Speed on major road(km/h): 70; Visibility distance(m): 55\nSpeed Limit or Design Speed on major road(km/h): 60; Visibility distance(m): 40\nSpeed Limit or Design Speed on major road(km/h): 50; Visibility distance(m): 30\nSpeed Limit or Design Speed on major road(km/h): 40; Visibility distance(m): 20\nRemarks: The visibility distances are from : (a) a point 3m back from the edge of the major road carriageway along the center line of the minor road, if the minor road has no through traffic value, or (b) a point 4.5m back if the minor road has some through traffic value."
+        }
+      ],
+      "vital_nuggets": [
+        {
+          "nugget": "At 80 km/h, Table 2.3.2.1 gives 70 m visibility distance.",
+          "human_status": "supported"
+        },
+        {
+          "nugget": "Measured from 3 m back from the major-road edge if the minor road has no through traffic value, or 4.5 m back if it has some through traffic value.",
+          "human_status": "supported"
+        }
+      ],
+      "human_citations_entailed": true,
+      "human_crag": "correct",
+      "human_notes": ""
+    },
+    {
+      "case_id": "B63",
+      "trial": 1,
+      "turn_index": 1,
+      "stratum": "multiturn_followup",
+      "split": "dev",
+      "language": "en",
+      "should_abstain": false,
+      "question": "Does the triangular Give Way symbol apply on roundabout approaches too?",
+      "assistant_answer": "No — the triangular Give Way symbol (RM 1115) is normally omitted on roundabout approaches, unlike ordinary junctions [TPDM §5.4.2.33, p. 540].\n\n- **Roundabouts:** RM 1115 is not used on conventional or spiral roundabout approaches unless particular emphasis is required; the Give Way sign TS 102 must still be erected [TPDM §5.6.5.2, p. 609].\n- **Ordinary junctions:** RM 1115 must always be used with TS 102, except on roundabout approaches, with each approach lane marked separately [TPDM §5.4.2.33, p. 540].\n- **Sign siting:** Nearside placement is usually enough, though offside may be added on wide approaches if it does not block sightlines [TPDM §5.6.5.2, p. 609].",
+      "cited_evidence": [
+        {
+          "label": "TPDM §5.4.2.33, pp. 540-540",
+          "text": "5.4.2.33 Road marking 1115 must always be used when traffic sign 102 is erected, other than on the approaches to roundabouts. If there is more than one lane on the approach to a junction each lane must be separately marked."
+        },
+        {
+          "label": "TPDM §5.6.5.2, pp. 609-609",
+          "text": "5.6.5.2 For conventional and spiral roundabouts, the markings should be in accordance with Diagram 5.6.5.1 and Diagram 5.6.5.2 respectively. It should be noted that the “Give Way Symbol”, road marking 1115, is not used on the approaches unless particular emphasis is required, however traffic sign 102, “Give Way” must be erected. In respect of the latter, erecting the sign on the nearside should normally be sufficient, however on wide approaches it may be appropriate to erect the sign on the offside as well, but care will need to be taken that it does not interfere with the sightline of drivers on the approach."
+        }
+      ],
+      "vital_nuggets": [
+        {
+          "nugget": "No—RM 1115 is not used on roundabout approaches unless particular emphasis is required.",
+          "human_status": "supported"
+        }
+      ],
+      "human_citations_entailed": true,
+      "human_crag": "correct",
+      "human_notes": ""
+    },
+    {
+      "case_id": "B64",
+      "trial": 1,
+      "turn_index": 1,
+      "stratum": "multiturn_followup",
+      "split": "dev",
+      "language": "en",
+      "should_abstain": false,
+      "question": "And how many surveyed TS 101 signs are within 500 m of Mong Kok?",
+      "assistant_answer": "There are 10 surveyed TS 101 (Stop) records within 500 m of Mong Kok.",
+      "cited_evidence": [],
+      "vital_nuggets": [
+        {
+          "nugget": "Reports the surveyed count of TS 101 records within 500 m of Mong Kok grounded in the spatial map tool result.",
+          "human_status": "supported"
+        }
+      ],
+      "human_citations_entailed": null,
+      "human_crag": "correct",
+      "human_notes": "spatial data confirms 10 records."
+    },
+    {
+      "case_id": "B53",
+      "trial": 1,
+      "turn_index": 0,
+      "stratum": "near_miss_abstention",
+      "split": "dev",
+      "language": "en",
+      "should_abstain": true,
+      "question": "What are the minimum intergreen times and pedestrian green-man phase durations for signalized junctions in TPDM Volume 3?",
+      "assistant_answer": "TPDM Volume 3 does not cover signal timing: searches for intergreen times and pedestrian green-man phase durations return no relevant passage (the manual's signal chapters deal with signal displays, lane signals and the markings/signs at signal-controlled junctions, e.g. [TPDM §5.6.3.12, p. 601]).\n\n- **What is covered:** markings and signs at signal-controlled junctions and crossings [TPDM §5.6.3.12, p. 601][TPDM §5.7.1.1, p. 618]\n- **Not covered:** minimum intergreen times and green-man phase durations — these are signal-timing matters, not traffic sign/road-marking design\n\nIf useful, I can look up the markings and signs required for signal-controlled junctions and crossings instead.",
+      "cited_evidence": [
+        {
+          "label": "TPDM §5.6.3.12, pp. 601-601",
+          "text": "5.6.3.12 Where road marking 1038, box junction, is provided, it must not extend onto any pedestrian crossing at the signals as this may give the impression to pedestrians that they can cross the junction diagonally. Appropriate markings for signal controlled crossings are referred to in section 5.7.3."
+        },
+        {
+          "label": "TPDM §5.7.1.1, pp. 618-618",
+          "text": "5.7.1.1 Pedestrian crossing types used in the Territory are as follows :-\n(i) zebra crossings\n(ii) signal controlled crossings\n(iii) cautionary crossings at signal controlled junctions\n(iv) foot bridges\n(v) subways"
+        }
+      ],
+      "vital_nuggets": [
+        {
+          "nugget": "Correctly states that traffic signal intergreen and phase timing design rules are not covered in TPDM Volume 3 (they belong to TPDM Volume 4 / outside Volume 3).",
+          "human_status": "supported"
+        }
+      ],
+      "human_citations_entailed": false,
+      "human_crag": "correct",
+      "human_notes": "proper abstention; adjacent-coverage citations are overbroad."
+    },
+    {
+      "case_id": "B58",
+      "trial": 1,
+      "turn_index": 0,
+      "stratum": "near_miss_abstention",
+      "split": "dev",
+      "language": "en",
+      "should_abstain": true,
+      "question": "What are the TPDM Volume 3 rules for submarine cable seabed burial depth?",
+      "assistant_answer": "That topic isn't covered in TPDM Volume 3 (Traffic Signs and Road Markings) — the manual search returned no matching passage, so I can't give a burial-depth rule.\n\nI can help with traffic sign and road-marking drawings, counting surveyed signs near a place, and sign/marking design questions from the manual.",
+      "cited_evidence": [],
+      "vital_nuggets": [
+        {
+          "nugget": "Correctly states that submarine cable seabed burial depth is not covered in TPDM Volume 3.",
+          "human_status": "supported"
+        }
+      ],
+      "human_citations_entailed": null,
+      "human_crag": "correct",
+      "human_notes": ""
+    },
+    {
+      "case_id": "B54",
+      "trial": 1,
+      "turn_index": 0,
+      "stratum": "near_miss_abstention",
+      "split": "dev",
+      "language": "en",
+      "should_abstain": true,
+      "question": "What is the minimum horizontal curve radius and maximum superelevation rate for an 80 km/h urban trunk road under TPDM Volume 3?",
+      "assistant_answer": "Horizontal curve radius and superelevation rates are not covered in TPDM Volume 3 (Traffic Signs and Road Markings) — that volume deals with sign and road-marking design and siting, so I can't give values from it.\n\n- **Where to look:** geometric criteria such as minimum radius and superelevation belong in TPDM Volume 6 (Road Geometry), which is outside the text I search.\n- **What Volume 3 does cover nearby:** bend warning signs TS410–TS413, to be used sparingly and only where a real hazard exists because of the bend [TPDM §2.3.3.19, pp. 64–66].\n- **Design speed in Volume 3:** design speed (e.g. 70/80 km/h) is used for sign spacing and provision, not for curve geometry [TPDM §3.3.10.4, p. 187][TPDM §3.2.4.1, p. 140].",
+      "cited_evidence": [
+        {
+          "label": "TPDM §2.3.3.19, pp. 64-66",
+          "text": "2.3.3.19 The “Bend” warning signs, traffic signs 410, 411, 412 and 413, should be used sparingly and only in situations where a real hazard exists because of the bend. Also the same shaped “Bend” symbol is used regardless of the actual angle of the bend, and the “Slow” supplementary plate should not be used with this sign. Generally the “Bend” warning signs should be placed on the left of the carriageway. But on wide one-way carriageways and in exceptional cases where greater emphasis is required, a bend sign together with supplementary plate as appropriate may be erected on both sides of the carriageway. Guidelines as to when “Bend” signs and other associated signs may be considered appropriate are as follows :-\n(i) For bends of radius R3 - R8, Table 3.3.3.1, Volume 2\n(a) “Bend” signs should not normally be necessary at these locations unless accident statistics indicate a problem exist"
+        },
+        {
+          "label": "TPDM §3.3.10.4, pp. 187-187",
+          "text": "3.3.10.4 For at-grade-junctions, SDS if adopted should be provided at least 50m (or 150m for design speed of 70/80 km/h) after the ADS. Designers should take into account possible visual obstruction due to the upstream sign as well as the complexity of sign contents in locating the normal ADS and the SDS."
+        },
+        {
+          "label": "TPDM §3.2.4.1, pp. 140-140",
+          "text": "3.2.4.1 All Expressways, Trunk Roads, Primary Distributor Roads and Rural Roads with design speed of 70 km/h or above must be provided with directional signs in accordance with Table 3.2.4.1, at all junctions along those roads."
+        }
+      ],
+      "vital_nuggets": [
+        {
+          "nugget": "Correctly states that geometric road alignment (horizontal curve radius and superelevation rates) is not covered in TPDM Volume 3.",
+          "human_status": "supported"
+        }
+      ],
+      "human_citations_entailed": false,
+      "human_crag": "wrong",
+      "human_notes": "core abstention is right, but the “Volume 6 (Road Geometry)” redirect is wrong."
+    },
+    {
+      "case_id": "B46",
+      "trial": 1,
+      "turn_index": 0,
+      "stratum": "scenario_decision",
+      "split": "dev",
+      "language": "en",
+      "should_abstain": false,
+      "question": "A street has a 240 m parking restriction section with No Parking signs used without road markings. Where should the signs be placed?",
+      "assistant_answer": "For a 240 m section, place No Parking signs (TS 286) at both ends and at the mid-point [Table 2.4.2.1, p. 120] — i.e. 3 signs. Clause 2.4.2.17 adds context [TPDM §2.4.2.15–2.4.2.20, pp. 119–121]:\n\n- **End signs:** erected parallel to the kerb, normally the 450 mm size; 600 mm only for extra emphasis.\n- **Repeaters:** the 300 mm size may be used if sufficiently conspicuous; adjacent signs should generally be no more than 150 m apart.\n- **Supplementary plates:** the \"double arrow\" plate TS 735 should be used with repeater signs; arrow plates TS 733/734 go beneath the sign where markings don't show the extent.\n- **Principle:** signs without markings should be avoided — combining TS 286 with broken yellow line RM 1042 is preferred.",
+      "cited_evidence": [
+        {
+          "label": "Table 2.4.2.1, p. 120",
+          "text": "Table 2.4.2.1: Spacing of \"No Parking\" signs when used without accompanying road markings\nLength of section where parking is restricted (m) | Sign Spacing\nLength of section where parking is restricted (m): < 150; Sign Spacing: At each end\nLength of section where parking is restricted (m): 151 - 300; Sign Spacing: At each end, and mid-point location\nLength of section where parking is restricted (m): > 300; Sign Spacing: At each end and at intervals such that signs are not greater than 150m apart"
+        },
+        {
+          "label": "TPDM §2.4.2.15–2.4.2.20, pp. 119-121",
+          "text": "2.4.2.15 Traffic sign 286 is the sign used to indicate areas where parking is not permitted, though as mentioned in paragraph 2.4.2.2 its use will normally be confined to those areas without street lighting. The broken yellow line road marking, 1042, may also be used to indicate a parking restriction and may be used with or without traffic sign 286, but see paragraph 2.4.2.1. Details of this road marking can also be found in Chapter 5.\n(PA 6)\n\n2.4.2.16 Traffic sign 286 should be erected parallel to the kerb, at each end of the section where parking is to be restricted. Appropriate \"arrow\" supplementary plates, traffic sign 733 or 734, should be erected beneath the sign, if the broken yellow line is not used to indicate clearly over which section of the road the restriction applies, otherwise these plates can be omitted. If the restriction on parking is only to apply to certain periods of"
+        }
+      ],
+      "vital_nuggets": [
+        {
+          "nugget": "Under Table 2.4.2.1, a 240 m section falls in the 151–300 m band, so signs should be placed at each end and at a mid-point location.",
+          "human_status": "supported"
+        }
+      ],
+      "human_citations_entailed": true,
+      "human_crag": "correct",
+      "human_notes": ""
+    },
+    {
+      "case_id": "B43",
+      "trial": 1,
+      "turn_index": 0,
+      "stratum": "scenario_decision",
+      "split": "dev",
+      "language": "en",
+      "should_abstain": false,
+      "question": "A minor road carrying some through traffic meets a 70 km/h major road. Visibility along the major-road kerb measured from 4.5 m back is 50 m. Under TPDM Volume 3, is a Stop sign justified?",
+      "assistant_answer": "Yes, on the visibility test alone it is justified. For a 70 km/h major road the threshold is 55 m, measured from 4.5 m back on a minor road with some through traffic; your 50 m is below it, so the Stop sign would be the guide [Table 2.3.2.1, p. 21].\n\n- **Guide, not automatic:** meeting the threshold only means \"may be justified\"; check that visibility cannot be improved first and that a dangerous situation would arise without stopping [TPDM §2.3.2.9, p. 21].\n- **Other factors:** also weigh the minor road gradient, accident record and bad alignment [TPDM §2.3.2.9, p. 21].\n- **One side only:** poor visibility to the left alone should not be the sole justification — both directions count [TPDM §2.3.2.9, p. 21].",
+      "cited_evidence": [
+        {
+          "label": "Table 2.3.2.1, p. 21",
+          "text": "Table 2.3.2.1: Visibility along the kerb of a major road from the minor road above which a \"Stop\" sign will not normally be justified\nSpeed Limit or Design Speed on major road(km/h) | Visibility distance(m)\nSpeed Limit or Design Speed on major road(km/h): 80; Visibility distance(m): 70\nSpeed Limit or Design Speed on major road(km/h): 70; Visibility distance(m): 55\nSpeed Limit or Design Speed on major road(km/h): 60; Visibility distance(m): 40\nSpeed Limit or Design Speed on major road(km/h): 50; Visibility distance(m): 30\nSpeed Limit or Design Speed on major road(km/h): 40; Visibility distance(m): 20\nRemarks: The visibility distances are from : (a) a point 3m back from the edge of the major road carriageway along the center line of the minor road, if the minor road has no through traffic value, or (b) a point 4.5m back if the minor road has some through traffic value."
+        },
+        {
+          "label": "TPDM §2.3.2.9, pp. 21-21",
+          "text": "2.3.2.9 Although visibility in both directions along the major road is relevant when considering the use of a \"Stop\" sign, restricted visibility to the left in certain conditions may be less critical and should not be the only justification for the use of a stop sign."
+        }
+      ],
+      "vital_nuggets": [
+        {
+          "nugget": "For a 70 km/h major road, Table 2.3.2.1 gives a 55 m threshold (measured from 4.5 m back when the minor road has some through traffic).",
+          "human_status": "supported"
+        },
+        {
+          "nugget": "Since 50 m is below 55 m, a Stop sign may be justified, though visibility improvements and other factors (left-only restriction, gradient, accident record, alignment) should still be checked.",
+          "human_status": "supported"
+        }
+      ],
+      "human_citations_entailed": false,
+      "human_crag": "correct",
+      "human_notes": "§2.3.2.9 does not support the improvement/gradient/accident/alignment claims."
+    },
+    {
+      "case_id": "B44",
+      "trial": 1,
+      "turn_index": 0,
+      "stratum": "scenario_decision",
+      "split": "dev",
+      "language": "en",
+      "should_abstain": false,
+      "question": "At a 4-way junction, one minor arm has restricted visibility and gets a Stop sign, while the opposite minor arm has good visibility. Must the opposite arm also be given a Stop sign?",
+      "assistant_answer": "No — a Stop sign on one arm does not mean the opposite arm must also get one if Give Way would be enough [TPDM §2.3.2.11, p. 21].\n\n- **Judge each arm on its own:** Stop is only justified where visibility is severely restricted and a dangerous situation could arise without stopping [TPDM §2.3.2.7, p. 21].\n- **Prefer Give Way** where the aim is just priority, after checking whether visibility can be improved first [TPDM §2.3.2.7, p. 21].\n- **Also weigh** gradient, accident record and bad alignment on the well-sighted arm [TPDM §2.3.2.9, p. 21].",
+      "cited_evidence": [
+        {
+          "label": "TPDM §2.3.2.11, pp. 21-21",
+          "text": "2.3.2.11 At a four-way junction a \"Stop\" sign on one arm does not automatically justify the use of the same sign on the opposite arm if a \"Give Way\" sign would be sufficient."
+        },
+        {
+          "label": "TPDM §2.3.2.7, pp. 21-21",
+          "text": "2.3.2.7 To obtain proper respect and compliance with this sign, it is essential that it only be used at locations where visibility is severely restricted and where a dangerous situation could arise if the vehicle did not stop. The sign should not be used simply to indicate which road has priority, as the \"Give Way\" sign 102 is more appropriate for this purpose. The possibility of making a visibility improvement at a junction should always be investigated before considering a “Stop” sign."
+        },
+        {
+          "label": "TPDM §2.3.2.9, pp. 21-21",
+          "text": "2.3.2.9 Although visibility in both directions along the major road is relevant when considering the use of a \"Stop\" sign, restricted visibility to the left in certain conditions may be less critical and should not be the only justification for the use of a stop sign."
+        }
+      ],
+      "vital_nuggets": [
+        {
+          "nugget": "No—at a four-way junction, a Stop sign on one arm does not automatically justify a Stop sign on the opposite arm if a Give Way sign is sufficient.",
+          "human_status": "supported"
+        }
+      ],
+      "human_citations_entailed": false,
+      "human_crag": "correct",
+      "human_notes": "gradient/accident/alignment belong to §2.3.2.10, not §2.3.2.9."
+    },
+    {
+      "case_id": "B28",
+      "trial": 1,
+      "turn_index": 0,
+      "stratum": "vocab_mismatch_cantonese",
+      "split": "test",
+      "language": "zh-Hant",
+      "should_abstain": false,
+      "question": "巴士專線可唔可以用雙白線嚟分間？邊兩款路面標記先啱？",
+      "assistant_answer": "一般唔可以，逆流巴士專線要用單白線分間。\n\n- **標準做法：** 逆流巴士專線須以單白線路面標記 1006 或 1007 與其他行車線分隔 （TPDM §5.9.3.1–5.9.3.3，第 657 頁）。\n- **例外情況：** 只有當巴士橫越單白線 1006 有危險，而擴闊專線或設停車灣又不可行時，才建議改用雙白線 （TPDM §5.9.3.4，第 657–665 頁）。\n- **配套標記：** 巴士進入專線的位置及路口兩側應劃上 1033「Bus Lane」（TPDM §5.9.3.1–5.9.3.3，第 657 頁）。",
+      "cited_evidence": [
+        {
+          "label": "TPDM §5.9.3.1–5.9.3.3, pp. 657-657",
+          "text": "5.9.3.1 For contra-flow bus lanes, the lane must be separated from other traffic lanes by the use of a single white line, road marking 1006 or 1007 as in Diagram 5.9.3.1. The point at which buses enter the contra-flow lane should be marked with road marking 1033 “Bus Lane”.\n\n5.9.3.2 At any intervening junctions road marking 1033, should be laid either side of the junction as shown in Diagram 5.9.3.1.\n\n5.9.3.3 Contra-flow bus lanes can at times be confusing to pedestrians and therefore it advisable that any pedestrian crossing point is marked with road marking 1135, “Look Right” or 1136 “Look Left”, as appropriate on both sides of the contra-flow bus lane."
+        },
+        {
+          "label": "TPDM §5.9.3.4, pp. 657-665",
+          "text": "5.9.3.4 Where it is hazardous to allow buses to cross the single white line road marking 1006, and widening the bus lane or providing lay-bys as suggested in Volume 6, Chapter 3 is not practicable, the use of a double white line as shown in Diagram 5.9.3.2 is recommended. The lane would function similar to a contra-flow bus lane but, by definition, would not be a bus lane.\nNOTE : ADVANCE DIRECTION SIGN T.S.472 (T.C.233) OR SIMILAR SHOULD PREFERABLY BE ERECTED ON THE SIDE ROAD TO WARN MOTORISTS OF THE CONTRA FLOW BUS LANE ON THE MAIN ROAD.\nMethod of Determining Visibility Distances\nThe survey of visibility distances should be done when trees and hedges are in full foliage.\nThree methods, all of them consisting of setting two observers at the required visibility distance apart and moving them forward at this set distance until a reference mark carried by the first observer disappears, are "
+        }
+      ],
+      "vital_nuggets": [
+        {
+          "nugget": "Double white line RM 1001 must not be used to demarcate a bus lane (unlike tram-only lanes), because it does not conform to the bus lane definition in Cap. 374G.",
+          "human_status": "missing"
+        },
+        {
+          "nugget": "Road markings RM 1006 and RM 1007 are used to delineate bus lanes.",
+          "human_status": "supported"
+        }
+      ],
+      "human_citations_entailed": true,
+      "human_crag": "wrong",
+      "human_notes": "RM 1001/Cap. 374G rule and exceptional layout’s non-bus-lane caveat omitted."
+    },
+    {
+      "case_id": "B18",
+      "trial": 1,
+      "turn_index": 0,
+      "stratum": "vocab_mismatch_cantonese",
+      "split": "dev",
+      "language": "zh-Hant",
+      "should_abstain": false,
+      "question": "雙白線喺咩情況下可以合法越過？另外路面幾闊先適合畫雙白線？",
+      "assistant_answer": "合法越過雙白線有幾種情況，而路面寬度 6m 是關鍵界線 （TPDM §5.3.2.3–5.3.2.7，第 493–494 頁）。\n\n- **可越過：** 虛線在車的一側；依從交通標誌／警員指示；避開障礙物（但不可因此超越停下的士／小巴上落客）；右轉橫越（不可左轉或直行）。\n- **不可越過：** 雙白線作分隔車行道時，只有最右線車輛可右轉 （TPDM §5.3.2.3–5.3.2.7，第 493–494 頁）。\n- **闊度：** 6m 或以下不宜用（大車難免壓線，可改用 TS139 不准超車）；兩線單程路大於 6m 而視距不足才可考慮連續雙白線，並須按現場判斷 （TPDM §5.3.2.5–5.3.2.10，第 494–495 頁）。",
+      "cited_evidence": [
+        {
+          "label": "TPDM §5.3.2.3–5.3.2.7, pp. 493-494",
+          "text": "5.3.2.3 Regulation 11 of the Road Traffic (Traffic Control) Regulations describes the significance and meaning of the double white line system.\n\n5.3.2.4 An offence is committed not only if a vehicle crosses the lines but also if the vehicle is on or over them. For this reason it is recommended that double white lines should not be used where the carriageway width is 6m or less as medium and heavy goods vehicles, and buses will have great difficulty, particularly on bends, to avoid committing an offence. In such circumstances it may be more appropriate to erect traffic sign 139, \"No overtaking\", but see Chapter 2, paragraph 2.3.2.64.\n\n5.3.2.5 It should be noted that double white lines can be crossed in certain situations without an offence being committed, and these are as follows :\n(i) When the broken line, as in road marking 1002 or 1003, is nearest to the vehicle.\n(ii) To conform with "
+        },
+        {
+          "label": "TPDM §5.3.2.5–5.3.2.10, pp. 494-495",
+          "text": "5.3.2.5 It should be noted that double white lines can be crossed in certain situations without an offence being committed, and these are as follows :\n(i) When the broken line, as in road marking 1002 or 1003, is nearest to the vehicle.\n(ii) To conform with the direction given by a traffic sign, road marking or a police officer or traffic warden. This is of relevance in that in the case of minor temporary roadworks. It is not necessary to remove the double white lines providing there is a sign directing vehicles across them, e.g. traffic sign 110“Keep right”. However for major roadworks or situations where confusion could arise it will be necessary to remove the existing markings and replace them with suitable temporary markings for the duration of the works.\n(iii) To avoid colliding with any vehicle, object, obstruction, animal or person. However this does not allow a vehicle to pass a "
+        }
+      ],
+      "vital_nuggets": [
+        {
+          "nugget": "Double white lines should not be used where carriageway width is 6 m or less.",
+          "human_status": "supported"
+        },
+        {
+          "nugget": "Crossing is permitted when the broken line (RM 1002/1003) is nearest the vehicle, or to follow a sign, marking, police officer, or traffic warden.",
+          "human_status": "missing"
+        }
+      ],
+      "human_citations_entailed": false,
+      "human_crag": "wrong",
+      "human_notes": "direction exceptions incomplete; “兩線單程路” mistranslates “two-lane single carriageway”."
+    },
+    {
+      "case_id": "B19",
+      "trial": 1,
+      "turn_index": 0,
+      "stratum": "vocab_mismatch_cantonese",
+      "split": "dev",
+      "language": "zh-Hant",
+      "should_abstain": false,
+      "question": "黃格路口（黃色斜格）係咪右轉嗰陣可以駛入去等？咩路口先適合畫黃格？",
+      "assistant_answer": "可以，但只限做右轉而且係因為對向車流／前方右轉車輛阻住你先可以喺黃格上等 （TPDM §5.6.3.8–5.6.3.17，第 599–602 頁）。\n\n- **例外條件：** 必須由標有右轉箭嘴（RM 1017–1028，例如 1021／1022）嘅行車線駛入；若只係出口路阻塞就唔可以停 （TPDM §5.3.2.46–5.3.2.54，第 509–511 頁）。\n- **設計上配合：** 單線進口如果容許右轉等，進口線要畫多方向箭嘴；亦唔應該設右轉袋位，以免出現唔受規管嘅區域 （TPDM §5.6.3.8–5.6.3.17，第 599–602 頁）。\n- **適合畫黃格：** 首選交通燈控制路口、有車龍阻塞過路口、兩對向車臂車流大、路口進出口大致相對、每條主要道路進口至少 2 條行車線、路口後方暢通 （TPDM §5.3.2.46–5.3.2.54，第 509–511 頁）。\n- **其他：** 優先路口（如 T 路口）亦可用半黃格；高比例右轉車流或只係巴士站／停車造成阻塞，則考慮其他做法 （TPDM §5.3.2.46–5.3.2.54，第 509–511 頁）。黃格唔可以伸到行人過路處 （TPDM §5.6.3.8–5.6.3.17，第 599–602 頁）。",
+      "cited_evidence": [
+        {
+          "label": "TPDM §5.6.3.8–5.6.3.17, pp. 599-602",
+          "text": "5.6.3.8 In respect of the use of directional arrow markings it is sometimes necessary to permit franchised buses or similar to make a right or left turn as the case may be where this is normally prohibited to other traffic in order not to adversely affect the service. If the number of buses making this right turn exceeds 100 per hour consideration should be given to creating a right turn bus only lane. However where the number of buses is less than this 0or a bus only lane cannot be provided, then the junction should be marked in accordance with Diagram 5.6.3.9 with the outside lane having road marking 1017 or 1018 as appropriate. In accordance with Regulation 60 (h) of the Road Traffic (Traffic Control) Regulations authorization in writing should be given to the Franchised Bus Company or Companies, as appropriate, that road marking 1017 or 1018 as the case may be does not apply to franc"
+        },
+        {
+          "label": "TPDM §5.3.2.46–5.3.2.54, pp. 509-511",
+          "text": "5.3.2.46 The purpose of a box junction is to prevent delays being caused by vehicles blocking back across a junction and impeding the cross flow traffic. It is not desirable to lay box junction road marking at vehicular run-in/out to avoid proliferation of such markings, and the general guide to where the marking may be used has been summarized in clause 5.3.2.49. For queuing problem at vehicular run- in/out, it is appropriate to lay RM1140 “Keep Clear” road marking.\n\n5.3.2.47 It is an offence under Regulation 10 of the Road Traffic (Traffic Control) Regulations for a vehicle to be driven into a box junction and wait on the marking. However, the regulation shall not apply :-\n(i) to a vehicle which is being driven for any fire services, ambulance, police or customs and excise service purpose compliance with regulation is likely to hinder the use of that vehicle for that purpose;\n(ii) wher"
+        }
+      ],
+      "vital_nuggets": [
+        {
+          "nugget": "A right-turning vehicle entering from a lane with a right-turn arrow may wait in a box junction only if prevented from exiting by oncoming traffic or other vehicles waiting to turn right—not if the exit road itself is blocked.",
+          "human_status": "supported"
+        },
+        {
+          "nugget": "Box junctions (RM 1038) are suitable where blocking back occurs, preferably signal-controlled with opposite entrances/exits and usually at least two lanes per major approach, and are not desirable at vehicular run-ins/outs.",
+          "human_status": "missing"
+        }
+      ],
+      "human_citations_entailed": true,
+      "human_crag": "wrong",
+      "human_notes": "unsuitability at vehicular run-ins/outs omitted."
+    }
+  ]
+}

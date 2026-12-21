@@ -201,6 +201,16 @@ def normalize_table_rows(raw_rows: list[list[str | None]]) -> tuple[list[str], l
             headers = [h for i, h in enumerate(headers) if i not in drop]
             expanded_rows = [[c for i, c in enumerate(r) if i not in drop] for r in expanded_rows]
 
+    # Guard against 1-row-only or pictogram-only PDF grids (e.g. Table 3.5.5.2 Wingdings arrows)
+    if not expanded_rows and headers:
+        has_pua = any(re.search(r"[\uf000-\uf8ff]", h) for h in headers)
+        if has_pua:
+            headers = ["Arrow Layout"]
+            expanded_rows = [["Graphical arrow staggering symbols — refer to official TPDM Volume 3 PDF"]]
+        else:
+            expanded_rows = [headers]
+            headers = [f"Column {i + 1}" for i in range(len(headers))]
+
     return headers, expanded_rows, shared_remarks
 
 
@@ -245,6 +255,56 @@ def _is_heading_clause(clause_id: str, rest: str) -> bool:
     return False
 
 
+SPLIT_CLAUSE_LINE_RE = re.compile(r"^(\d+(?:\.\d+){2,4})(?:\s+(.*))?$")
+SPLIT_TABLE_LINE_RE = re.compile(r"^Table\s+(\d+(?:\.\d+)+)\b(.*)$", re.I)
+
+
+def _split_merged_blocks(
+    blocks: list[tuple[float, float, float, float, str]],
+    chapter: int,
+) -> list[tuple[float, float, float, float, str]]:
+    """Split PyMuPDF text blocks where a table bottom row got merged with a new clause or Table title."""
+    out: list[tuple[float, float, float, float, str]] = []
+    for x0, y0, x1, y1, raw in blocks:
+        lines = raw.splitlines()
+        if len(lines) <= 1:
+            out.append((x0, y0, x1, y1, raw))
+            continue
+        split_starts = [0]
+        for li in range(1, len(lines)):
+            s = clean_inline(lines[li])
+            if not s:
+                continue
+            m_tab = SPLIT_TABLE_LINE_RE.match(s)
+            if m_tab and not s.endswith("."):
+                rest = clean_inline(m_tab.group(2))
+                if not re.match(r"^(?:gives|shows|lists|sets|summarises|summarizes|provides|is|are|indicates)\b", rest, re.I):
+                    split_starts.append(li)
+                    continue
+            if chapter > 0:
+                m_cl = SPLIT_CLAUSE_LINE_RE.match(s)
+                if m_cl and m_cl.group(1).split(".")[0] == str(chapter):
+                    # Avoid splitting inline numeric references unless line starts cleanly with clause ID
+                    # and either stands alone on the line or starts a sentence/heading
+                    tail = (m_cl.group(2) or "").strip()
+                    if not tail or tail[0].isupper() or tail[0] in '“"(':
+                        split_starts.append(li)
+        if len(split_starts) == 1:
+            out.append((x0, y0, x1, y1, raw))
+            continue
+        n = len(lines)
+        span_y = max(1.0, y1 - y0)
+        for idx, start_li in enumerate(split_starts):
+            end_li = split_starts[idx + 1] if idx + 1 < len(split_starts) else n
+            chunk = "\n".join(lines[start_li:end_li]).strip()
+            if not chunk:
+                continue
+            sub_y0 = y0 + span_y * (start_li / n)
+            sub_y1 = y0 + span_y * (end_li / n)
+            out.append((x0, sub_y0, x1, sub_y1, chunk))
+    return out
+
+
 def extract_pdf(pdf_path: Path, catalog_codes: set[str], sign_metadata: dict[str, dict]) -> dict:
     """Parse TPDM Volume 3 PDF into clauses, tables, diagrams, and links."""
     import pymupdf
@@ -262,6 +322,7 @@ def extract_pdf(pdf_path: Path, catalog_codes: set[str], sign_metadata: dict[str
     diagrams_by_id: dict[str, dict] = {}
     warnings: list[str] = []
     last_table_id: str | None = None
+    pending_table_header: tuple[str, str, int, int, str] | None = None
     in_toc = True
 
     def finish_clause_text(item: dict) -> None:
@@ -299,11 +360,15 @@ def extract_pdf(pdf_path: Path, catalog_codes: set[str], sign_metadata: dict[str
                 subsection = str(chapter)
                 subsection_title = chapter_title
                 active_topic_code = None
+                pending_table_header = None
                 break
 
         # Skip TOC pages (pages 1–3) so TOC listings aren't treated as clauses
         if in_toc and pdf_page <= 3:
             continue
+
+        # Split merged blocks where PyMuPDF glued a table bottom line with a new clause or Table heading
+        filtered = _split_merged_blocks(filtered, chapter)
 
         # Identify Table title blocks on this page (and detect possible multi-page continuations)
         table_title_blocks: list[tuple[int, str, str, float, float]] = []
@@ -321,9 +386,43 @@ def extract_pdf(pdf_path: Path, catalog_codes: set[str], sign_metadata: dict[str
         excluded_bboxes: list[tuple[float, float, float, float]] = []
         excluded_block_indices: set[int] = set()
 
-        if table_title_blocks or (has_cont and last_table_id):
+        if table_title_blocks or (has_cont and last_table_id) or pending_table_header:
             found_tabs = page.find_tables().tables
             used_tabs: set[int] = set()
+
+            # Pair a table heading carried over from the bottom of the previous page (e.g. Table 2.3.3.2 p.66->67)
+            if pending_table_header and found_tabs:
+                p_tid, p_title, _p_page, p_chap, p_sub = pending_table_header
+                first_title_y = table_title_blocks[0][3] if table_title_blocks else page.rect.height + 10
+                if found_tabs[0].bbox[1] < min(180, first_title_y):
+                    used_tabs.add(0)
+                    tab = found_tabs[0]
+                    tbbox = tuple(tab.bbox)
+                    excluded_bboxes.append(tbbox)
+                    headers, rows, shared_remarks = normalize_table_rows(tab.extract())
+                    footnotes = []
+                    for bj, (bx0, by0, bx1, by1, braw) in enumerate(filtered):
+                        if bj in excluded_block_indices:
+                            continue
+                        if tbbox[3] - 2 <= by0 <= min(tbbox[3] + 75, first_title_y):
+                            btxt = clean_inline(braw)
+                            if re.match(r"^(?:\*|Notes?:)", btxt, re.I) and not CLAUSE_START_RE.match(btxt):
+                                footnotes.append(btxt)
+                                excluded_block_indices.add(bj)
+                    all_remarks = clean_inline(" ".join(shared_remarks + footnotes))
+                    tables_by_id[p_tid] = {
+                        "table_id": p_tid,
+                        "chapter": p_chap,
+                        "subsection": p_sub,
+                        "title": p_title,
+                        "pdf_page": pdf_page,
+                        "headers": headers,
+                        "rows": rows,
+                        "remarks": all_remarks,
+                        "plain_text": table_plain_text(p_tid, p_title, headers, rows, all_remarks),
+                    }
+                    last_table_id = p_tid
+            pending_table_header = None
 
             for ti_pos, (bi, tid, title_rest, ty0, ty1) in enumerate(table_title_blocks):
                 next_title_y = (
@@ -341,8 +440,51 @@ def extract_pdf(pdf_path: Path, catalog_codes: set[str], sign_metadata: dict[str
                         break
 
                 if matched_tab_idx is None:
-                    # Table title with no bordered grid detected by PyMuPDF — leave prose intact
-                    # and log warning only if it wasn't an inline reference
+                    # Case A: Table heading sits near the bottom of the page; grid starts on the next page
+                    if ty0 > page.rect.height - 140 and ti_pos == len(table_title_blocks) - 1:
+                        pending_table_header = (tid, title_rest, pdf_page, chapter, subsection)
+                        excluded_block_indices.add(bi)
+                        continue
+                    # Case B: Borderless list table (e.g. Table 7.3.2.5 / 7.3.2.7 layer hierarchy lists)
+                    list_lines: list[str] = []
+                    list_indices: list[int] = []
+                    for bj, (bx0, by0, bx1, by1, braw) in enumerate(filtered):
+                        if bj <= bi or bj in excluded_block_indices:
+                            continue
+                        if by0 >= next_title_y:
+                            break
+                        btxt = clean_inline(braw)
+                        if not btxt:
+                            continue
+                        if (
+                            CLAUSE_START_RE.match(braw.strip())
+                            or DIAGRAM_HDR_RE.match(btxt)
+                            or TABLE_HDR_RE.match(btxt)
+                            or CHAPTER_RE.match(btxt)
+                        ):
+                            break
+                        list_indices.append(bj)
+                        for ln in braw.splitlines():
+                            cln = clean_inline(ln)
+                            if cln:
+                                list_lines.append(cln)
+                    if list_lines and tid not in tables_by_id:
+                        excluded_block_indices.add(bi)
+                        excluded_block_indices.update(list_indices)
+                        headers = ["Item"]
+                        rows = [[ln] for ln in list_lines]
+                        tables_by_id[tid] = {
+                            "table_id": tid,
+                            "chapter": chapter,
+                            "subsection": subsection,
+                            "title": title_rest,
+                            "pdf_page": pdf_page,
+                            "headers": headers,
+                            "rows": rows,
+                            "remarks": "",
+                            "plain_text": table_plain_text(tid, title_rest, headers, rows, ""),
+                        }
+                        last_table_id = tid
                     continue
 
                 used_tabs.add(matched_tab_idx)

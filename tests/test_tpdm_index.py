@@ -113,3 +113,27 @@ def test_tpdm_api_endpoints():
 
     assert client.get("/api/tpdm/tables/9.9.9.9").status_code == 404
     assert client.get("/api/tpdm/search?q=stop&chapter=99").status_code == 400
+
+
+def test_recovered_clauses_tables_and_cantonese_glossary():
+    idx = TpdmIndex(ROOT / "data" / "tpdm.sqlite")
+    # Previously swallowed clause & previously missing/empty tables now present
+    c23280 = idx.read_section("2.3.2.80", include_neighbors=False)
+    assert c23280 is not None and "570" in c23280["text"]
+    for tid in ("Table 2.3.3.2", "Table 3.6.3.2", "Table 7.3.2.5", "Table 7.3.2.7", "Table 3.5.5.2"):
+        tab = idx.get_table(tid)
+        assert tab is not None and len(tab["rows"]) >= 1, f"{tid} should be present with >= 1 row"
+
+    # Raw Cantonese queries hit target clauses via built-in HK glossary
+    dwl = [r["clause_id"] for r in idx.search("雙白線可唔可以越過？", limit=5)["results"]]
+    assert any(c.startswith("5.3.2.") for c in dwl)
+    box = [r["clause_id"] for r in idx.search("黃格路口設計", limit=5)["results"]]
+    assert any(c in box for c in ("5.3.2.45", "5.3.2.46", "5.3.2.47", "5.3.2.49"))
+    zz = [r["clause_id"] for r in idx.search("斑馬線鋸齒線要畫幾多格", limit=5)["results"]]
+    assert any(c in zz for c in ("5.7.2.7", "5.7.2.8", "5.7.2.9"))
+    rb = [r["clause_id"] for r in idx.search("迴旋處使唔使畫讓路三角形", limit=5)["results"]]
+    assert any(c in rb for c in ("5.6.5.2", "5.4.2.33"))
+
+    # Reverse table-reference edge boosts clauses citing a named Table ID
+    tref = [r["clause_id"] for r in idx.search("Table 2.3.2.1 visibility 50 km/h", limit=5)["results"]]
+    assert "2.3.2.8" in tref

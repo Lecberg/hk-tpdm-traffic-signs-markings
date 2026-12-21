@@ -153,8 +153,9 @@ def test_provider_selection_and_request_options(monkeypatch, tmp_path):
     assert created[-1].options['base_url'] == 'https://api.deepseek.com'
     assert created[-1].options['api_key'] == 'test-deepseek'
     provider.complete(hello, TOOLS, 3)
-    assert created[-1].request['max_tokens'] == 800
-    assert created[-1].request['extra_body'] == {'thinking': {'type': 'disabled'}}
+    assert created[-1].request['max_tokens'] == 4096
+    assert created[-1].request['reasoning_effort'] == 'high'
+    assert created[-1].request['extra_body'] == {'thinking': {'type': 'enabled'}}
     assert 'parallel_tool_calls' not in created[-1].request
 
     name, model, provider = provider_from_env({'AI_PROVIDER': 'vercel',
@@ -214,3 +215,32 @@ def test_provider_selection_and_request_options(monkeypatch, tmp_path):
     assert custom['model'] == 'my-model'
     assert 'test-custom' not in json.dumps(custom)
     assert 'models.example.test' not in json.dumps(custom)
+
+
+def test_deepseek_reasoning_content_preserved_only_for_deepseek(monkeypatch):
+    captured = []
+
+    class FakeOpenAI:
+        def __init__(self, **options):
+            self.chat = SimpleNamespace(completions=SimpleNamespace(create=self.complete))
+
+        def complete(self, **options):
+            captured.append(options)
+            call = SimpleNamespace(id='call_1', function=SimpleNamespace(name='search_signs', arguments='{}'))
+            message = SimpleNamespace(content='', tool_calls=[call], reasoning_content='step-by-step thought')
+            return SimpleNamespace(choices=[SimpleNamespace(message=message)])
+
+    monkeypatch.setitem(sys.modules, 'openai', SimpleNamespace(OpenAI=FakeOpenAI))
+    _, _, ds = provider_from_env({'AI_PROVIDER': 'deepseek', 'DEEPSEEK_API_KEY': 'test-ds'})
+    _, _, oa = provider_from_env({'AI_PROVIDER': 'openai', 'OPENAI_API_KEY': 'test-oa'})
+
+    msgs = [
+        {'role': 'user', 'content': 'check'},
+        {'role': 'assistant', 'content': '', 'reasoning_content': 'prior thought', 'tool_calls': []},
+    ]
+    out = ds.complete(msgs, TOOLS, 10)
+    assert out['reasoning_content'] == 'step-by-step thought'
+    assert captured[-1]['messages'][1]['reasoning_content'] == 'prior thought'
+
+    oa.complete(msgs, TOOLS, 10)
+    assert 'reasoning_content' not in captured[-1]['messages'][1]
