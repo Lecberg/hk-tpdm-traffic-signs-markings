@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 396" width="940" height="396" role="img" aria-label="文档体系与阅读路径">
+  <title>文档体系与阅读路径</title>
+  <defs>
+    <style>text { font-family: "Segoe UI", system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }</style>
+    <filter id="card-shadow" x="-6%" y="-6%" width="112%" height="116%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06" />
+    </filter>
+    <pattern id="dot-grid" width="18" height="18" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#cbd5e1" fill-opacity="0.35" />
+    </pattern>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="6.2" markerHeight="6.2" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#0f5fd7" /></marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="6.2" markerHeight="6.2" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#0e8a7d" /></marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="6.2" markerHeight="6.2" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#c97a00" /></marker>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="6.2" markerHeight="6.2" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#7c3aed" /></marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="6.2" markerHeight="6.2" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#18864b" /></marker>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="6.2" markerHeight="6.2" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#64748b" /></marker>
+    <marker id="arr-muted" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="6.2" markerHeight="6.2" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#64748b" /></marker>
+  </defs>
+  <rect x="1" y="1" width="938" height="394" rx="16" fill="#ffffff" stroke="#dde3ee" stroke-width="1.5" />
+  <rect x="20" y="16" width="32" height="32" rx="9" fill="#dceaff" stroke="#0f5fd7" stroke-opacity="0.35" stroke-width="1.2" />
+  <g transform="translate(28.0,24.0) scale(1.000)" fill="none" stroke="#0f5fd7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" color="#0f5fd7"><path d="M2.5 3.5h4a2 2 0 0 1 1.5 1v8.5a1.5 1.5 0 0 0-1.5-.8h-4zM13.5 3.5h-4a2 2 0 0 0-1.5 1v8.5a1.5 1.5 0 0 1 1.5-.8h4z"/></g>
+  <text x="62" y="30" font-size="14.5" font-weight="700" fill="#0f172a">文档体系与阅读路径</text>
+  <text x="62" y="47" font-size="11.2" fill="#5a6678">按 Diátaxis / arc42 分层组织 · 从快速部署深入核心架构、评测基准、参考手册与配套工具</text>
+  <circle cx="862.0" cy="24" r="4.2" fill="#18864b" /><text x="872.0" y="28" font-size="11" font-weight="500" fill="#475569">配套模块</text>
+  <circle cx="790.0" cy="24" r="4.2" fill="#7c3aed" /><text x="800.0" y="28" font-size="11" font-weight="500" fill="#475569">决策记录</text>
+  <circle cx="718.0" cy="24" r="4.2" fill="#0e8a7d" /><text x="728.0" y="28" font-size="11" font-weight="500" fill="#475569">技术参考</text>
+  <circle cx="638.3" cy="24" r="4.2" fill="#c97a00" /><text x="648.3" y="28" font-size="11" font-weight="500" fill="#475569">评测与 CI</text>
+  <circle cx="554.8" cy="24" r="4.2" fill="#0f5fd7" /><text x="564.8" y="28" font-size="11" font-weight="500" fill="#475569">入门与核心</text>
+  <line x1="20" y1="60" x2="920" y2="60" stroke="#e5eaf2" stroke-width="1.1" />
+  <rect x="14" y="68" width="912" height="314" rx="12" fill="url(#dot-grid)" />
+  <path d="M 244 210 L 278 210 Q 290 210 290 198 L 290 162 Q 290 150 302 150 L 330 150" fill="none" stroke="#0f5fd7" stroke-width="1.9" marker-end="url(#arr-blue)" />
+  <path d="M 244 246 L 278 246 Q 290 246 290 258 L 290 300 Q 290 312 302 312 L 330 312" fill="none" stroke="#18864b" stroke-width="1.9" marker-end="url(#arr-green)" />
+  <path d="M 588 134 L 616 134 Q 628 134 628 122 L 628 122 Q 628 112 640 112 L 668 112" fill="none" stroke="#c97a00" stroke-width="1.9" marker-end="url(#arr-amber)" />
+  <path d="M 588 164 L 616 164 Q 628 164 628 176 L 628 206 Q 628 218 640 218 L 668 218" fill="none" stroke="#0e8a7d" stroke-width="1.9" marker-end="url(#arr-teal)" />
+  <path d="M 588 190 L 606 190 Q 618 190 618 202 L 618 312 Q 618 324 630 324 L 668 324" fill="none" stroke="#7c3aed" stroke-width="1.9" marker-end="url(#arr-purple)" />
+  <clipPath id="clip-1"><rect x="26" y="154" width="218" height="146" rx="12"/></clipPath>
+  <rect x="26" y="154" width="218" height="146" rx="12" fill="#eef5ff" filter="url(#card-shadow)" />
+  <rect x="26" y="154" width="218" height="26" fill="#dceaff" clip-path="url(#clip-1)" />
+  <line x1="26" y1="180" x2="244" y2="180" stroke="#0f5fd7" stroke-opacity="0.22" stroke-width="1" />
+  <rect x="26" y="154" width="218" height="146" rx="12" fill="none" stroke="#0f5fd7" stroke-width="1.65" />
+  <g transform="translate(36.0,160.5) scale(0.812)" fill="none" stroke="#0f5fd7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" color="#0f5fd7"><path d="M8 2l1.4 4.1L13.5 7.5 9.4 8.9 8 13l-1.4-4.1-4.1-1.4 4.1-1.4z"/></g>
+  <text x="54" y="171.5" font-size="10" font-weight="700" letter-spacing="0.04em" fill="#0f5fd7">阅读起点</text>
+  <rect x="190.0" y="158.5" width="46.0" height="17" rx="8.5" fill="#dbeafe" stroke="#0f5fd7" stroke-opacity="0.35" stroke-width="1" />
+  <text x="213.0" y="170.3" text-anchor="middle" font-size="9.5" font-weight="700" font-family='"Cascadia Code", "JetBrains Mono", Consolas, ui-monospace, monospace' fill="#0a46a3">ENTRY</text>
+  <text x="38" y="200" font-size="13.5" font-weight="700"  fill="#0f172a">概览与快速部署</text>
+  <text x="38" y="218.0" font-size="11.2" fill="#334155">• 核心指标与双版本说明</text>
+  <text x="38" y="234.5" font-size="11.2" fill="#334155">• Docker 5 分钟部署</text>
+  <text x="38" y="251.0" font-size="11.2" fill="#334155">• 智能助手交互指南</text>
+  <text x="38" y="267.5" font-size="11.2" fill="#334155">• EN / 简体中文同步维护</text>
+  <clipPath id="clip-2"><rect x="334" y="84" width="254" height="144" rx="12"/></clipPath>
+  <rect x="334" y="84" width="254" height="144" rx="12" fill="#eef5ff" filter="url(#card-shadow)" />
+  <rect x="334" y="84" width="254" height="26" fill="#dceaff" clip-path="url(#clip-2)" />
+  <line x1="334" y1="110" x2="588" y2="110" stroke="#0f5fd7" stroke-opacity="0.22" stroke-width="1" />
+  <rect x="334" y="84" width="254" height="144" rx="12" fill="none" stroke="#0f5fd7" stroke-width="1.65" />
+  <g transform="translate(344.0,90.5) scale(0.812)" fill="none" stroke="#0f5fd7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" color="#0f5fd7"><rect x="4" y="4" width="8" height="8" rx="1.5"/><path d="M6.5 1.5v2.5M9.5 1.5v2.5M6.5 12v2.5M9.5 12v2.5M1.5 6.5h2.5M1.5 9.5h2.5M12 6.5h2.5M12 9.5h2.5"/></g>
+  <text x="362" y="101.5" font-size="10" font-weight="700" letter-spacing="0.04em" fill="#0f5fd7">核心架构 · ARC42 / C4</text>
+  <rect x="528.2" y="88.5" width="51.8" height="17" rx="8.5" fill="#dbeafe" stroke="#0f5fd7" stroke-opacity="0.35" stroke-width="1" />
+  <text x="554.1" y="100.3" text-anchor="middle" font-size="9.5" font-weight="700" font-family='"Cascadia Code", "JetBrains Mono", Consolas, ui-monospace, monospace' fill="#0a46a3">6 DOCS</text>
+  <text x="346" y="130" font-size="13.5" font-weight="700"  fill="#0f172a">助手核心架构</text>
+  <text x="346" y="148.0" font-size="11.2" fill="#334155">• 系统上下文、容器与组件树</text>
+  <text x="346" y="164.5" font-size="11.2" fill="#334155">• LangGraph 循环与人机协同</text>
+  <text x="346" y="181.0" font-size="11.2" fill="#334155">• TPDM 第三卷 SQLite FTS5 RAG</text>
+  <text x="346" y="197.5" font-size="11.2" fill="#334155">• 四道确定性护栏与会话存储</text>
+  <clipPath id="clip-3"><rect x="334" y="250" width="254" height="122" rx="12"/></clipPath>
+  <rect x="334" y="250" width="254" height="122" rx="12" fill="#eaf8f0" filter="url(#card-shadow)" />
+  <rect x="334" y="250" width="254" height="26" fill="#d3f2e1" clip-path="url(#clip-3)" />
+  <line x1="334" y1="276" x2="588" y2="276" stroke="#18864b" stroke-opacity="0.22" stroke-width="1" />
+  <rect x="334" y="250" width="254" height="122" rx="12" fill="none" stroke="#18864b" stroke-width="1.65" />
+  <g transform="translate(344.0,256.5) scale(0.812)" fill="none" stroke="#157a43" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" color="#157a43"><path d="M2 4l4-1.5 4 1.5 4-1.5v9.5l-4 1.5-4-1.5-4 1.5zM6 2.5v9.5M10 4v9.5"/></g>
+  <text x="362" y="267.5" font-size="10" font-weight="700" letter-spacing="0.04em" fill="#157a43">配套模块与流水线</text>
+  <rect x="528.2" y="254.5" width="51.8" height="17" rx="8.5" fill="#dcfce7" stroke="#18864b" stroke-opacity="0.35" stroke-width="1" />
+  <text x="554.1" y="266.3" text-anchor="middle" font-size="9.5" font-weight="700" font-family='"Cascadia Code", "JetBrains Mono", Consolas, ui-monospace, monospace' fill="#166534">4 DOCS</text>
+  <text x="346" y="296" font-size="13.5" font-weight="700"  fill="#0f172a">配套工具与数据流水线</text>
+  <text x="346" y="314.0" font-size="11.2" fill="#334155">• 157,372 实测标志交互地图</text>
+  <text x="346" y="330.5" font-size="11.2" fill="#334155">• 1,327 套 SVG/DXF 标准画廊</text>
+  <text x="346" y="347.0" font-size="11.2" fill="#334155">• svg2dxf CAD 转换与构建管线</text>
+  <clipPath id="clip-4"><rect x="672" y="78" width="242" height="86" rx="12"/></clipPath>
+  <rect x="672" y="78" width="242" height="86" rx="12" fill="#fef7e8" filter="url(#card-shadow)" />
+  <rect x="672" y="78" width="242" height="24" fill="#fce9c5" clip-path="url(#clip-4)" />
+  <line x1="672" y1="102" x2="914" y2="102" stroke="#c97a00" stroke-opacity="0.22" stroke-width="1" />
+  <rect x="672" y="78" width="242" height="86" rx="12" fill="none" stroke="#c97a00" stroke-width="1.65" />
+  <g transform="translate(682.0,83.5) scale(0.812)" fill="none" stroke="#b46900" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" color="#b46900"><path d="M2.5 13.5h11M4.5 11V8M8 11V5M11.5 11V3.5"/></g>
+  <text x="700" y="93.5" font-size="10" font-weight="700" letter-spacing="0.04em" fill="#b46900">评测与质量保障</text>
+  <rect x="854.2" y="81.5" width="51.8" height="17" rx="8.5" fill="#fef3c7" stroke="#c97a00" stroke-opacity="0.35" stroke-width="1" />
+  <text x="880.1" y="93.3" text-anchor="middle" font-size="9.5" font-weight="700" font-family='"Cascadia Code", "JetBrains Mono", Consolas, ui-monospace, monospace' fill="#92400e">2 DOCS</text>
+  <text x="684" y="122" font-size="13" font-weight="700"  fill="#0f172a">四层 RAG 评测与 CI</text>
+  <text x="684" y="140.0" font-size="11.2" fill="#334155">• 68 用例基准 · 98.9% L3 召回</text>
+  <text x="684" y="155.5" font-size="11.2" fill="#334155">• Pytest、Playwright 与部署 CI</text>
+  <clipPath id="clip-5"><rect x="672" y="182" width="242" height="86" rx="12"/></clipPath>
+  <rect x="672" y="182" width="242" height="86" rx="12" fill="#e9f8f5" filter="url(#card-shadow)" />
+  <rect x="672" y="182" width="242" height="24" fill="#d2f1eb" clip-path="url(#clip-5)" />
+  <line x1="672" y1="206" x2="914" y2="206" stroke="#0e8a7d" stroke-opacity="0.22" stroke-width="1" />
+  <rect x="672" y="182" width="242" height="86" rx="12" fill="none" stroke="#0e8a7d" stroke-width="1.65" />
+  <g transform="translate(682.0,187.5) scale(0.812)" fill="none" stroke="#0e8a7d" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" color="#0e8a7d"><path d="M5.5 4.5L2 8l3.5 3.5M10.5 4.5L14 8l-3.5 3.5M9 3.5l-2 9"/></g>
+  <text x="700" y="197.5" font-size="10" font-weight="700" letter-spacing="0.04em" fill="#0e8a7d">参考手册</text>
+  <rect x="854.2" y="185.5" width="51.8" height="17" rx="8.5" fill="#ccfbf1" stroke="#0e8a7d" stroke-opacity="0.35" stroke-width="1" />
+  <text x="880.1" y="197.3" text-anchor="middle" font-size="9.5" font-weight="700" font-family='"Cascadia Code", "JetBrains Mono", Consolas, ui-monospace, monospace' fill="#0f766e">4 DOCS</text>
+  <text x="684" y="226" font-size="13" font-weight="700"  fill="#0f172a">API / 工具 / 配置 / Schema</text>
+  <text x="684" y="244.0" font-size="11.2" fill="#334155">• HTTP 契约与 8 智能体工具</text>
+  <text x="684" y="259.5" font-size="11.2" fill="#334155">• 环境变量与 SQLite 表结构</text>
+  <clipPath id="clip-6"><rect x="672" y="286" width="242" height="86" rx="12"/></clipPath>
+  <rect x="672" y="286" width="242" height="86" rx="12" fill="#f5f1ff" filter="url(#card-shadow)" />
+  <rect x="672" y="286" width="242" height="24" fill="#e8deff" clip-path="url(#clip-6)" />
+  <line x1="672" y1="310" x2="914" y2="310" stroke="#7c3aed" stroke-opacity="0.22" stroke-width="1" />
+  <rect x="672" y="286" width="242" height="86" rx="12" fill="none" stroke="#7c3aed" stroke-width="1.65" />
+  <g transform="translate(682.0,291.5) scale(0.812)" fill="none" stroke="#6d28d9" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" color="#6d28d9"><path d="M4 2.5h5.5L13 6v7.5H4z"/><path d="M9.5 2.5V6H13M6 8.5h4.5M6 11h3"/></g>
+  <text x="700" y="301.5" font-size="10" font-weight="700" letter-spacing="0.04em" fill="#6d28d9">架构决策记录</text>
+  <rect x="854.2" y="289.5" width="51.8" height="17" rx="8.5" fill="#ede9fe" stroke="#7c3aed" stroke-opacity="0.35" stroke-width="1" />
+  <text x="880.1" y="301.3" text-anchor="middle" font-size="9.5" font-weight="700" font-family='"Cascadia Code", "JetBrains Mono", Consolas, ui-monospace, monospace' fill="#5b21b6">5 ADRS</text>
+  <text x="684" y="330" font-size="13" font-weight="700"  fill="#0f172a">架构决策记录 (ADR)</text>
+  <text x="684" y="348.0" font-size="11.2" fill="#334155">• ADR-001 至 ADR-005 权衡记录</text>
+  <text x="684" y="363.5" font-size="11.2" fill="#334155">• FTS5、不透明句柄与双库分离</text>
+</svg>

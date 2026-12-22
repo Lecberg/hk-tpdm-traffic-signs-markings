@@ -2,17 +2,8 @@
 
 护栏同步运行在推理热路径之上，从结构上阻止模型编造经纬度、图纸编号、TPDM 章节页码或统计数值。整套防御体系分布在 **四条拦截护栏（Four Rails）** 中。
 
-```mermaid
-flowchart LR
-    Req["用户请求"] --> R1["护栏 1：输入边界\n(app.py)"]
-    R1 --> Agent["LangGraph 规划器"]
-    Agent --> R3["护栏 3：工具调用校验\n(tools.py)"]
-    R3 --> R2["护栏 2：检索数据约束\n(tpdm.py / places.py / geo.py)"]
-    R2 --> Agent
-    Agent --> R4["护栏 4：输出校验门\n(_verify + _finish + presentation.py)"]
-    R4 -->|"最多 1 次有界修复"| Agent
-    R4 --> UI["已校验正文 + 纯数据卡片"]
-```
+![四道确定性护栏防线图：展示输入边界、检索数据约束、工具调用校验及带最多 1 次有界修复的输出校验门](../../assets/images/guardrails-four-rails-zh.svg#only-light)
+![四道确定性护栏防线图：展示输入边界、检索数据约束、工具调用校验及带最多 1 次有界修复的输出校验门](../../assets/images/guardrails-four-rails-zh-dark.svg#only-dark)
 
 ---
 

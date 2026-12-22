@@ -46,15 +46,8 @@ self._uri = f"{self.db_path.as_uri()}?mode=ro&immutable=1"
 
 `TpdmIndex.search(query, chapter="ALL", code="", limit=8)` 融合五类确定性打分信号，同分时按手册原始顺序（`seq`）稳定排序：
 
-```mermaid
-flowchart TD
-    Q["查询词 + 可选章节 / 编码过滤"] --> S1["1. 精确条文编号命中\n+1000.0"]
-    Q --> S2["2. 香港粤语 / 繁体工程词表扩展\n（50+ 词条 -> 英文关键词 + TS/RM 编码）"]
-    S2 --> S3["3. 显式或词表编码加权\n主控 topic_code 条文: +240 / +175\n其他提及条文: +110 / +80"]
-    S2 --> S4["4. SQLite FTS5 加权 BM25\n(porter unicode61)\n严格 AND (+90 + BM25)\n选择性 OR 回退 (+30 + BM25, min_token_hits>=2)"]
-    Q --> S5["5. 反向表号引用提权\n查询含 Table ID -> 引用该表的条文 (+140)"]
-    S1 & S3 & S4 & S5 --> Rank["分数累加 -> Top-K 条文\n+ 关联编码、表格、图号与交叉引用"]
-```
+![五信号融合条文排序公式图：展示精确条文号、香港粤语词表、图号加权、FTS5 BM25 与反向表引用汇总输出 Top-K 条文](../../assets/images/tpdm-ranking-formula-zh.svg#only-light)
+![五信号融合条文排序公式图：展示精确条文号、香港粤语词表、图号加权、FTS5 BM25 与反向表引用汇总输出 Top-K 条文](../../assets/images/tpdm-ranking-formula-zh-dark.svg#only-dark)
 
 #### 各信号细节说明
 

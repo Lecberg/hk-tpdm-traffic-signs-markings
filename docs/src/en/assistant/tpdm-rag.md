@@ -46,16 +46,8 @@ Using `mode=ro&immutable=1` avoids all lock/journal writes, guaranteeing full co
 
 `TpdmIndex.search(query, chapter="ALL", code="", limit=8)` fuses five deterministic ranking signals before breaking ties by manual document order (`seq`):
 
-```mermaid
-flowchart TD
-    Q["Query + Optional Chapter / Code"] --> S1["1. Exact Clause ID Match\n+1000.0"]
-    Q --> S2["2. Cantonese/CJK Glossary\n(50+ HK traffic terms -> EN tokens + TS/RM codes)"]
-    Q --> S3["3. Explicit or Glossary Code Match\nTopic clause: +240 / +175\nOther mention: +110 / +80"]
-    S2 --> S3
-    S2 --> S4["4. SQLite FTS5 Weighted BM25\n(porter unicode61)\nStrict AND (+90 + BM25)\nSelective OR fallback (+30 + BM25, min_token_hits>=2)"]
-    Q --> S5["5. Reverse Table Reference Boost\nTable ID in query -> referencing clauses (+140)"]
-    S1 & S3 & S4 & S5 --> Rank["Sum Scores -> Top-K Clauses\n+ Enriched Codes, Tables, Diagrams & Refs"]
-```
+![Multi-Signal Clause Ranking Formula showing five weighted scoring signals fusing into Top-K enriched TPDM clauses](../../assets/images/tpdm-ranking-formula.svg#only-light)
+![Multi-Signal Clause Ranking Formula showing five weighted scoring signals fusing into Top-K enriched TPDM clauses](../../assets/images/tpdm-ranking-formula-dark.svg#only-dark)
 
 #### Signal Details
 

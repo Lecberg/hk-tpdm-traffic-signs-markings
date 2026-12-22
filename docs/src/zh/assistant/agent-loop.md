@@ -11,19 +11,59 @@
 
 `SearchAgent.__init__()` 编译了包含五个节点的 `StateGraph(AgentState)`，并使用 `InMemorySaver` 保存进行中的中断检查点：
 
+<div class="hk-diagram-card" markdown="1">
+<div class="hk-diagram-card__head">
+<div class="hk-diagram-card__title-wrap">
+<div class="hk-diagram-card__icon">SG</div>
+<div>
+<div class="hk-diagram-card__title">状态图拓扑（LangGraph StateGraph）</div>
+<div class="hk-diagram-card__sub">与上方通俗流程图同色系映射的正式状态转移图</div>
+</div>
+</div>
+<div class="hk-diagram-legend">
+<span><i class="hk-dot hk-dot--blue"></i>模型规划</span>
+<span><i class="hk-dot hk-dot--teal"></i>工具执行</span>
+<span><i class="hk-dot hk-dot--purple"></i>人机中断</span>
+<span><i class="hk-dot hk-dot--amber"></i>确定性校验</span>
+<span><i class="hk-dot hk-dot--green"></i>最终输出</span>
+</div>
+</div>
+<div class="hk-diagram-card__body" markdown="1">
+
 ```mermaid
 stateDiagram-v2
+    classDef ai fill:#2563eb24,stroke:#3b82f6,stroke-width:2px,font-weight:bold
+    classDef tool fill:#0e8a7d26,stroke:#14b8a6,stroke-width:2px,font-weight:bold
+    classDef hitl fill:#7c3aed26,stroke:#8b5cf6,stroke-width:2px,font-weight:bold
+    classDef check fill:#d9770626,stroke:#f59e0b,stroke-width:2px,font-weight:bold
+    classDef done fill:#16a34a26,stroke:#22c55e,stroke-width:2px,font-weight:bold
+
+    state "model — 模型规划" as model
+    state "tools — 工具执行" as tools
+    state "choose — 人机协同中断" as choose
+    state "verify — 确定性校验" as verify
+    state "finish — 组装答案与卡片" as finish
+
     [*] --> model
-    model --> tools: "存在工具调用 calls"
-    model --> verify: "无工具调用（草稿回复就绪）"
-    tools --> choose: "命中 outcome.pending（人机协同）"
-    tools --> verify: "model_calls >= MAX_MODEL_CALLS (10)"
-    tools --> model: "允许继续下一轮模型规划"
-    choose --> tools: "Command(resume=choice_id)"
-    verify --> model: "校验失败且 repair_attempts < 1（最多 1 次修复）"
-    verify --> finish: "校验通过或修复额度耗尽"
+    model --> tools: 存在工具调用 calls
+    model --> verify: 无工具调用（草稿就绪）
+    tools --> choose: 命中 outcome.pending（HITL）
+    tools --> verify: model_calls >= 10 上限
+    tools --> model: 允许继续下一轮规划
+    choose --> tools: Command(resume=choice_id)
+    verify --> model: 校验失败（最多 1 次修复）
+    verify --> finish: 校验通过或修复耗尽
     finish --> [*]
+
+    class model ai
+    class tools tool
+    class choose hitl
+    class verify check
+    class finish done
 ```
+
+</div>
+</div>
 
 ### 各节点职责
 
@@ -69,30 +109,56 @@ stateDiagram-v2
 
 ## 3. 人机协同（HITL）中断与恢复时序
 
+<div class="hk-diagram-card" markdown="1">
+<div class="hk-diagram-card__head">
+<div class="hk-diagram-card__title-wrap">
+<div class="hk-diagram-card__icon">SQ</div>
+<div>
+<div class="hk-diagram-card__title">人机协同（HITL）中断与恢复时序</div>
+<div class="hk-diagram-card__sub">带步骤编号与双阶段色带的完整中断恢复协议</div>
+</div>
+</div>
+<div class="hk-diagram-legend">
+<span><i class="hk-dot hk-dot--purple"></i>阶段一 · 检索并挂起</span>
+<span><i class="hk-dot hk-dot--green"></i>阶段二 · 确认并恢复</span>
+<span><i class="hk-dot hk-dot--amber"></i>关键状态说明</span>
+</div>
+</div>
+<div class="hk-diagram-card__body" markdown="1">
+
 ```mermaid
 sequenceDiagram
+    autonumber
     participant UI as assistant.js
     participant API as Flask app.py
     participant LG as LangGraph SearchAgent
     participant Store as SessionStore (SQLite)
 
-    UI->>API: POST /api/agent/search (request_id, message)
-    API->>LG: start(thread_id, message, memory, context)
-    LG->>LG: model -> tools (resolve_place "Tuen Mun")
-    Note over LG: 多个候选地点 -> choose 节点触发 interrupt()
-    LG-->>API: result["__interrupt__"] (status="waiting")
-    API->>Store: save_turn(status="waiting", pending=choices)
-    API-->>UI: 200 OK {turn: {status: "waiting", pending: {interrupt_id, choices}}}
+    rect rgba(124, 58, 237, 0.08)
+        UI->>API: POST /api/agent/search (request_id, message)
+        API->>LG: start(thread_id, message, memory, context)
+        LG->>LG: model -> tools (resolve_place "Tuen Mun")
+        Note over LG: 多个候选地点 -> choose 节点触发 interrupt()
+        LG-->>API: result["__interrupt__"] (status="waiting")
+        API->>Store: save_turn(status="waiting", pending=choices)
+        API-->>UI: 200 OK {turn: {status: "waiting", pending: {interrupt_id, choices}}}
+    end
 
     Note over UI: 在内嵌小地图上渲染编号标记与候选按钮
-    UI->>API: POST /api/agent/resume (request_id, turn_id, interrupt_id, choice_id)
-    API->>LG: resume(thread_id, interrupt_id, choice_id)
-    Note over LG: 重置 started=time.monotonic()，执行 Command(resume=choice_id)
-    LG->>LG: choose -> tools -> model -> verify -> finish
-    LG-->>API: status="complete"，返回已校验答案与卡片
-    API->>Store: save_turn(status="complete") + 更新 agent_memory
-    API-->>UI: 200 OK {turn, session}
+
+    rect rgba(24, 134, 75, 0.08)
+        UI->>API: POST /api/agent/resume (request_id, turn_id, interrupt_id, choice_id)
+        API->>LG: resume(thread_id, interrupt_id, choice_id)
+        Note over LG: 重置 started=time.monotonic()，执行 Command(resume=choice_id)
+        LG->>LG: choose -> tools -> model -> verify -> finish
+        LG-->>API: status="complete"，返回已校验答案与卡片
+        API->>Store: save_turn(status="complete") + 更新 agent_memory
+        API-->>UI: 200 OK {turn, session}
+    end
 ```
+
+</div>
+</div>
 
 若后端在 `waiting` 期间重启，内存中的 `InMemorySaver` 检查点会失效。后端启动时，`SessionStore.cleanup_orphaned_waiting()` 会自动把所有残留 `waiting` 轮次转换为 `cancelled` 并附带中英文超时说明，避免历史面板出现失效选择按钮。
 

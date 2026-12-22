@@ -17,28 +17,8 @@
 
 ## 2. C4 第一层 — 系统上下文（System Context）
 
-```mermaid
-flowchart LR
-    Engineer["交通工程师 / 技术评审\n（浏览器）"]
-
-    subgraph System["香港交通标志与道路标记系统"]
-        StaticSite["GitHub Pages 静态版\n产品主页 + 双语技术文档\n+ 配套静态预览工具"]
-        DockerStack["本地 Docker 完整版\n（127.0.0.1:8517）\n智能助手 + RAG + 历史持久化"]
-        CLI["svg2dxf 命令行与本地 Web 工具\n（离线 Python 包）"]
-    end
-
-    LLM["云端 / 自定义大模型 API\n（DeepSeek / OpenAI / Vercel / Custom）"]
-    Lands["香港地政总署 API\nlocationSearch + 地图底图瓦片"]
-    TD["香港运输署\nTPDM 第三卷 PDF + DTAD 开放数据"]
-
-    Engineer --> StaticSite
-    Engineer --> DockerStack
-    Engineer --> CLI
-    DockerStack -->|"对话补全与工具调用"| LLM
-    DockerStack -->|"兜底地名地理编码 (EPSG:2326)"| Lands
-    Engineer -.->|"Leaflet 底图瓦片与 PDF 锚点"| Lands
-    Engineer -.->|"官方 PDF 页码跳转"| TD
-```
+![C4 第一层系统上下文图：展示用户浏览器入口、三大系统运行形态及云端大模型与香港政府开放服务边界](../../assets/images/c4-system-context-zh.svg#only-light)
+![C4 第一层系统上下文图：展示用户浏览器入口、三大系统运行形态及云端大模型与香港政府开放服务边界](../../assets/images/c4-system-context-zh-dark.svg#only-dark)
 
 ---
 
@@ -46,35 +26,8 @@ flowchart LR
 
 在 `compose.yaml` 中，只有 `web` 容器绑定到宿主机回环地址 `127.0.0.1:8517`。`backend` 容器仅暴露在内部 Docker 桥接网络上，且是唯一读取 `.env` 模型密钥的进程。
 
-```mermaid
-flowchart TB
-    Browser["浏览器 (localhost:8517)"]
-
-    subgraph Docker["Docker Compose 内部网络"]
-        subgraph Web["web 容器 (nginx-unprivileged:1.27.5-alpine)\nread_only: true · tmpfs /tmp 16m"]
-            Static["静态 HTML/CSS/JS\nindex.html, assistant.html, gallery.html, map.html"]
-            DocsBundle["预编译 MkDocs 文档包\n/docs/ (EN) & /docs/zh/ (简体中文)"]
-            RuntimeCfg["docker/runtime-config.json\n{api_enabled: true, api_version: 1}"]
-            Proxy["Nginx 反向代理\n/api/* -> backend:8000 (105s 超时)"]
-        end
-
-        subgraph Backend["backend 容器 (python:3.12.8-slim · uid 10001)\nread_only: true · mem_limit: 1g · pids_limit: 64"]
-            Gunicorn["Gunicorn (1 worker, 4 threads, 100s timeout)"]
-            FlaskApp["Flask API (src/svg2dxf/server/app.py)"]
-            Agent["LangGraph SearchAgent (search_agent.py)"]
-            Planes["三大本地数据平面\ntpdm.sqlite (只读) · map-data/ · index.json"]
-        end
-
-        Vol[("Docker 命名卷\nassistant_history\n/var/lib/svgcad/sessions.sqlite (WAL)")]
-    end
-
-    Browser -->|"GET /, /assistant.html, /docs/*"| Static
-    Browser -->|"GET /docs/*"| DocsBundle
-    Browser -->|"GET /runtime-config.json"| RuntimeCfg
-    Browser -->|"/api/*"| Proxy
-    Proxy --> Gunicorn --> FlaskApp --> Agent --> Planes
-    FlaskApp <--> Vol
-```
+![C4 第二层 Docker 容器与部署拓扑图：展示 Nginx web 容器、Python backend 容器与 assistant_history SQLite WAL 持久化命名卷](../../assets/images/c4-container-topology-zh.svg#only-light)
+![C4 第二层 Docker 容器与部署拓扑图：展示 Nginx web 容器、Python backend 容器与 assistant_history SQLite WAL 持久化命名卷](../../assets/images/c4-container-topology-zh-dark.svg#only-dark)
 
 !!! warning "为何 Gunicorn 采用单 Worker 多线程配置"
     `docker/backend.Dockerfile` 有意采用 `--workers 1 --threads 4`。LangGraph 的 `InMemorySaver` 将进行中的人机协同（HITL）中断检查点保存在进程内存中，而 `SessionStore` 将已完成或取消的对话持久化到 SQLite WAL。单 Worker 多线程确保 `POST /api/agent/resume` 总能命中持有挂起检查点的同一进程，从而免去引入 Redis 的运维成本。
@@ -83,22 +36,8 @@ flowchart TB
 
 ## 4. C4 第三层 — 后端组件拆解
 
-```mermaid
-flowchart TB
-    App["app.py\nHTTP 路由、安全网关、会话锁、限流、幂等缓存"]
-
-    App --> SA["search_agent.py\nLangGraph StateGraph\nmodel / tools / choose / verify / finish"]
-    App --> SS["session_store.py\nSQLite WAL 持久化与孤儿挂起清理"]
-    App --> Pres["presentation.py\n确定性 UI 卡片与页面动作构建"]
-
-    SA --> Prov["agent.py\nChatCompletionsProvider\n(DeepSeek / OpenAI / Vercel / Custom)\n与双语 _summary() 兜底摘要"]
-    SA --> TB["tools.py\n8 工具注册表\n严格参数校验与不透明句柄"]
-
-    TB --> TPDM["tpdm.py\nTpdmIndex (只读 SQLite FTS5)\n+ 香港粤语词表"]
-    TB --> Places["places.py\nPlaceLookup\n(本地地名库 + 地政总署 EPSG:2326)"]
-    TB --> Geo["geo.py\nMapData\n(自适应网格 Haversine 引擎)"]
-    TB --> Cat["catalog.py\nCatalog\n(1,327 图纸 + 100 已审双语名称)"]
-```
+![C4 第三层后端组件拆解树图：展示 app.py 网关、会话编排与渲染层、模型与工具注册表及四大本地数据引擎](../../assets/images/c4-backend-components-zh.svg#only-light)
+![C4 第三层后端组件拆解树图：展示 app.py 网关、会话编排与渲染层、模型与工具注册表及四大本地数据引擎](../../assets/images/c4-backend-components-zh-dark.svg#only-dark)
 
 ---
 

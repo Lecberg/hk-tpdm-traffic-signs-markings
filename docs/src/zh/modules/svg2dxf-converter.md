@@ -6,13 +6,8 @@
 
 ## 1. 三阶段几何重构管线
 
-```mermaid
-flowchart LR
-    SVG["输入 .svg"] --> P["1. parser.py\n自适应弦误差曲线离散\n变换烘焙 + CAD Y 轴翻转"]
-    P --> G["2. geometry.py\nShapely 精度网格捕捉\nfill-rule 多边形构建\n画家算法 Z 序遮挡消除"]
-    G --> W["3. dxf_writer.py\nDXF R2010 模型空间\n实体 HATCH + 零线宽 LWPOLYLINE\n真彩色 FILL_* / STROKE_* 图层"]
-    W --> DXF["输出 .dxf"]
-```
+![svg2dxf 三阶段几何重构管线图：展示 SVG 输入经 parser.py、geometry.py 与 dxf_writer.py 输出 DXF R2010 CAD 图纸](../../assets/images/svg2dxf-pipeline-zh.svg#only-light)
+![svg2dxf 三阶段几何重构管线图：展示 SVG 输入经 parser.py、geometry.py 与 dxf_writer.py 输出 DXF R2010 CAD 图纸](../../assets/images/svg2dxf-pipeline-zh-dark.svg#only-dark)
 
 ### 阶段一 — SVG 解析与自适应曲线离散（`src/svg2dxf/parser.py`）
 

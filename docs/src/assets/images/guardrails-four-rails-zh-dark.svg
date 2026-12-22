@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 412" width="940" height="412" role="img" aria-label="四道确定性护栏防线（Guardrails &amp; Verification）">
+  <title>四道确定性护栏防线（Guardrails &amp; Verification）</title>
+  <defs>
+    <style>text { font-family: "Segoe UI", system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }</style>
+    <filter id="card-shadow" x="-6%" y="-6%" width="112%" height="116%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#000000" flood-opacity="0.32" />
+    </filter>
+    <pattern id="dot-grid" width="18" height="18" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#475569" fill-opacity="0.22" />
+    </pattern>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="6.2" markerHeight="6.2" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#5b9bff" /></marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="6.2" markerHeight="6.2" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#2dd4bf" /></marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="6.2" markerHeight="6.2" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#f5a623" /></marker>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="6.2" markerHeight="6.2" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#a78bfa" /></marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="6.2" markerHeight="6.2" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#34d399" /></marker>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="6.2" markerHeight="6.2" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#7c8ca3" /></marker>
+    <marker id="arr-muted" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="6.2" markerHeight="6.2" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#94a3b8" /></marker>
+  </defs>
+  <rect x="1" y="1" width="938" height="410" rx="16" fill="#141923" stroke="#293244" stroke-width="1.5" />
+  <rect x="20" y="16" width="32" height="32" rx="9" fill="#1d3154" stroke="#5b9bff" stroke-opacity="0.35" stroke-width="1.2" />
+  <g transform="translate(28.0,24.0) scale(1.000)" fill="none" stroke="#7bb0ff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" color="#7bb0ff"><path d="M8 2l5 2v4c0 3.2-2.1 5.2-5 6.2C5.1 13.2 3 11.2 3 8V4z"/><path d="M5.8 8.2l1.6 1.6 3.1-3.3"/></g>
+  <text x="62" y="30" font-size="14.5" font-weight="700" fill="#eef2f7">四道确定性护栏防线（Guardrails &amp; Verification）</text>
+  <text x="62" y="47" font-size="11.2" fill="#9aa6b8">不依赖大模型自觉：在输入边界、检索数据、工具参数与输出发布前实施全链路确定性校验</text>
+  <circle cx="862.0" cy="24" r="4.2" fill="#34d399" /><text x="872.0" y="28" font-size="11" font-weight="500" fill="#a6b3c6">可信输出</text>
+  <circle cx="729.9" cy="24" r="4.2" fill="#f5a623" /><text x="739.9" y="28" font-size="11" font-weight="500" fill="#a6b3c6">护栏 4 · 输出校验</text>
+  <circle cx="565.8" cy="24" r="4.2" fill="#2dd4bf" /><text x="575.8" y="28" font-size="11" font-weight="500" fill="#a6b3c6">护栏 2 &amp; 3 · 检索/工具</text>
+  <circle cx="505.3" cy="24" r="4.2" fill="#a78bfa" /><text x="515.3" y="28" font-size="11" font-weight="500" fill="#a6b3c6">规划器</text>
+  <circle cx="396.2" cy="24" r="4.2" fill="#5b9bff" /><text x="406.2" y="28" font-size="11" font-weight="500" fill="#a6b3c6">护栏 1 · 输入</text>
+  <line x1="20" y1="60" x2="920" y2="60" stroke="#263042" stroke-width="1.1" />
+  <rect x="14" y="68" width="912" height="330" rx="12" fill="url(#dot-grid)" />
+  <rect x="336" y="108" width="260" height="282" rx="14" fill="#0f2221" stroke="#226b64" stroke-width="1.25" stroke-dasharray="5 4" />
+  <text x="350" y="128" font-size="11" font-weight="700" letter-spacing="0.03em" fill="#5eead4">有界工具调用循环</text>
+  <path d="M 116 184 L 146 184" fill="none" stroke="#94a3b8" stroke-width="1.9" marker-end="url(#arr-muted)" />
+  <path d="M 314 184 L 368 184" fill="none" stroke="#5b9bff" stroke-width="1.9" marker-end="url(#arr-blue)" />
+  <path d="M 476 228 L 476 260" fill="none" stroke="#a78bfa" stroke-width="1.9" marker-end="url(#arr-purple)" />
+  <path d="M 476 312 L 476 326" fill="none" stroke="#2dd4bf" stroke-width="1.9" marker-end="url(#arr-teal)" />
+  <path d="M 372 353 L 358 353 Q 348 353 348 343 L 348 214 Q 348 204 358 204 L 368 204" fill="none" stroke="#2dd4bf" stroke-width="1.9" marker-end="url(#arr-teal)" />
+  <path d="M 580 184 L 616 184" fill="none" stroke="#f5a623" stroke-width="1.9" marker-end="url(#arr-amber)" />
+  <path d="M 704 138 L 704 94 Q 704 82 692 82 L 486 82 Q 474 82 474 94 L 474 138" fill="none" stroke="#f5a623" stroke-width="2.0" stroke-dasharray="5 4" marker-end="url(#arr-amber)" />
+  <rect x="486.8" y="71.5" width="202.4" height="21" rx="10.5" fill="#1b2333" stroke="#f5a623" stroke-opacity="0.7" stroke-width="1.15" />
+  <text x="588.0" y="85.6" text-anchor="middle" font-size="10.5" font-weight="600"  fill="#fcd34d">最多 1 次有界修复（&lt;= 1 repair）</text>
+  <path d="M 704 232 L 704 294" fill="none" stroke="#34d399" stroke-width="2.2" marker-end="url(#arr-green)" />
+  <rect x="656.5" y="251.5" width="95.0" height="21" rx="10.5" fill="#1b2333" stroke="#34d399" stroke-opacity="0.7" stroke-width="1.15" />
+  <text x="704.0" y="265.6" text-anchor="middle" font-size="10.5" font-weight="600"  fill="#6ee7b7">通过或安全兜底</text>
+  <rect x="20" y="160" width="96" height="48" rx="24.0" fill="#1b2230" stroke="#7c8ca3" stroke-width="1.8" filter="url(#card-shadow)" />
+  <g transform="translate(32.0,177.0) scale(0.875)" fill="none" stroke="#cbd5e1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" color="#cbd5e1"><circle cx="8" cy="5.2" r="2.7"/><path d="M2.8 13.5c.8-2.6 2.7-3.7 5.2-3.7s4.4 1.1 5.2 3.7"/></g>
+  <text x="51" y="188.5" font-size="12.5" font-weight="700" fill="#eef2f7">用户请求</text>
+  <clipPath id="clip-1"><rect x="150" y="138" width="164" height="94" rx="12"/></clipPath>
+  <rect x="150" y="138" width="164" height="94" rx="12" fill="#16243d" filter="url(#card-shadow)" />
+  <rect x="150" y="138" width="164" height="24" fill="#1d3154" clip-path="url(#clip-1)" />
+  <line x1="150" y1="162" x2="314" y2="162" stroke="#5b9bff" stroke-opacity="0.22" stroke-width="1" />
+  <rect x="150" y="138" width="164" height="94" rx="12" fill="none" stroke="#5b9bff" stroke-width="1.65" />
+  <g transform="translate(160.0,143.5) scale(0.812)" fill="none" stroke="#7bb0ff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" color="#7bb0ff"><path d="M8 2l5 2v4c0 3.2-2.1 5.2-5 6.2C5.1 13.2 3 11.2 3 8V4z"/><path d="M5.8 8.2l1.6 1.6 3.1-3.3"/></g>
+  <text x="178" y="153.5" font-size="10" font-weight="700" letter-spacing="0.04em" fill="#7bb0ff">护栏 1 · 输入</text>
+  <rect x="260.0" y="141.5" width="46.0" height="17" rx="8.5" fill="#1e3a66" stroke="#5b9bff" stroke-opacity="0.35" stroke-width="1" />
+  <text x="283.0" y="153.3" text-anchor="middle" font-size="9.5" font-weight="700" font-family='"Cascadia Code", "JetBrains Mono", Consolas, ui-monospace, monospace' fill="#93c5fd">R1</text>
+  <text x="162" y="182" font-size="13" font-weight="700" font-family='"Cascadia Code", "JetBrains Mono", Consolas, ui-monospace, monospace' fill="#eef2f7">app.py</text>
+  <text x="162" y="200.0" font-size="10.8" fill="#c4cedd">• 长度与字符校验</text>
+  <text x="162" y="216.5" font-size="10.8" fill="#c4cedd">• 限流与幂等保护</text>
+  <clipPath id="clip-2"><rect x="372" y="138" width="208" height="90" rx="12"/></clipPath>
+  <rect x="372" y="138" width="208" height="90" rx="12" fill="#221839" filter="url(#card-shadow)" />
+  <rect x="372" y="138" width="208" height="24" fill="#2e204d" clip-path="url(#clip-2)" />
+  <line x1="372" y1="162" x2="580" y2="162" stroke="#a78bfa" stroke-opacity="0.22" stroke-width="1" />
+  <rect x="372" y="138" width="208" height="90" rx="12" fill="none" stroke="#a78bfa" stroke-width="1.65" />
+  <g transform="translate(382.0,143.5) scale(0.812)" fill="none" stroke="#c4b5fd" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" color="#c4b5fd"><rect x="4" y="4" width="8" height="8" rx="1.5"/><path d="M6.5 1.5v2.5M9.5 1.5v2.5M6.5 12v2.5M9.5 12v2.5M1.5 6.5h2.5M1.5 9.5h2.5M12 6.5h2.5M12 9.5h2.5"/></g>
+  <text x="400" y="153.5" font-size="10" font-weight="700" letter-spacing="0.04em" fill="#c4b5fd">智能体规划器</text>
+  <rect x="526.0" y="141.5" width="46.0" height="17" rx="8.5" fill="#3b2369" stroke="#a78bfa" stroke-opacity="0.35" stroke-width="1" />
+  <text x="549.0" y="153.3" text-anchor="middle" font-size="9.5" font-weight="700" font-family='"Cascadia Code", "JetBrains Mono", Consolas, ui-monospace, monospace' fill="#ddd6fe">LLM</text>
+  <text x="384" y="182" font-size="13" font-weight="700"  fill="#eef2f7">LangGraph Planner</text>
+  <text x="384" y="200.0" font-size="10.8" fill="#c4cedd">• 工具调用决策与起草</text>
+  <text x="384" y="216.5" font-size="10.8" fill="#c4cedd">• 最多 10 轮模型上限</text>
+  <rect x="372" y="262" width="208" height="50" rx="12.0" fill="#102927" stroke="#2dd4bf" stroke-width="1.8" filter="url(#card-shadow)" />
+  <g transform="translate(384.0,280.0) scale(0.875)" fill="none" stroke="#5eead4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" color="#5eead4"><path d="M10.5 2.8a3.2 3.2 0 0 0-3.8 4.4L3 10.9a1.4 1.4 0 0 0 2 2l3.7-3.7a3.2 3.2 0 0 0 4.4-3.8l-1.9 1.9-1.8-1.8z"/></g>
+  <text x="484.0" y="283.5" text-anchor="middle" font-size="13" font-weight="700" fill="#eef2f7">护栏 3：工具调用校验</text>
+  <text x="484.0" y="300.5" text-anchor="middle" font-size="10.8" fill="#8d9bb0">tools.py · Schema 与句柄绑定</text>
+  <rect x="372" y="328" width="208" height="50" rx="12.0" fill="#102927" stroke="#2dd4bf" stroke-width="1.8" filter="url(#card-shadow)" />
+  <g transform="translate(384.0,346.0) scale(0.875)" fill="none" stroke="#5eead4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" color="#5eead4"><ellipse cx="8" cy="4.2" rx="5" ry="2"/><path d="M3 4.2v7.6c0 1.1 2.2 2 5 2s5-.9 5-2V4.2M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/></g>
+  <text x="484.0" y="349.5" text-anchor="middle" font-size="13" font-weight="700" fill="#eef2f7">护栏 2：检索数据约束</text>
+  <text x="484.0" y="366.5" text-anchor="middle" font-size="10.8" fill="#8d9bb0">tpdm / places / geo · 只读边界</text>
+  <clipPath id="clip-3"><rect x="620" y="138" width="168" height="94" rx="12"/></clipPath>
+  <rect x="620" y="138" width="168" height="94" rx="12" fill="#2b2010" filter="url(#card-shadow)" />
+  <rect x="620" y="138" width="168" height="24" fill="#3a2a14" clip-path="url(#clip-3)" />
+  <line x1="620" y1="162" x2="788" y2="162" stroke="#f5a623" stroke-opacity="0.22" stroke-width="1" />
+  <rect x="620" y="138" width="168" height="94" rx="12" fill="none" stroke="#f5a623" stroke-width="1.65" />
+  <g transform="translate(630.0,143.5) scale(0.812)" fill="none" stroke="#fcd34d" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" color="#fcd34d"><path d="M8 2l5 2v4c0 3.2-2.1 5.2-5 6.2C5.1 13.2 3 11.2 3 8V4z"/><path d="M5.8 8.2l1.6 1.6 3.1-3.3"/></g>
+  <text x="648" y="153.5" font-size="10" font-weight="700" letter-spacing="0.04em" fill="#fcd34d">护栏 4 · 输出</text>
+  <rect x="734.0" y="141.5" width="46.0" height="17" rx="8.5" fill="#4d3512" stroke="#f5a623" stroke-opacity="0.35" stroke-width="1" />
+  <text x="757.0" y="153.3" text-anchor="middle" font-size="9.5" font-weight="700" font-family='"Cascadia Code", "JetBrains Mono", Consolas, ui-monospace, monospace' fill="#fde68a">NO AI</text>
+  <text x="632" y="182" font-size="12.5" font-weight="700" font-family='"Cascadia Code", "JetBrains Mono", Consolas, ui-monospace, monospace' fill="#eef2f7">_verify + _finish</text>
+  <text x="632" y="200.0" font-size="10.8" fill="#c4cedd">• 句柄与数值一致性</text>
+  <text x="632" y="216.5" font-size="10.8" fill="#c4cedd">• 越界零命中拒答校验</text>
+  <clipPath id="clip-4"><rect x="620" y="298" width="296" height="86" rx="12"/></clipPath>
+  <rect x="620" y="298" width="296" height="86" rx="12" fill="#11291d" filter="url(#card-shadow)" />
+  <rect x="620" y="298" width="296" height="24" fill="#163827" clip-path="url(#clip-4)" />
+  <line x1="620" y1="322" x2="916" y2="322" stroke="#34d399" stroke-opacity="0.22" stroke-width="1" />
+  <rect x="620" y="298" width="296" height="86" rx="12" fill="none" stroke="#34d399" stroke-width="1.65" />
+  <g transform="translate(630.0,303.5) scale(0.812)" fill="none" stroke="#6ee7b7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" color="#6ee7b7"><circle cx="8" cy="8" r="5.5"/><path d="M5.5 8.2l1.7 1.8 3.4-3.6"/></g>
+  <text x="648" y="313.5" font-size="10" font-weight="700" letter-spacing="0.04em" fill="#6ee7b7">可信发布输出</text>
+  <rect x="799.5" y="301.5" width="108.5" height="17" rx="8.5" fill="#14492f" stroke="#34d399" stroke-opacity="0.35" stroke-width="1" />
+  <text x="853.8" y="313.3" text-anchor="middle" font-size="9.5" font-weight="700" font-family='"Cascadia Code", "JetBrains Mono", Consolas, ui-monospace, monospace' fill="#86efac">0.0% CONTRADICT</text>
+  <text x="632" y="342" font-size="13" font-weight="700"  fill="#eef2f7">已校验正文 + 纯数据 UI 卡片</text>
+  <text x="632" y="360.0" font-size="11.2" fill="#c4cedd">• 展开 [TPDM §..., pp.] 官方链接</text>
+  <text x="632" y="376.5" font-size="11.2" fill="#c4cedd">• 确定性引用卡、表格与内嵌小地图</text>
+</svg>

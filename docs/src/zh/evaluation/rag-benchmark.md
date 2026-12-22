@@ -6,15 +6,8 @@
 
 ## 1. 四层评测架构
 
-```mermaid
-flowchart TB
-    L1["第一层 — 解析与索引完整性审计 ($0)\naudit_index.py：表格缺陷、交叉引用缺口、条文清洗质量"]
-    L2["第二层 — 纯检索器 IR 基准 ($0)\neval_retrieval.py：Recall@1/3/5、Table R@3、MRR@5、NDCG@5、越界误报率\n（对比原始提问 message 与标准英文改写 paraphrased_en，零作弊提示）"]
-    L3["第三层 — 在线智能体多轮检索召回\neval_e2e.py：真实会话执行、条文/表格召回率、pass@1 与 pass^k"]
-    L4["第四层 — 答案质量、引用归因与人工校准\n确定性护栏 + TREC 核心要点召回 + 引用归因精度 + CRAG 得分\n+ 人工校准表导出与一致性评分 (calibrate.py)"]
-
-    L1 --> L2 --> L3 --> L4
-```
+![四层 RAG 评测架构分层图：从第一层离线索引审计逐层推进至第四层答案质量、引用归因与人工校准](../../assets/images/rag-benchmark-layers-zh.svg#only-light)
+![四层 RAG 评测架构分层图：从第一层离线索引审计逐层推进至第四层答案质量、引用归因与人工校准](../../assets/images/rag-benchmark-layers-zh-dark.svg#only-dark)
 
 ### 评测集分层设计（`data/tpdm-benchmark-v2.json`，共 68 用例）
 

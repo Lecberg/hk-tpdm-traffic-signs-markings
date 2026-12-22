@@ -11,19 +11,59 @@ The core reasoning engine (`src/svg2dxf/server/search_agent.py`) models the LLM 
 
 `SearchAgent.__init__()` compiles a five-node `StateGraph(AgentState)` backed by `InMemorySaver`:
 
+<div class="hk-diagram-card" markdown="1">
+<div class="hk-diagram-card__head">
+<div class="hk-diagram-card__title-wrap">
+<div class="hk-diagram-card__icon">SG</div>
+<div>
+<div class="hk-diagram-card__title">State Graph Topology (LangGraph StateGraph)</div>
+<div class="hk-diagram-card__sub">Formal state transitions color-matched to the plain-language Agent Loop SVG above</div>
+</div>
+</div>
+<div class="hk-diagram-legend">
+<span><i class="hk-dot hk-dot--blue"></i>AI Model</span>
+<span><i class="hk-dot hk-dot--teal"></i>Tools</span>
+<span><i class="hk-dot hk-dot--purple"></i>HITL Pause</span>
+<span><i class="hk-dot hk-dot--amber"></i>Verify</span>
+<span><i class="hk-dot hk-dot--green"></i>Finish</span>
+</div>
+</div>
+<div class="hk-diagram-card__body" markdown="1">
+
 ```mermaid
 stateDiagram-v2
+    classDef ai fill:#2563eb24,stroke:#3b82f6,stroke-width:2px,font-weight:bold
+    classDef tool fill:#0e8a7d26,stroke:#14b8a6,stroke-width:2px,font-weight:bold
+    classDef hitl fill:#7c3aed26,stroke:#8b5cf6,stroke-width:2px,font-weight:bold
+    classDef check fill:#d9770626,stroke:#f59e0b,stroke-width:2px,font-weight:bold
+    classDef done fill:#16a34a26,stroke:#22c55e,stroke-width:2px,font-weight:bold
+
+    state "model — LLM Planner" as model
+    state "tools — 8-Tool Executor" as tools
+    state "choose — HITL interrupt()" as choose
+    state "verify — Deterministic Check" as verify
+    state "finish — Expand & Format UI" as finish
+
     [*] --> model
-    model --> tools: "calls non-empty"
-    model --> verify: "no tool calls (draft reply ready)"
-    tools --> choose: "outcome.pending set (HITL)"
-    tools --> verify: "model_calls >= MAX_MODEL_CALLS (10)"
-    tools --> model: "more tool steps allowed"
-    choose --> tools: "Command(resume=choice_id)"
-    verify --> model: "verify_error set (<= 1 bounded repair)"
-    verify --> finish: "verified or repair exhausted"
+    model --> tools: calls non-empty
+    model --> verify: no tool calls (draft ready)
+    tools --> choose: outcome.pending set (HITL)
+    tools --> verify: model_calls >= MAX_MODEL_CALLS (10)
+    tools --> model: more tool steps allowed
+    choose --> tools: Command(resume=choice_id)
+    verify --> model: verify_error (<= 1 bounded repair)
+    verify --> finish: verified or repair exhausted
     finish --> [*]
+
+    class model ai
+    class tools tool
+    class choose hitl
+    class verify check
+    class finish done
 ```
+
+</div>
+</div>
 
 ### Node Responsibilities
 
@@ -69,30 +109,56 @@ Every graph invocation maintains an explicit `AgentState` (`TypedDict`):
 
 ## 3. Human-in-the-Loop (HITL) Interrupt & Resume Sequence
 
+<div class="hk-diagram-card" markdown="1">
+<div class="hk-diagram-card__head">
+<div class="hk-diagram-card__title-wrap">
+<div class="hk-diagram-card__icon">SQ</div>
+<div>
+<div class="hk-diagram-card__title">Human-in-the-Loop (HITL) Interrupt &amp; Resume Sequence</div>
+<div class="hk-diagram-card__sub">Autonumbered two-phase protocol with shaded interrupt vs. resume bands</div>
+</div>
+</div>
+<div class="hk-diagram-legend">
+<span><i class="hk-dot hk-dot--purple"></i>Phase 1 · Search &amp; Interrupt</span>
+<span><i class="hk-dot hk-dot--green"></i>Phase 2 · User Pick &amp; Resume</span>
+<span><i class="hk-dot hk-dot--amber"></i>UI / State Note</span>
+</div>
+</div>
+<div class="hk-diagram-card__body" markdown="1">
+
 ```mermaid
 sequenceDiagram
+    autonumber
     participant UI as assistant.js
     participant API as Flask app.py
     participant LG as LangGraph SearchAgent
     participant Store as SessionStore (SQLite)
 
-    UI->>API: POST /api/agent/search (request_id, message)
-    API->>LG: start(thread_id, message, memory, context)
-    LG->>LG: model -> tools (resolve_place "Tuen Mun")
-    Note over LG: Multiple candidates -> choose node calls interrupt()
-    LG-->>API: result["__interrupt__"] (status="waiting")
-    API->>Store: save_turn(status="waiting", pending=choices)
-    API-->>UI: 200 OK {turn: {status: "waiting", pending: {interrupt_id, choices}}}
+    rect rgba(124, 58, 237, 0.08)
+        UI->>API: POST /api/agent/search (request_id, message)
+        API->>LG: start(thread_id, message, memory, context)
+        LG->>LG: model -> tools (resolve_place "Tuen Mun")
+        Note over LG: Multiple candidates -> choose node calls interrupt()
+        LG-->>API: result["__interrupt__"] (status="waiting")
+        API->>Store: save_turn(status="waiting", pending=choices)
+        API-->>UI: 200 OK {turn: {status: "waiting", pending: {interrupt_id, choices}}}
+    end
 
-    Note over UI: Renders candidate pins on inline mini-map + choice list
-    UI->>API: POST /api/agent/resume (request_id, turn_id, interrupt_id, choice_id)
-    API->>LG: resume(thread_id, interrupt_id, choice_id)
-    Note over LG: Resets started=time.monotonic(), invokes Command(resume=choice_id)
-    LG->>LG: choose -> tools -> model -> verify -> finish
-    LG-->>API: status="complete", verified answer + cards
-    API->>Store: save_turn(status="complete") + updated agent_memory
-    API-->>UI: 200 OK {turn, session}
+    Note over UI: Renders numbered pins on inline mini-map + choice buttons
+
+    rect rgba(24, 134, 75, 0.08)
+        UI->>API: POST /api/agent/resume (request_id, turn_id, interrupt_id, choice_id)
+        API->>LG: resume(thread_id, interrupt_id, choice_id)
+        Note over LG: Resets started=time.monotonic(), invokes Command(resume=choice_id)
+        LG->>LG: choose -> tools -> model -> verify -> finish
+        LG-->>API: status="complete", verified answer + cards
+        API->>Store: save_turn(status="complete") + updated agent_memory
+        API-->>UI: 200 OK {turn, session}
+    end
 ```
+
+</div>
+</div>
 
 If the backend restarts while a turn is `waiting`, the RAM `InMemorySaver` checkpoint is lost. On startup, `SessionStore.cleanup_orphaned_waiting()` automatically converts any stale `waiting` rows to `cancelled` with a clear bilingual explanation so dead selection buttons never appear in history.
 

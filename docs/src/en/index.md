@@ -27,14 +27,8 @@ Welcome to the engineering and architecture documentation for the **Hong Kong Tr
 
 This portal synthesizes **Diátaxis** (task separation), **arc42 + C4** (architecture views), **MADR** (Architecture Decision Records), and **LLM agent/RAG governance practices**, focusing roughly **70% on the AI Assistant core** and **30% on companion systems and data pipelines**.
 
-```mermaid
-flowchart LR
-    Start["Landing & Quick Start"] --> Core["Assistant Core (arc42 / C4)"]
-    Core --> Eval["4-Layer Benchmark & CI"]
-    Core --> Ref["API, Tool & Schema Reference"]
-    Core --> ADR["Architecture Decision Records"]
-    Start --> Comp["Companion Modules & Pipelines"]
-```
+![Documentation Architecture tree map showing reading paths from Quick Start into Assistant Core, Evaluation, Reference, ADRs, and Companion Modules](../assets/images/docs-architecture.svg#only-light)
+![Documentation Architecture tree map showing reading paths from Quick Start into Assistant Core, Evaluation, Reference, ADRs, and Companion Modules](../assets/images/docs-architecture-dark.svg#only-dark)
 
 ### Recommended Reading Paths
 

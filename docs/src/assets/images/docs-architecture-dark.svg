@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 396" width="940" height="396" role="img" aria-label="Documentation Architecture">
+  <title>Documentation Architecture</title>
+  <defs>
+    <style>text { font-family: "Segoe UI", system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }</style>
+    <filter id="card-shadow" x="-6%" y="-6%" width="112%" height="116%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#000000" flood-opacity="0.32" />
+    </filter>
+    <pattern id="dot-grid" width="18" height="18" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#475569" fill-opacity="0.22" />
+    </pattern>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="6.2" markerHeight="6.2" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#5b9bff" /></marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="6.2" markerHeight="6.2" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#2dd4bf" /></marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="6.2" markerHeight="6.2" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#f5a623" /></marker>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="6.2" markerHeight="6.2" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#a78bfa" /></marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="6.2" markerHeight="6.2" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#34d399" /></marker>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="6.2" markerHeight="6.2" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#7c8ca3" /></marker>
+    <marker id="arr-muted" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="6.2" markerHeight="6.2" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#94a3b8" /></marker>
+  </defs>
+  <rect x="1" y="1" width="938" height="394" rx="16" fill="#141923" stroke="#293244" stroke-width="1.5" />
+  <rect x="20" y="16" width="32" height="32" rx="9" fill="#1d3154" stroke="#5b9bff" stroke-opacity="0.35" stroke-width="1.2" />
+  <g transform="translate(28.0,24.0) scale(1.000)" fill="none" stroke="#7bb0ff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" color="#7bb0ff"><path d="M2.5 3.5h4a2 2 0 0 1 1.5 1v8.5a1.5 1.5 0 0 0-1.5-.8h-4zM13.5 3.5h-4a2 2 0 0 0-1.5 1v8.5a1.5 1.5 0 0 1 1.5-.8h4z"/></g>
+  <text x="62" y="30" font-size="14.5" font-weight="700" fill="#eef2f7">Documentation Architecture</text>
+  <text x="62" y="47" font-size="11.2" fill="#9aa6b8">Diátaxis &amp; arc42 hierarchy · branch from Quick Start into Core, Evaluation, Reference, ADRs &amp; Companions</text>
+  <circle cx="844.0" cy="24" r="4.2" fill="#34d399" /><text x="854.0" y="28" font-size="11" font-weight="500" fill="#a6b3c6">Companions</text>
+  <circle cx="792.4" cy="24" r="4.2" fill="#a78bfa" /><text x="802.4" y="28" font-size="11" font-weight="500" fill="#a6b3c6">ADRs</text>
+  <circle cx="708.8" cy="24" r="4.2" fill="#2dd4bf" /><text x="718.8" y="28" font-size="11" font-weight="500" fill="#a6b3c6">Reference</text>
+  <circle cx="618.8" cy="24" r="4.2" fill="#f5a623" /><text x="628.8" y="28" font-size="11" font-weight="500" fill="#a6b3c6">Evaluation</text>
+  <circle cx="516.0" cy="24" r="4.2" fill="#5b9bff" /><text x="526.0" y="28" font-size="11" font-weight="500" fill="#a6b3c6">Start &amp; Core</text>
+  <line x1="20" y1="60" x2="920" y2="60" stroke="#263042" stroke-width="1.1" />
+  <rect x="14" y="68" width="912" height="314" rx="12" fill="url(#dot-grid)" />
+  <path d="M 244 210 L 278 210 Q 290 210 290 198 L 290 162 Q 290 150 302 150 L 330 150" fill="none" stroke="#5b9bff" stroke-width="1.9" marker-end="url(#arr-blue)" />
+  <path d="M 244 246 L 278 246 Q 290 246 290 258 L 290 300 Q 290 312 302 312 L 330 312" fill="none" stroke="#34d399" stroke-width="1.9" marker-end="url(#arr-green)" />
+  <path d="M 588 134 L 616 134 Q 628 134 628 122 L 628 122 Q 628 112 640 112 L 668 112" fill="none" stroke="#f5a623" stroke-width="1.9" marker-end="url(#arr-amber)" />
+  <path d="M 588 164 L 616 164 Q 628 164 628 176 L 628 206 Q 628 218 640 218 L 668 218" fill="none" stroke="#2dd4bf" stroke-width="1.9" marker-end="url(#arr-teal)" />
+  <path d="M 588 190 L 606 190 Q 618 190 618 202 L 618 312 Q 618 324 630 324 L 668 324" fill="none" stroke="#a78bfa" stroke-width="1.9" marker-end="url(#arr-purple)" />
+  <clipPath id="clip-1"><rect x="26" y="154" width="218" height="146" rx="12"/></clipPath>
+  <rect x="26" y="154" width="218" height="146" rx="12" fill="#16243d" filter="url(#card-shadow)" />
+  <rect x="26" y="154" width="218" height="26" fill="#1d3154" clip-path="url(#clip-1)" />
+  <line x1="26" y1="180" x2="244" y2="180" stroke="#5b9bff" stroke-opacity="0.22" stroke-width="1" />
+  <rect x="26" y="154" width="218" height="146" rx="12" fill="none" stroke="#5b9bff" stroke-width="1.65" />
+  <g transform="translate(36.0,160.5) scale(0.812)" fill="none" stroke="#7bb0ff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" color="#7bb0ff"><path d="M8 2l1.4 4.1L13.5 7.5 9.4 8.9 8 13l-1.4-4.1-4.1-1.4 4.1-1.4z"/></g>
+  <text x="54" y="171.5" font-size="10" font-weight="700" letter-spacing="0.04em" fill="#7bb0ff">START HERE</text>
+  <rect x="190.0" y="158.5" width="46.0" height="17" rx="8.5" fill="#1e3a66" stroke="#5b9bff" stroke-opacity="0.35" stroke-width="1" />
+  <text x="213.0" y="170.3" text-anchor="middle" font-size="9.5" font-weight="700" font-family='"Cascadia Code", "JetBrains Mono", Consolas, ui-monospace, monospace' fill="#93c5fd">ENTRY</text>
+  <text x="38" y="200" font-size="13.5" font-weight="700"  fill="#eef2f7">Landing &amp; Quick Start</text>
+  <text x="38" y="218.0" font-size="11.2" fill="#c4cedd">• Key metrics &amp; editions</text>
+  <text x="38" y="234.5" font-size="11.2" fill="#c4cedd">• 5-min Docker Quick Start</text>
+  <text x="38" y="251.0" font-size="11.2" fill="#c4cedd">• Assistant User Guide</text>
+  <text x="38" y="267.5" font-size="11.2" fill="#c4cedd">• Synced EN / 简体中文</text>
+  <clipPath id="clip-2"><rect x="334" y="84" width="254" height="144" rx="12"/></clipPath>
+  <rect x="334" y="84" width="254" height="144" rx="12" fill="#16243d" filter="url(#card-shadow)" />
+  <rect x="334" y="84" width="254" height="26" fill="#1d3154" clip-path="url(#clip-2)" />
+  <line x1="334" y1="110" x2="588" y2="110" stroke="#5b9bff" stroke-opacity="0.22" stroke-width="1" />
+  <rect x="334" y="84" width="254" height="144" rx="12" fill="none" stroke="#5b9bff" stroke-width="1.65" />
+  <g transform="translate(344.0,90.5) scale(0.812)" fill="none" stroke="#7bb0ff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" color="#7bb0ff"><rect x="4" y="4" width="8" height="8" rx="1.5"/><path d="M6.5 1.5v2.5M9.5 1.5v2.5M6.5 12v2.5M9.5 12v2.5M1.5 6.5h2.5M1.5 9.5h2.5M12 6.5h2.5M12 9.5h2.5"/></g>
+  <text x="362" y="101.5" font-size="10" font-weight="700" letter-spacing="0.04em" fill="#7bb0ff">ARC42 / C4 CORE</text>
+  <rect x="528.2" y="88.5" width="51.8" height="17" rx="8.5" fill="#1e3a66" stroke="#5b9bff" stroke-opacity="0.35" stroke-width="1" />
+  <text x="554.1" y="100.3" text-anchor="middle" font-size="9.5" font-weight="700" font-family='"Cascadia Code", "JetBrains Mono", Consolas, ui-monospace, monospace' fill="#93c5fd">6 DOCS</text>
+  <text x="346" y="130" font-size="13.5" font-weight="700"  fill="#eef2f7">Assistant Core</text>
+  <text x="346" y="148.0" font-size="11.2" fill="#c4cedd">• C4 Context, Container &amp; Code</text>
+  <text x="346" y="164.5" font-size="11.2" fill="#c4cedd">• LangGraph Loop &amp; HITL</text>
+  <text x="346" y="181.0" font-size="11.2" fill="#c4cedd">• TPDM Vol. 3 FTS5 RAG Engine</text>
+  <text x="346" y="197.5" font-size="11.2" fill="#c4cedd">• 4-Rail Guardrails &amp; Sessions</text>
+  <clipPath id="clip-3"><rect x="334" y="250" width="254" height="122" rx="12"/></clipPath>
+  <rect x="334" y="250" width="254" height="122" rx="12" fill="#11291d" filter="url(#card-shadow)" />
+  <rect x="334" y="250" width="254" height="26" fill="#163827" clip-path="url(#clip-3)" />
+  <line x1="334" y1="276" x2="588" y2="276" stroke="#34d399" stroke-opacity="0.22" stroke-width="1" />
+  <rect x="334" y="250" width="254" height="122" rx="12" fill="none" stroke="#34d399" stroke-width="1.65" />
+  <g transform="translate(344.0,256.5) scale(0.812)" fill="none" stroke="#6ee7b7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" color="#6ee7b7"><path d="M2 4l4-1.5 4 1.5 4-1.5v9.5l-4 1.5-4-1.5-4 1.5zM6 2.5v9.5M10 4v9.5"/></g>
+  <text x="362" y="267.5" font-size="10" font-weight="700" letter-spacing="0.04em" fill="#6ee7b7">COMPANION MODULES</text>
+  <rect x="528.2" y="254.5" width="51.8" height="17" rx="8.5" fill="#14492f" stroke="#34d399" stroke-opacity="0.35" stroke-width="1" />
+  <text x="554.1" y="266.3" text-anchor="middle" font-size="9.5" font-weight="700" font-family='"Cascadia Code", "JetBrains Mono", Consolas, ui-monospace, monospace' fill="#86efac">4 DOCS</text>
+  <text x="346" y="296" font-size="13.5" font-weight="700"  fill="#eef2f7">Companions &amp; Pipelines</text>
+  <text x="346" y="314.0" font-size="11.2" fill="#c4cedd">• 157,372-sign Survey Map</text>
+  <text x="346" y="330.5" font-size="11.2" fill="#c4cedd">• 1,327-drawing SVG/DXF Gallery</text>
+  <text x="346" y="347.0" font-size="11.2" fill="#c4cedd">• svg2dxf CAD &amp; Index Pipelines</text>
+  <clipPath id="clip-4"><rect x="672" y="78" width="242" height="86" rx="12"/></clipPath>
+  <rect x="672" y="78" width="242" height="86" rx="12" fill="#2b2010" filter="url(#card-shadow)" />
+  <rect x="672" y="78" width="242" height="24" fill="#3a2a14" clip-path="url(#clip-4)" />
+  <line x1="672" y1="102" x2="914" y2="102" stroke="#f5a623" stroke-opacity="0.22" stroke-width="1" />
+  <rect x="672" y="78" width="242" height="86" rx="12" fill="none" stroke="#f5a623" stroke-width="1.65" />
+  <g transform="translate(682.0,83.5) scale(0.812)" fill="none" stroke="#fcd34d" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" color="#fcd34d"><path d="M2.5 13.5h11M4.5 11V8M8 11V5M11.5 11V3.5"/></g>
+  <text x="700" y="93.5" font-size="10" font-weight="700" letter-spacing="0.04em" fill="#fcd34d">EVALUATION &amp; CI</text>
+  <rect x="854.2" y="81.5" width="51.8" height="17" rx="8.5" fill="#4d3512" stroke="#f5a623" stroke-opacity="0.35" stroke-width="1" />
+  <text x="880.1" y="93.3" text-anchor="middle" font-size="9.5" font-weight="700" font-family='"Cascadia Code", "JetBrains Mono", Consolas, ui-monospace, monospace' fill="#fde68a">2 DOCS</text>
+  <text x="684" y="122" font-size="13" font-weight="700"  fill="#eef2f7">4-Layer Benchmark &amp; CI</text>
+  <text x="684" y="140.0" font-size="11.2" fill="#c4cedd">• 68-case v2.0 · 98.9% L3 recall</text>
+  <text x="684" y="155.5" font-size="11.2" fill="#c4cedd">• Pytest, Playwright &amp; Pages CI</text>
+  <clipPath id="clip-5"><rect x="672" y="182" width="242" height="86" rx="12"/></clipPath>
+  <rect x="672" y="182" width="242" height="86" rx="12" fill="#102927" filter="url(#card-shadow)" />
+  <rect x="672" y="182" width="242" height="24" fill="#153835" clip-path="url(#clip-5)" />
+  <line x1="672" y1="206" x2="914" y2="206" stroke="#2dd4bf" stroke-opacity="0.22" stroke-width="1" />
+  <rect x="672" y="182" width="242" height="86" rx="12" fill="none" stroke="#2dd4bf" stroke-width="1.65" />
+  <g transform="translate(682.0,187.5) scale(0.812)" fill="none" stroke="#5eead4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" color="#5eead4"><path d="M5.5 4.5L2 8l3.5 3.5M10.5 4.5L14 8l-3.5 3.5M9 3.5l-2 9"/></g>
+  <text x="700" y="197.5" font-size="10" font-weight="700" letter-spacing="0.04em" fill="#5eead4">TECHNICAL REFERENCE</text>
+  <rect x="854.2" y="185.5" width="51.8" height="17" rx="8.5" fill="#134e4a" stroke="#2dd4bf" stroke-opacity="0.35" stroke-width="1" />
+  <text x="880.1" y="197.3" text-anchor="middle" font-size="9.5" font-weight="700" font-family='"Cascadia Code", "JetBrains Mono", Consolas, ui-monospace, monospace' fill="#5eead4">4 DOCS</text>
+  <text x="684" y="226" font-size="13" font-weight="700"  fill="#eef2f7">API, Tools &amp; Schemas</text>
+  <text x="684" y="244.0" font-size="11.2" fill="#c4cedd">• HTTP API &amp; 8 Tool Contracts</text>
+  <text x="684" y="259.5" font-size="11.2" fill="#c4cedd">• Env Config &amp; SQLite Schemas</text>
+  <clipPath id="clip-6"><rect x="672" y="286" width="242" height="86" rx="12"/></clipPath>
+  <rect x="672" y="286" width="242" height="86" rx="12" fill="#221839" filter="url(#card-shadow)" />
+  <rect x="672" y="286" width="242" height="24" fill="#2e204d" clip-path="url(#clip-6)" />
+  <line x1="672" y1="310" x2="914" y2="310" stroke="#a78bfa" stroke-opacity="0.22" stroke-width="1" />
+  <rect x="672" y="286" width="242" height="86" rx="12" fill="none" stroke="#a78bfa" stroke-width="1.65" />
+  <g transform="translate(682.0,291.5) scale(0.812)" fill="none" stroke="#c4b5fd" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" color="#c4b5fd"><path d="M4 2.5h5.5L13 6v7.5H4z"/><path d="M9.5 2.5V6H13M6 8.5h4.5M6 11h3"/></g>
+  <text x="700" y="301.5" font-size="10" font-weight="700" letter-spacing="0.04em" fill="#c4b5fd">DECISION LOG</text>
+  <rect x="854.2" y="289.5" width="51.8" height="17" rx="8.5" fill="#3b2369" stroke="#a78bfa" stroke-opacity="0.35" stroke-width="1" />
+  <text x="880.1" y="301.3" text-anchor="middle" font-size="9.5" font-weight="700" font-family='"Cascadia Code", "JetBrains Mono", Consolas, ui-monospace, monospace' fill="#ddd6fe">5 ADRS</text>
+  <text x="684" y="330" font-size="13" font-weight="700"  fill="#eef2f7">Architecture Decisions</text>
+  <text x="684" y="348.0" font-size="11.2" fill="#c4cedd">• ADR-001 to ADR-005 trade-offs</text>
+  <text x="684" y="363.5" font-size="11.2" fill="#c4cedd">• FTS5, handles &amp; split storage</text>
+</svg>
