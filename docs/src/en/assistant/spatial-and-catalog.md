@@ -8,18 +8,65 @@ Alongside the TPDM Volume 3 SQLite index, the assistant relies on two determinis
 
 `PlaceLookup` resolves English and Traditional Chinese Hong Kong place names to WGS84 points inside `HK = (22.1, 113.8, 22.65, 114.5)` using a two-tier cascade:
 
+<div class="hk-diagram-card" markdown="1">
+<div class="hk-diagram-card__head">
+<div class="hk-diagram-card__title-wrap">
+<div class="hk-diagram-card__icon">PL</div>
+<div>
+<div class="hk-diagram-card__title">Place Resolution Cascade (places.py)</div>
+<div class="hk-diagram-card__sub">Local gazetteer &amp; LRU fast paths before rate-limited HKSAR Lands Dept EPSG:2326 fallback</div>
+</div>
+</div>
+<div class="hk-diagram-legend">
+<span><i class="hk-dot hk-dot--blue"></i>Input</span>
+<span><i class="hk-dot hk-dot--teal"></i>Local &amp; Cache</span>
+<span><i class="hk-dot hk-dot--green"></i>Return Exit</span>
+<span><i class="hk-dot hk-dot--amber"></i>Rate Gate</span>
+<span><i class="hk-dot hk-dot--purple"></i>External API &amp; CRS</span>
+</div>
+</div>
+<div class="hk-diagram-card__body" markdown="1">
+
 ```mermaid
 flowchart LR
-    Q["Place Query (1–120 chars)"] --> Local["1. Local Gazetteer\ndata/places.json\n(Substring match on EN, ZH-Hant, aliases)"]
-    Local -->|Hit| OutLocal["Return up to 20 matches\nlookup_status='local'"]
-    Local -->|Miss| Cache["2. In-Memory LRU Cache\n256 entries · 24h TTL"]
-    Cache -->|Hit| OutCache["Return cached result"]
-    Cache -->|Miss| Gate["Rate & Concurrency Gate\n30 calls/min · 2 semaphore slots"]
-    Gate --> Lands["3. Lands Dept API\nmap.gov.hk locationSearch\n4.0s timeout · 1 MiB max"]
-    Lands --> Proj["pyproj Reprojection\nEPSG:2326 (HK1980) -> EPSG:4326 (WGS84)"]
-    Proj --> Filter["HK BBox Validation + Dedup (5dp)"]
-    Filter --> OutExt["Return up to 10 matches\nlookup_status='external'"]
+    classDef inp fill:#2563eb24,stroke:#3b82f6,stroke-width:2px,font-weight:bold
+    classDef loc fill:#0e8a7d26,stroke:#14b8a6,stroke-width:2px
+    classDef gate fill:#d9770626,stroke:#f59e0b,stroke-width:2px,font-weight:bold
+    classDef ext fill:#7c3aed26,stroke:#8b5cf6,stroke-width:2px
+    classDef out fill:#16a34a26,stroke:#22c55e,stroke-width:2px,font-weight:bold
+
+    Q(["Place Query<br/>1–120 chars"]):::inp
+
+    subgraph LocalTier["Tier 1 · Local Fast Path"]
+        direction TB
+        Local["1. Local Gazetteer<br/>data/places.json<br/>(EN · 繁體 · aliases)"]:::loc
+        Cache["2. In-Memory LRU Cache<br/>256 entries · 24h TTL"]:::loc
+        OutLocal(["Up to 20 matches<br/>lookup_status='local'"]):::out
+        OutCache(["Return cached result"]):::out
+    end
+
+    subgraph ExtTier["Tier 2 · Protected External Fallback"]
+        direction LR
+        Gate{{"Rate & Concurrency Gate<br/>30/min · 2 slots"}}:::gate
+        Lands["3. Lands Dept API<br/>locationSearch<br/>4.0s · 1 MiB max"]:::ext
+        Proj["pyproj Reprojection<br/>EPSG:2326 -> EPSG:4326"]:::ext
+        Filter["HK BBox Check<br/>+ Dedup (5dp)"]:::ext
+        OutExt(["Up to 10 matches<br/>lookup_status='external'"]):::out
+    end
+
+    Q --> Local
+    Local -->|Hit| OutLocal
+    Local -->|Miss| Cache
+    Cache -->|Hit| OutCache
+    Cache -->|Miss| Gate
+    Gate --> Lands --> Proj --> Filter --> OutExt
+
+    style LocalTier fill:#0e8a7d10,stroke:#14b8a6,stroke-dasharray:5 4
+    style ExtTier fill:#7c3aed10,stroke:#8b5cf6,stroke-dasharray:5 4
 ```
+
+</div>
+</div>
 
 ### Operational Safeguards
 

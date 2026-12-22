@@ -46,6 +46,25 @@ body[data-md-color-scheme="default"] {
   --md-mermaid-sequence-loop-border-color: #0f5fd7;
   --md-mermaid-sequence-box-bg-color: #f1f5f9;
   --md-mermaid-sequence-box-fg-color: #141a24;
+
+  /* Upgraded diagram card & semantic Mermaid tokens (light) */
+  --hk-diagram-canvas: #fafcff;
+  --hk-diagram-dot: rgba(148, 163, 184, 0.35);
+  --hk-m-fg: #0f172a;
+  --hk-m-blue-bg: #eef5ff;
+  --hk-m-blue-stroke: #0f5fd7;
+  --hk-m-teal-bg: #e9f8f5;
+  --hk-m-teal-stroke: #0e8a7d;
+  --hk-m-amber-bg: #fef7e8;
+  --hk-m-amber-stroke: #c97a00;
+  --hk-m-purple-bg: #f5f1ff;
+  --hk-m-purple-stroke: #7c3aed;
+  --hk-m-green-bg: #eaf8f0;
+  --hk-m-green-stroke: #18864b;
+  --hk-m-slate-bg: #f8fafc;
+  --hk-m-slate-stroke: #64748b;
+  --hk-m-sub-local: #f0faf8;
+  --hk-m-sub-ext: #f8f5ff;
 }
 
 body[data-md-color-scheme="slate"] {
@@ -95,6 +114,25 @@ body[data-md-color-scheme="slate"] {
   --md-mermaid-sequence-label-fg-color: #eef2f7;
   --md-mermaid-sequence-number-bg-color: #4d8df6;
   --md-mermaid-sequence-number-fg-color: #0b1220;
+
+  /* Upgraded diagram card & semantic Mermaid tokens (dark) */
+  --hk-diagram-canvas: #111620;
+  --hk-diagram-dot: rgba(100, 116, 139, 0.25);
+  --hk-m-fg: #eef2f7;
+  --hk-m-blue-bg: #16243d;
+  --hk-m-blue-stroke: #5b9bff;
+  --hk-m-teal-bg: #102927;
+  --hk-m-teal-stroke: #2dd4bf;
+  --hk-m-amber-bg: #2b2010;
+  --hk-m-amber-stroke: #f5a623;
+  --hk-m-purple-bg: #221839;
+  --hk-m-purple-stroke: #a78bfa;
+  --hk-m-green-bg: #11291d;
+  --hk-m-green-stroke: #34d399;
+  --hk-m-slate-bg: #1b2230;
+  --hk-m-slate-stroke: #7c8ca3;
+  --hk-m-sub-local: #132229;
+  --hk-m-sub-ext: #201733;
 }
 
 .md-header__button.md-logo img,
@@ -442,6 +480,13 @@ body[data-md-color-scheme="slate"] .hk-header-btn:hover {
   border: 1px solid var(--hk-card-border);
 }
 
+.md-typeset img[src$=".svg"],
+.md-typeset img[src*=".svg#"] {
+  border: 0;
+  border-radius: 16px;
+  background: transparent;
+}
+
 .md-typeset table:not([class]) {
   font-size: 0.76rem;
 }
@@ -449,6 +494,105 @@ body[data-md-color-scheme="slate"] .hk-header-btn:hover {
 .md-typeset .mermaid {
   text-align: center;
   margin: 1.2rem 0;
+}
+
+/* ---- Decorated Diagram Card Wrapper (.hk-diagram-card) ---- */
+
+.hk-diagram-card {
+  margin: 1.25rem 0 1.5rem;
+  border-radius: 16px;
+  border: 1.5px solid var(--hk-card-border);
+  background: var(--hk-card-bg);
+  overflow: hidden;
+}
+
+.hk-diagram-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem 0.9rem;
+  padding: 0.85rem 1.15rem 0.75rem;
+  border-bottom: 1px solid var(--hk-card-border);
+}
+
+.hk-diagram-card__title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.hk-diagram-card__icon {
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--hk-m-blue-bg);
+  border: 1px solid var(--hk-m-blue-stroke);
+  color: var(--hk-m-blue-stroke);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  flex-shrink: 0;
+}
+
+.hk-diagram-card__title {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--hk-nav-section);
+  line-height: 1.25;
+}
+
+.hk-diagram-card__sub {
+  font-size: 0.66rem;
+  color: var(--hk-muted);
+  margin-top: 0.12rem;
+  line-height: 1.35;
+}
+
+.hk-diagram-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: 0.64rem;
+  font-weight: 500;
+  color: var(--hk-muted);
+}
+
+.hk-diagram-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+}
+
+.hk-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.hk-dot--blue { background: var(--hk-m-blue-stroke); }
+.hk-dot--teal { background: var(--hk-m-teal-stroke); }
+.hk-dot--amber { background: var(--hk-m-amber-stroke); }
+.hk-dot--purple { background: var(--hk-m-purple-stroke); }
+.hk-dot--green { background: var(--hk-m-green-stroke); }
+.hk-dot--slate { background: var(--hk-m-slate-stroke); }
+
+.hk-diagram-card__body {
+  padding: 1rem 1rem 1.1rem;
+  background-color: var(--hk-diagram-canvas);
+  background-image: radial-gradient(var(--hk-diagram-dot) 1px, transparent 1px);
+  background-size: 18px 18px;
+  overflow-x: auto;
+}
+
+.hk-diagram-card__body .mermaid {
+  margin: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {

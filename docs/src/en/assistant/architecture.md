@@ -17,28 +17,8 @@ This page documents the system using **arc42** sections and **C4 Model** views (
 
 ## 2. C4 Level 1 — System Context
 
-```mermaid
-flowchart LR
-    Engineer["Traffic Engineer / Reviewer\n(Browser)"]
-
-    subgraph System["HK Traffic Signs & Markings System"]
-        StaticSite["GitHub Pages Edition\nProduct Site + Bilingual Docs\n+ Static Companion Tools"]
-        DockerStack["Local Docker Edition\n(127.0.0.1:8517)\nAssistant + RAG + History"]
-        CLI["svg2dxf CLI & Local Web UI\n(Offline Python Package)"]
-    end
-
-    LLM["Cloud / Custom LLM API\n(DeepSeek / OpenAI / Vercel / Custom)"]
-    Lands["HKSAR Lands Dept API\nlocationSearch + Map Tiles"]
-    TD["HKSAR Transport Dept\nTPDM Vol. 3 PDF + DTAD Open Data"]
-
-    Engineer --> StaticSite
-    Engineer --> DockerStack
-    Engineer --> CLI
-    DockerStack -->|"Chat Completions + Tool Calls"| LLM
-    DockerStack -->|"Fallback Geocoding (EPSG:2326)"| Lands
-    Engineer -.->|"Leaflet Basemap Tiles & PDF Links"| Lands
-    Engineer -.->|"Official PDF Page Anchors"| TD
-```
+![C4 Level 1 System Context diagram showing Traffic Engineer browser interactions, three system editions, and external LLM and HKSAR APIs](../../assets/images/c4-system-context.svg#only-light)
+![C4 Level 1 System Context diagram showing Traffic Engineer browser interactions, three system editions, and external LLM and HKSAR APIs](../../assets/images/c4-system-context-dark.svg#only-dark)
 
 ---
 
@@ -46,35 +26,8 @@ flowchart LR
 
 In Docker mode (`compose.yaml`), only `web` binds to the host loopback interface (`127.0.0.1:8517`). The `backend` container is isolated on the internal Docker bridge network and is the only process receiving LLM API keys from `.env`.
 
-```mermaid
-flowchart TB
-    Browser["Browser (localhost:8517)"]
-
-    subgraph Docker["Docker Compose Network"]
-        subgraph Web["web container (nginx-unprivileged:1.27.5-alpine)\nread_only: true · tmpfs /tmp 16m"]
-            Static["Static HTML/CSS/JS\nindex.html, assistant.html, gallery.html, map.html"]
-            DocsBundle["Compiled MkDocs Bundle\n/docs/ (EN) & /docs/zh/ (ZH-CN)"]
-            RuntimeCfg["docker/runtime-config.json\n{api_enabled: true, api_version: 1}"]
-            Proxy["Nginx Reverse Proxy\n/api/* -> backend:8000 (105s timeout)"]
-        end
-
-        subgraph Backend["backend container (python:3.12.8-slim · uid 10001)\nread_only: true · mem_limit: 1g · pids_limit: 64"]
-            Gunicorn["Gunicorn (1 worker, 4 threads, 100s timeout)"]
-            FlaskApp["Flask API (src/svg2dxf/server/app.py)"]
-            Agent["LangGraph SearchAgent (search_agent.py)"]
-            Planes["3 Local Data Planes\ntpdm.sqlite (RO) · map-data/ · index.json"]
-        end
-
-        Vol[("Named Docker Volume\nassistant_history\n/var/lib/svgcad/sessions.sqlite (WAL)")]
-    end
-
-    Browser -->|"GET /, /assistant.html, /docs/*"| Static
-    Browser -->|"GET /docs/*"| DocsBundle
-    Browser -->|"GET /runtime-config.json"| RuntimeCfg
-    Browser -->|"/api/*"| Proxy
-    Proxy --> Gunicorn --> FlaskApp --> Agent --> Planes
-    FlaskApp <--> Vol
-```
+![C4 Level 2 Container and Deployment Topology showing Nginx web container, Python backend container, and persistent assistant_history SQLite WAL volume](../../assets/images/c4-container-topology.svg#only-light)
+![C4 Level 2 Container and Deployment Topology showing Nginx web container, Python backend container, and persistent assistant_history SQLite WAL volume](../../assets/images/c4-container-topology-dark.svg#only-dark)
 
 !!! warning "Single-Worker Gunicorn Design Choice"
     `docker/backend.Dockerfile` deliberately runs Gunicorn with `--workers 1 --threads 4`. LangGraph's `InMemorySaver` stores in-flight HITL interrupt checkpoints in process RAM while `SessionStore` persists completed/cancelled turns in SQLite WAL. Using 1 multi-threaded worker guarantees that `POST /api/agent/resume` always hits the exact process holding the suspended checkpoint without needing Redis.
@@ -83,22 +36,8 @@ flowchart TB
 
 ## 4. C4 Level 3 — Backend Component Decomposition
 
-```mermaid
-flowchart TB
-    App["app.py\nHTTP Routing, Security Gates,\nSession Locks, Rate Limits, Idempotency"]
-
-    App --> SA["search_agent.py\nLangGraph StateGraph\nmodel / tools / choose / verify / finish"]
-    App --> SS["session_store.py\nSQLite WAL Persistence\n& Orphan Cleanup"]
-    App --> Pres["presentation.py\nDeterministic UI Blocks & Actions"]
-
-    SA --> Prov["agent.py\nChatCompletionsProvider\n(DeepSeek / OpenAI / Vercel / Custom)\n& Bilingual _summary() Fallback"]
-    SA --> TB["tools.py\nToolbox Registry (8 Tools)\nSchema Checks & Opaque Handles"]
-
-    TB --> TPDM["tpdm.py\nTpdmIndex (SQLite FTS5 RO)\n+ Cantonese Glossary"]
-    TB --> Places["places.py\nPlaceLookup\n(Gazetteer + Lands Dept EPSG:2326)"]
-    TB --> Geo["geo.py\nMapData\n(Split-Cell Haversine Engine)"]
-    TB --> Cat["catalog.py\nCatalog\n(1,327 Drawings + 100 Verified Names)"]
-```
+![C4 Level 3 Backend Component Decomposition tree showing app.py gateway, orchestration, LLM adapter, 8-tool registry, and four local data engines](../../assets/images/c4-backend-components.svg#only-light)
+![C4 Level 3 Backend Component Decomposition tree showing app.py gateway, orchestration, LLM adapter, 8-tool registry, and four local data engines](../../assets/images/c4-backend-components-dark.svg#only-dark)
 
 ---
 

@@ -6,15 +6,8 @@ Single-score end-to-end LLM evaluations conflate PDF parsing defects, lexical re
 
 ## 1. Benchmark Architecture (4 Layers)
 
-```mermaid
-flowchart TB
-    L1["Layer 1 — Parser & Index Integrity Audit ($0)\naudit_index.py: table defects, referential gaps, clause hygiene"]
-    L2["Layer 2 — Pure Retriever IR Benchmark ($0)\neval_retrieval.py: Recall@1/3/5, Table R@3, MRR@5, NDCG@5, Near-Miss FPR\n(Raw message vs. Clean paraphrased_en, zero oracle hints)"]
-    L3["Layer 3 — Live Agentic Retrieval Recall\neval_e2e.py: multi-turn session execution, clause/table recall, pass@1 & pass^k"]
-    L4["Layer 4 — Answer Quality, Attribution & Calibration\nDeterministic checks + TREC vital nuggets + Citation Attribution + CRAG Score\n+ Human Calibration Sheet export/scoring (calibrate.py)"]
-
-    L1 --> L2 --> L3 --> L4
-```
+![4-Layer RAG Benchmark Architecture stacked tiers from Layer 1 offline index audit through Layer 4 answer quality and human calibration](../../assets/images/rag-benchmark-layers.svg#only-light)
+![4-Layer RAG Benchmark Architecture stacked tiers from Layer 1 offline index audit through Layer 4 answer quality and human calibration](../../assets/images/rag-benchmark-layers-dark.svg#only-dark)
 
 ### Dataset Composition (`data/tpdm-benchmark-v2.json`, 68 Cases)
 

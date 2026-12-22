@@ -8,18 +8,65 @@
 
 `PlaceLookup` 通过两级级联策略将英文与繁体中文香港地名解析为 `HK = (22.1, 113.8, 22.65, 114.5)` 范围内的 WGS84 坐标点：
 
+<div class="hk-diagram-card" markdown="1">
+<div class="hk-diagram-card__head">
+<div class="hk-diagram-card__title-wrap">
+<div class="hk-diagram-card__icon">PL</div>
+<div>
+<div class="hk-diagram-card__title">香港地名三级解析流水线（places.py）</div>
+<div class="hk-diagram-card__sub">优先命中本地地名库与进程 LRU 缓存，未命中时经限流门控回退至香港地政总署 API</div>
+</div>
+</div>
+<div class="hk-diagram-legend">
+<span><i class="hk-dot hk-dot--blue"></i>查询入口</span>
+<span><i class="hk-dot hk-dot--teal"></i>本地与缓存</span>
+<span><i class="hk-dot hk-dot--green"></i>结果返回</span>
+<span><i class="hk-dot hk-dot--amber"></i>限流门控</span>
+<span><i class="hk-dot hk-dot--purple"></i>外部 API 与转投影</span>
+</div>
+</div>
+<div class="hk-diagram-card__body" markdown="1">
+
 ```mermaid
 flowchart LR
-    Q["地名查询 (1–120 字符)"] --> Local["1. 本地地名库\ndata/places.json\n（匹配英文、繁体名及别名）"]
-    Local -->|命中| OutLocal["最多返回 20 条\nlookup_status='local'"]
-    Local -->|未命中| Cache["2. 进程内 LRU 缓存\n256 条 · 24 小时 TTL"]
-    Cache -->|命中| OutCache["直接返回缓存结果"]
-    Cache -->|未命中| Gate["限流与并发控制\n30 次/分钟 · 2 并发槽"]
-    Gate --> Lands["3. 香港地政总署 API\nmap.gov.hk locationSearch\n4.0s 超时 · 1 MiB 上限"]
-    Lands --> Proj["pyproj 坐标转换\nEPSG:2326 (HK1980) -> EPSG:4326 (WGS84)"]
-    Proj --> Filter["香港边界框校验 + 5 位小数去重"]
-    Filter --> OutExt["最多返回 10 条\nlookup_status='external'"]
+    classDef inp fill:#2563eb24,stroke:#3b82f6,stroke-width:2px,font-weight:bold
+    classDef loc fill:#0e8a7d26,stroke:#14b8a6,stroke-width:2px
+    classDef gate fill:#d9770626,stroke:#f59e0b,stroke-width:2px,font-weight:bold
+    classDef ext fill:#7c3aed26,stroke:#8b5cf6,stroke-width:2px
+    classDef out fill:#16a34a26,stroke:#22c55e,stroke-width:2px,font-weight:bold
+
+    Q(["地名查询<br/>1–120 字符"]):::inp
+
+    subgraph LocalTier["第一层 · 本地极速路径"]
+        direction TB
+        Local["1. 本地地名库<br/>data/places.json<br/>（英文、繁体及别名）"]:::loc
+        Cache["2. 进程内 LRU 缓存<br/>256 条 · 24 小时 TTL"]:::loc
+        OutLocal(["最多返回 20 条<br/>lookup_status='local'"]):::out
+        OutCache(["直接返回缓存结果"]):::out
+    end
+
+    subgraph ExtTier["第二层 · 限流外部兜底"]
+        direction LR
+        Gate{{"限流与并发控制<br/>30 次/分 · 2 并发槽"}}:::gate
+        Lands["3. 香港地政总署 API<br/>locationSearch<br/>4.0s · 1 MiB 上限"]:::ext
+        Proj["pyproj 坐标转换<br/>EPSG:2326 -> EPSG:4326"]:::ext
+        Filter["香港边界框校验<br/>+ 5 位小数去重"]:::ext
+        OutExt(["最多返回 10 条<br/>lookup_status='external'"]):::out
+    end
+
+    Q --> Local
+    Local -->|命中| OutLocal
+    Local -->|未命中| Cache
+    Cache -->|命中| OutCache
+    Cache -->|未命中| Gate
+    Gate --> Lands --> Proj --> Filter --> OutExt
+
+    style LocalTier fill:#0e8a7d10,stroke:#14b8a6,stroke-dasharray:5 4
+    style ExtTier fill:#7c3aed10,stroke:#8b5cf6,stroke-dasharray:5 4
 ```
+
+</div>
+</div>
 
 ### 运行保障机制
 

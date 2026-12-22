@@ -6,13 +6,8 @@ The repository ships a standalone, zero-Docker Python package (`src/svg2dxf/`) t
 
 ## 1. Three-Stage Geometric Pipeline
 
-```mermaid
-flowchart LR
-    SVG["Input .svg"] --> P["1. parser.py\nAdaptive curve flattening\nTransform bake + CAD Y-flip"]
-    P --> G["2. geometry.py\nShapely precision grid snap\nfill-rule polygon build\nPainter's-algorithm z-order overlay"]
-    G --> W["3. dxf_writer.py\nDXF R2010 modelspace\nSolid HATCH + hairline LWPOLYLINE\nTrue-color FILL_* / STROKE_* layers"]
-    W --> DXF["Output .dxf"]
-```
+![svg2dxf Three-Stage Geometric Pipeline converting vector .svg files through parser.py, geometry.py, and dxf_writer.py into DXF R2010 CAD output](../../assets/images/svg2dxf-pipeline.svg#only-light)
+![svg2dxf Three-Stage Geometric Pipeline converting vector .svg files through parser.py, geometry.py, and dxf_writer.py into DXF R2010 CAD output](../../assets/images/svg2dxf-pipeline-dark.svg#only-dark)
 
 ### Stage 1 — SVG Parsing & Adaptive Flattening (`src/svg2dxf/parser.py`)
 

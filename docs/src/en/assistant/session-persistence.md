@@ -21,14 +21,49 @@ Conversation data is intentionally isolated from reference data:
 
 ### Session Lifecycle & Hydration (`app.py`)
 
+<div class="hk-diagram-card" markdown="1">
+<div class="hk-diagram-card__head">
+<div class="hk-diagram-card__title-wrap">
+<div class="hk-diagram-card__icon">SL</div>
+<div>
+<div class="hk-diagram-card__title">Session Lifecycle &amp; Lazy Hydration (app.py)</div>
+<div class="hk-diagram-card__sub">Hot in-memory hit vs. SQLite WAL lazy hydration vs. cold-start session creation &amp; pruning</div>
+</div>
+</div>
+<div class="hk-diagram-legend">
+<span><i class="hk-dot hk-dot--blue"></i>Request</span>
+<span><i class="hk-dot hk-dot--amber"></i>Lookup Check</span>
+<span><i class="hk-dot hk-dot--teal"></i>SQLite Store</span>
+<span><i class="hk-dot hk-dot--green"></i>Active Session</span>
+<span><i class="hk-dot hk-dot--purple"></i>Cold Create &amp; Prune</span>
+</div>
+</div>
+<div class="hk-diagram-card__body" markdown="1">
+
 ```mermaid
 flowchart TD
-    Req["Browser Request\n(Cookie: svgcad_session)"] --> CacheCheck{"In-memory\nsessions dict?"}
-    CacheCheck -->|Yes| Touch["Update seen timestamp"]
-    CacheCheck -->|No| Hydrate["SessionStore.get_session(sid, max_turns=20)"]
-    Hydrate -->|Found| LoadMem["Hydrate turns + agent_memory\ninto in-memory sessions dict"]
-    Hydrate -->|Missing| Create["Create new 24-byte urlsafe sid\n+ prune_oldest(max_saved=200, ttl=3600)"]
+    classDef req fill:#2563eb24,stroke:#3b82f6,stroke-width:2px,font-weight:bold
+    classDef dec fill:#d9770626,stroke:#f59e0b,stroke-width:2px,font-weight:bold
+    classDef db fill:#0e8a7d26,stroke:#14b8a6,stroke-width:2px
+    classDef ok fill:#16a34a26,stroke:#22c55e,stroke-width:2px,font-weight:bold
+    classDef cold fill:#7c3aed26,stroke:#8b5cf6,stroke-width:2px
+
+    Req(["Browser Request<br/>Cookie: svgcad_session"]):::req
+    CacheCheck{"In-memory<br/>sessions dict?"}:::dec
+    Touch["Hot Hit: Update seen timestamp"]:::ok
+    Hydrate[("SessionStore.get_session<br/>(sid, max_turns=20)")]:::db
+    LoadMem["Hydrate turns + agent_memory<br/>into in-memory sessions dict"]:::ok
+    Create["Create new 24-byte urlsafe sid<br/>+ prune_oldest(max_saved=200, ttl=3600)"]:::cold
+
+    Req --> CacheCheck
+    CacheCheck -->|Yes| Touch
+    CacheCheck -->|No| Hydrate
+    Hydrate -->|Found| LoadMem
+    Hydrate -->|Missing| Create
 ```
+
+</div>
+</div>
 
 - **Auto-titling:** The first user message generates a clean title via `auto_title(message, max_len=64)` (word-boundary truncation with ellipsis); users can rename any session via `PATCH /api/sessions/<id>` (`1–120` chars).
 - **Safe Pruning:** `prune_oldest(max_saved=200, min_age_seconds=3600, exclude_ids=busy_ids)` deletes only the oldest inactive sessions when saved count exceeds 200 and never evicts sessions with an active lock.

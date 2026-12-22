@@ -27,14 +27,8 @@
 
 本站融合了 **Diátaxis**（按读者意图分层）、**arc42 + C4 模型**（系统架构多视图）、**MADR**（架构决策记录）以及 **LLM 智能体与 RAG 工程规范**，其中约 **70% 篇幅聚焦于核心 AI 助手**，约 **30% 覆盖配套静态工具、CAD 转换与数据构建流水线**。
 
-```mermaid
-flowchart LR
-    Start["概览与快速部署"] --> Core["助手核心架构 (arc42 / C4)"]
-    Core --> Eval["四层 RAG 评测与 CI"]
-    Core --> Ref["API / 工具 / 配置 / Schema 参考"]
-    Core --> ADR["架构决策记录 (ADR)"]
-    Start --> Comp["配套模块与数据流水线"]
-```
+![文档体系与阅读路径分支树图：从概览与快速部署分叉进入助手核心架构、评测与 CI、参考手册、架构决策记录及配套模块](../assets/images/docs-architecture-zh.svg#only-light)
+![文档体系与阅读路径分支树图：从概览与快速部署分叉进入助手核心架构、评测与 CI、参考手册、架构决策记录及配套模块](../assets/images/docs-architecture-zh-dark.svg#only-dark)
 
 ### 推荐阅读路径
 

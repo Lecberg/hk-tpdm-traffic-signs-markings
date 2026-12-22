@@ -21,14 +21,49 @@
 
 ### 会话生命周期与懒加载恢复（`app.py`）
 
+<div class="hk-diagram-card" markdown="1">
+<div class="hk-diagram-card__head">
+<div class="hk-diagram-card__title-wrap">
+<div class="hk-diagram-card__icon">SL</div>
+<div>
+<div class="hk-diagram-card__title">会话生命周期与懒加载恢复（app.py）</div>
+<div class="hk-diagram-card__sub">热内存命中、SQLite WAL 懒加载恢复与冷启动新建及淘汰路径</div>
+</div>
+</div>
+<div class="hk-diagram-legend">
+<span><i class="hk-dot hk-dot--blue"></i>请求入口</span>
+<span><i class="hk-dot hk-dot--amber"></i>缓存判断</span>
+<span><i class="hk-dot hk-dot--teal"></i>SQLite 恢复</span>
+<span><i class="hk-dot hk-dot--green"></i>活跃会话</span>
+<span><i class="hk-dot hk-dot--purple"></i>新建与淘汰</span>
+</div>
+</div>
+<div class="hk-diagram-card__body" markdown="1">
+
 ```mermaid
 flowchart TD
-    Req["浏览器请求\n(Cookie: svgcad_session)"] --> CacheCheck{"内存 sessions 字典\n是否存在?"}
-    CacheCheck -->|是| Touch["刷新 seen 活跃时间戳"]
-    CacheCheck -->|否| Hydrate["SessionStore.get_session(sid, max_turns=20)"]
-    Hydrate -->|命中| LoadMem["将 turns 与 agent_memory\n恢复至内存会话表"]
-    Hydrate -->|未命中| Create["生成 24 字节 urlsafe 新 sid\n并执行 prune_oldest(max_saved=200, ttl=3600)"]
+    classDef req fill:#2563eb24,stroke:#3b82f6,stroke-width:2px,font-weight:bold
+    classDef dec fill:#d9770626,stroke:#f59e0b,stroke-width:2px,font-weight:bold
+    classDef db fill:#0e8a7d26,stroke:#14b8a6,stroke-width:2px
+    classDef ok fill:#16a34a26,stroke:#22c55e,stroke-width:2px,font-weight:bold
+    classDef cold fill:#7c3aed26,stroke:#8b5cf6,stroke-width:2px
+
+    Req(["浏览器请求<br/>Cookie: svgcad_session"]):::req
+    CacheCheck{"内存 sessions 字典<br/>是否存在?"}:::dec
+    Touch["热命中：刷新 seen 活跃时间戳"]:::ok
+    Hydrate[("SessionStore.get_session<br/>(sid, max_turns=20)")]:::db
+    LoadMem["将 turns 与 agent_memory<br/>懒加载恢复至内存会话表"]:::ok
+    Create["生成 24 字节 urlsafe 新 sid<br/>+ prune_oldest(max_saved=200, ttl=3600)"]:::cold
+
+    Req --> CacheCheck
+    CacheCheck -->|是| Touch
+    CacheCheck -->|否| Hydrate
+    Hydrate -->|命中| LoadMem
+    Hydrate -->|未命中| Create
 ```
+
+</div>
+</div>
 
 - **自动命名与重命名：** 首条用户消息通过 `auto_title(message, max_len=64)` 生成标题；用户可随时通过 `PATCH /api/sessions/<id>` 内联重命名（`1–120` 字符）。
 - **安全淘汰策略：** `prune_oldest(max_saved=200, min_age_seconds=3600, exclude_ids=busy_ids)` 仅当总数超过 200 时淘汰最旧的非活跃会话，且永不驱逐正持有会话锁的活跃请求。

@@ -2,17 +2,8 @@
 
 Guardrails operate synchronously on the runtime hot path to guarantee that the assistant cannot fabricate coordinates, drawing codes, TPDM section/page numbers, or counts. Controls are enforced across **four distinct interception rails**.
 
-```mermaid
-flowchart LR
-    Req["User Request"] --> R1["Rail 1: Input\n(app.py)"]
-    R1 --> Agent["LangGraph Planner"]
-    Agent --> R3["Rail 3: Tool Call\n(tools.py)"]
-    R3 --> R2["Rail 2: Retrieval\n(tpdm.py / places.py / geo.py)"]
-    R2 --> Agent
-    Agent --> R4["Rail 4: Output Verify\n(_verify + _finish + presentation.py)"]
-    R4 -->|"<= 1 bounded repair"| Agent
-    R4 --> UI["Verified Prose + Data-Only Cards"]
-```
+![Four-Rail Deterministic Guardrails diagram covering input boundary, retrieval guard, tool call gate, and output verification with 1x bounded repair](../../assets/images/guardrails-four-rails.svg#only-light)
+![Four-Rail Deterministic Guardrails diagram covering input boundary, retrieval guard, tool call gate, and output verification with 1x bounded repair](../../assets/images/guardrails-four-rails-dark.svg#only-dark)
 
 ---
 
