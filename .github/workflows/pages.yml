@@ -3,7 +3,7 @@ name: Deploy site to GitHub Pages
 on:
   push:
     branches: [main]
-    paths: ["site/**"]
+    paths: ["site/**", "pages/**", "docs/src/**", "docs/overrides/**", "mkdocs.yml", "pyproject.toml", "scripts/build_pages.py"]
   workflow_dispatch:
 
 permissions:
@@ -23,8 +23,15 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install documentation builder
+        run: python -m pip install --upgrade pip && python -m pip install -e '.[docs]'
+      - name: Assemble GitHub Pages bundle
+        run: python scripts/build_pages.py --output _pages
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: _pages
       - id: deployment
         uses: actions/deploy-pages@v4

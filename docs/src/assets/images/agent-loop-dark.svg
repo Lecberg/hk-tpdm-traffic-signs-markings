@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 712" width="940" height="712" role="img" aria-label="Plain-language agent loop flowchart of the HK Traffic Signs Assistant">
+  <title>How the Assistant Agent Loop Works</title>
+  <defs>
+    <style>
+      text { font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif; }
+    </style>
+    <marker id="arr-primary" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#6ea4ff" />
+    </marker>
+    <marker id="arr-tool" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#2dd4bf" />
+    </marker>
+    <marker id="arr-interrupt" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#a78bfa" />
+    </marker>
+    <marker id="arr-warning" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#fbbf24" />
+    </marker>
+    <marker id="arr-success" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#34d399" />
+    </marker>
+    <marker id="arr-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#94a3b8" />
+    </marker>
+  </defs>
+
+  <!-- Outer Card Backdrop -->
+  <rect x="1" y="1" width="938" height="710" rx="16" fill="#151922" stroke="#2a3140" stroke-width="1.5" />
+
+  <!-- Top Header + Compact Legend -->
+  <text x="24" y="29" font-size="14.5" font-weight="700" fill="#eef2f7">Assistant Agent Loop</text>
+  <text x="24" y="47" font-size="11.5" fill="#9aa6b8">Read top to bottom · side arrows handle retries and user picks</text>
+
+  <g transform="translate(502, 22)" font-size="11.5" fill="#a3afc0">
+    <circle cx="0" cy="6" r="4.5" fill="#6ea4ff" />
+    <text x="10" y="10">AI Thinking</text>
+
+    <circle cx="84" cy="6" r="4.5" fill="#2dd4bf" />
+    <text x="94" y="10">Data Lookup</text>
+
+    <circle cx="178" cy="6" r="4.5" fill="#a78bfa" />
+    <text x="188" y="10">Ask User</text>
+
+    <circle cx="252" cy="6" r="4.5" fill="#fbbf24" />
+    <text x="262" y="10">Fact Check</text>
+
+    <circle cx="332" cy="6" r="4.5" fill="#34d399" />
+    <text x="342" y="10">Final Answer</text>
+  </g>
+  <line x1="20" y1="60" x2="920" y2="60" stroke="#2a3140" stroke-width="1" />
+
+  <!-- Diagram Canvas (shifted down by 64px, right by 10px) -->
+  <g transform="translate(10, 64)">
+    <!-- Subtle Background Zones -->
+    <rect x="298" y="68" width="284" height="422" rx="16" fill="#1c2230" fill-opacity="0.85" stroke="#354054" stroke-width="1.2" stroke-dasharray="4 4" />
+    <text x="570" y="84" text-anchor="end" font-size="12" fill="#9aa6b8">Main Loop</text>
+
+    <rect x="656" y="210" width="250" height="132" rx="14" fill="#7c3aed" fill-opacity="0.12" stroke="#a78bfa" stroke-opacity="0.45" stroke-width="1.2" stroke-dasharray="4 4" />
+    <text x="894" y="228" text-anchor="end" font-size="12" fill="#c4b5fd">Wait for User</text>
+
+    <!-- ================= ARROWS ================= -->
+
+    <!-- 1. Start -> AI Thinks -->
+    <path d="M 440 50 L 440 88" fill="none" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr-muted)" />
+
+    <!-- 2. AI Thinks -> Look Up Data -->
+    <path d="M 488 172 L 488 240" fill="none" stroke="#6ea4ff" stroke-width="2" marker-end="url(#arr-primary)" />
+    <rect x="498" y="192" width="96" height="24" rx="6" fill="#1c2230" stroke="#3a4559" />
+    <text x="546" y="208" text-anchor="middle" font-size="12" font-weight="500" fill="#eef2f7">need info</text>
+
+    <!-- 3. Look Up Data -> AI Thinks -->
+    <path d="M 392 244 L 392 176" fill="none" stroke="#2dd4bf" stroke-width="2" marker-end="url(#arr-tool)" />
+    <rect x="264" y="192" width="120" height="24" rx="6" fill="#1c2230" stroke="#3a4559" />
+    <text x="324" y="208" text-anchor="middle" font-size="12" font-weight="500" fill="#eef2f7">send facts back</text>
+
+    <!-- 4. Look Up Data -> Ask User -->
+    <path d="M 560 266 L 671 266" fill="none" stroke="#a78bfa" stroke-width="2" marker-end="url(#arr-interrupt)" />
+    <text x="617" y="258" text-anchor="middle" font-size="12" font-weight="500" fill="#c4b5fd">unclear match</text>
+
+    <!-- 5. Ask User -> Look Up Data -->
+    <path d="M 675 302 L 564 302" fill="none" stroke="#a78bfa" stroke-width="2" marker-end="url(#arr-interrupt)" />
+    <text x="617" y="320" text-anchor="middle" font-size="12" font-weight="500" fill="#c4b5fd">user picks one</text>
+
+    <!-- 6. Look Up Data -> Fact Check (limit reached) -->
+    <path d="M 440 324 L 440 392" fill="none" stroke="#fbbf24" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arr-warning)" />
+    <rect x="382" y="346" width="116" height="24" rx="6" fill="#2b2112" stroke="#d99a2b" />
+    <text x="440" y="362" text-anchor="middle" font-size="12" font-weight="500" fill="#fcd34d">limit reached</text>
+
+    <!-- 7. AI Thinks -> Fact Check (inner-left lane) -->
+    <path d="M 320 148 L 222 148 Q 206 148 206 164 L 206 402 Q 206 418 222 418 L 316 418" fill="none" stroke="#6ea4ff" stroke-width="2" marker-end="url(#arr-primary)" />
+    <rect x="154" y="264" width="104" height="40" rx="8" fill="#1a263a" stroke="#4d8df6" />
+    <text x="206" y="281" text-anchor="middle" font-size="12" font-weight="600" fill="#eef2f7">draft ready</text>
+    <text x="206" y="297" text-anchor="middle" font-size="12" fill="#a3afc0">check it</text>
+
+    <!-- 8. Fact Check -> AI Thinks (outer-left lane: 1 retry) -->
+    <path d="M 320 454 L 84 454 Q 68 454 68 438 L 68 134 Q 68 118 84 118 L 316 118" fill="none" stroke="#fbbf24" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arr-warning)" />
+    <rect x="14" y="264" width="108" height="40" rx="8" fill="#2b2112" stroke="#d99a2b" />
+    <text x="68" y="281" text-anchor="middle" font-size="12" font-weight="600" fill="#fcd34d">fix mistake</text>
+    <text x="68" y="297" text-anchor="middle" font-size="12" fill="#a3afc0">1 retry max</text>
+
+    <!-- 9. Fact Check -> Build Answer -->
+    <path d="M 440 476 L 440 538" fill="none" stroke="#34d399" stroke-width="2.2" marker-end="url(#arr-success)" />
+    <rect x="358" y="495" width="164" height="24" rx="6" fill="#13291e" stroke="#34d399" />
+    <text x="440" y="511" text-anchor="middle" font-size="12" font-weight="500" fill="#6ee7b7">passed or safe backup</text>
+
+    <!-- 10. Build Answer -> Done -->
+    <path d="M 560 578 L 671 578" fill="none" stroke="#34d399" stroke-width="2.2" marker-end="url(#arr-success)" />
+    <text x="617" y="569" text-anchor="middle" font-size="12" font-weight="500" fill="#a3afc0">show &amp; save</text>
+
+    <!-- ================= BOXES ================= -->
+
+    <!-- Start -->
+    <rect x="380" y="16" width="120" height="34" rx="17" fill="#202634" stroke="#465268" stroke-width="1.8" />
+    <text x="440" y="37" text-anchor="middle" font-size="13" font-weight="700" fill="#eef2f7">Start</text>
+
+    <!-- AI Thinks -->
+    <rect x="320" y="92" width="240" height="80" rx="12" fill="#16253e" stroke="#5b9bff" stroke-width="2" />
+    <text x="336" y="114" font-size="11.5" font-weight="700" fill="#7bb0ff">AI (model)</text>
+    <text x="544" y="114" text-anchor="end" font-size="11.5" fill="#a3afc0">up to 10 turns</text>
+    <text x="336" y="138" font-size="16" font-weight="700" fill="#eef2f7">AI Thinks</text>
+    <text x="336" y="158" font-size="12" fill="#b4bfd0">Pick what to search, or write reply</text>
+
+    <!-- Look Up Data -->
+    <rect x="320" y="244" width="240" height="80" rx="12" fill="#102a28" stroke="#2dd4bf" stroke-width="2" />
+    <text x="336" y="266" font-size="11.5" font-weight="700" fill="#5eead4">DATA (tools)</text>
+    <text x="544" y="266" text-anchor="end" font-size="11.5" fill="#a3afc0">up to 12 lookups</text>
+    <text x="336" y="290" font-size="16" font-weight="700" fill="#eef2f7">Look Up Data</text>
+    <text x="336" y="310" font-size="12" fill="#b4bfd0">Search TPDM, tables, signs &amp; map</text>
+
+    <!-- Ask User -->
+    <rect x="675" y="244" width="215" height="80" rx="12" fill="#24193b" stroke="#a78bfa" stroke-width="2" />
+    <text x="691" y="266" font-size="11.5" font-weight="700" fill="#c4b5fd">PAUSE (choose)</text>
+    <text x="691" y="290" font-size="16" font-weight="700" fill="#eef2f7">Ask User</text>
+    <text x="691" y="310" font-size="12" fill="#b4bfd0">Let you pick the right match</text>
+
+    <!-- Fact Check -->
+    <rect x="320" y="396" width="240" height="80" rx="12" fill="#2d2110" stroke="#f5a623" stroke-width="2" />
+    <text x="336" y="418" font-size="11.5" font-weight="700" fill="#fcd34d">CHECK · NO AI (verify)</text>
+    <text x="336" y="442" font-size="16" font-weight="700" fill="#eef2f7">Fact Check</text>
+    <text x="336" y="462" font-size="11.5" fill="#b4bfd0">Verify every source, number &amp; length</text>
+
+    <!-- Build Answer -->
+    <rect x="320" y="542" width="240" height="72" rx="12" fill="#112a1d" stroke="#34d399" stroke-width="2" />
+    <text x="336" y="564" font-size="11.5" font-weight="700" fill="#6ee7b7">OUTPUT (finish)</text>
+    <text x="336" y="586" font-size="16" font-weight="700" fill="#eef2f7">Build Answer</text>
+    <text x="336" y="604" font-size="11.5" fill="#b4bfd0">Add citations, maps &amp; download cards</text>
+
+    <!-- Done -->
+    <rect x="675" y="561" width="116" height="34" rx="17" fill="#112a1d" stroke="#34d399" stroke-width="1.8" />
+    <text x="733" y="582" text-anchor="middle" font-size="13" font-weight="700" fill="#eef2f7">Done</text>
+  </g>
+</svg>

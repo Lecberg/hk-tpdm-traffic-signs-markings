@@ -62,8 +62,8 @@
   <rect x="266" y="108" width="196" height="112" rx="12" fill="#e8f1fd" stroke="#0f5fd7" stroke-width="1.8" />
   <text x="280" y="128" font-size="10.5" font-weight="700" fill="#0f5fd7">PYMUPDF PARSER</text>
   <text x="280" y="149" font-size="14.5" font-weight="700" fill="#141a24">Extract Structure</text>
-  <text x="280" y="169" font-size="11.5" fill="#465162">• 1,638 numbered clauses</text>
-  <text x="280" y="186" font-size="11.5" fill="#465162">• 72 tables (stacked-row fix)</text>
+  <text x="280" y="169" font-size="11.5" fill="#465162">• 1,690 numbered clauses</text>
+  <text x="280" y="186" font-size="11.5" fill="#465162">• 76 tables (stacked-row fix)</text>
   <text x="280" y="203" font-size="11.5" fill="#465162">• 436 diagram page links</text>
 
   <!-- S1 Box 3: Cross-Link & Disambiguate -->
@@ -85,7 +85,7 @@
   <!-- ================= STAGE 2: ONLINE RETRIEVAL ================= -->
   <rect x="24" y="278" width="892" height="172" rx="14" fill="#fef9f0" fill-opacity="0.65" stroke="#e4c995" stroke-width="1.2" stroke-dasharray="4 4" />
   <text x="40" y="299" font-size="11.5" font-weight="700" fill="#c97a00">STAGE 2 — RUNTIME RETRIEVAL</text>
-  <text x="900" y="299" text-anchor="end" font-size="11.5" fill="#5c6675">read_only Docker · 25/25 (100%) Top-5 offline recall</text>
+  <text x="900" y="299" text-anchor="end" font-size="11.5" fill="#5c6675">read_only Docker · 68-case v2.0 · 98.9% L3 recall</text>
 
   <!-- Bridge Arrow: data/tpdm.sqlite -> Hybrid Retriever -->
   <path d="M 806 220 L 806 248 Q 806 258 796 258 L 374 258 Q 364 258 364 268 L 364 308" fill="none" stroke="#0e8a7d" stroke-width="2.2" marker-end="url(#arr-teal)" />

@@ -9,3 +9,6 @@ Thumbs.db
 !.env.example
 .playwright-cli/
 tmp/
+promo/out/
+site/docs/
+_pages/
