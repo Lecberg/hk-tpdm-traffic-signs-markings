@@ -3,7 +3,7 @@ name: Deploy site to GitHub Pages
 on:
   push:
     branches: [main]
-    paths: ["site/**", "pages/**", "docs/src/**", "docs/overrides/**", "mkdocs.yml", "pyproject.toml", "scripts/build_pages.py"]
+    paths: ["site/**", "pages/**", "docs/src/**", "docs/overrides/**", "mkdocs.yml", "pyproject.toml", "scripts/build_pages.py", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -16,11 +16,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -33,5 +30,13 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _pages
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v4
