@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hong Kong Traffic Signs &amp; Road Markings Assistant</title>
+<meta name="description" content="A grounded AI engineering assistant for Hong Kong traffic signs, road markings, and TPDM Volume 3 official design rules — LangGraph agent, zero-dependency SQLite FTS5 RAG, inline spatial maps, and CAD drawings.">
+<link rel="stylesheet" href="assets/style.css?v=20261222d">
+<link rel="stylesheet" href="assets/landing.css?v=20261222d">
+<link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+<script src="assets/theme.js?v=20261222b"></script>
+</head>
+<body class="landing-page">
+<div class="top-sentinel" aria-hidden="true"></div>
+
+<header class="site-header landing-header">
+  <div class="header-inner">
+    <div class="header-top">
+      <div class="brand">
+        <a href="index.html" class="home-link" data-i18n-aria="homeLinkAria" aria-label="Hong Kong Traffic Signs &amp; Road Markings Assistant" title="Hong Kong Traffic Signs &amp; Road Markings Assistant">
+          <img src="assets/icon.svg" alt="" class="logo" width="40" height="40">
+        </a>
+        <div>
+          <h1 data-i18n="brandTitle">HK Traffic Signs Assistant</h1>
+          <div class="subtitle-wrap">
+            <div><p class="subtitle" data-i18n="brandSubtitle">Grounded AI engineering assistant for Hong Kong TPDM Volume 3</p></div>
+          </div>
+        </div>
+      </div>
+      <div class="header-nav-group">
+        <nav class="section-nav" data-i18n-aria="navAria" aria-label="Primary navigation">
+          <a href="#overview" data-section-link="overview" data-i18n="navOverview">Overview</a>
+          <a href="#architecture" data-section-link="architecture" data-i18n="navArch">Architecture</a>
+          <a href="#quickstart" data-section-link="quickstart" data-i18n="navQuickstart">Quick Start</a>
+          <a href="assistant.html" data-assistant-nav hidden data-i18n="navAssistant">Assistant</a>
+        </nav>
+        <span class="nav-sep" aria-hidden="true"></span>
+        <a class="docs-portal-btn" href="docs/" data-doc-path="" data-i18n-aria="docsPortalAria" aria-label="Open Engineering Documentation portal" title="Open Engineering Documentation portal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          <span data-i18n="navDocs">Docs</span>
+          <span class="docs-ext-arrow" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <div class="header-actions">
+        <button id="lang-toggle" class="lang-btn" type="button" data-i18n-aria="langToggleAria" aria-label="Switch language to Simplified Chinese">简体中文</button>
+        <a class="icon-btn" href="https://github.com/Lecberg/hk-tpdm-traffic-signs-markings" target="_blank" rel="noopener noreferrer" data-i18n-aria="githubAria" aria-label="GitHub repository" title="GitHub">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.58 2 12.26c0 4.54 2.87 8.39 6.84 9.75.5.09.68-.22.68-.49 0-.24-.01-1.04-.01-1.88-2.78.62-3.37-1.21-3.37-1.21-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.37-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05A9.35 9.35 0 0 1 12 6.84c.85 0 1.71.12 2.51.35 1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.81-4.57 5.06.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.59.69.49A10.27 10.27 0 0 0 22 12.26C22 6.58 17.52 2 12 2z"/></svg>
+        </a>
+        <button id="theme-toggle" class="icon-btn" type="button" aria-pressed="false" aria-label="Switch to dark theme" title="Switch to dark theme">
+          <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M18.8 5.2l-1.4 1.4M6.6 17.4l-1.4 1.4"/></svg>
+          <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="landing-main">
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-copy">
+      <div class="kicker-pill" data-i18n="heroKicker">LangGraph Agent · SQLite FTS5 RAG · Hong Kong TPDM Vol. 3</div>
+      <h2 class="hero-title" data-i18n="heroTitle">Grounded AI Assistant for Hong Kong Traffic Signs &amp; Road Markings</h2>
+      <p class="hero-lead" data-i18n="heroLead">
+        Ask design-rule, siting, or spatial sign-audit questions in English, Traditional Chinese, or Cantonese. Every reply runs through a bounded LangGraph control loop with opaque session handles, deterministic numeric verification, inline Leaflet mini-maps, and AutoCAD-ready DXF drawings.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="docs/" data-doc-path="" data-i18n="ctaDocs">Read Engineering Docs →</a>
+        <a class="btn btn-accent-outline" href="assistant.html" data-assistant-nav hidden data-i18n="ctaOpenAssistant">Open Local Assistant →</a>
+        <a class="btn btn-secondary" href="#quickstart" data-i18n="ctaQuickstart">Run Locally (Docker)</a>
+        <a class="btn btn-ghost" href="https://github.com/Lecberg/hk-tpdm-traffic-signs-markings" target="_blank" rel="noopener noreferrer" data-i18n="ctaGithub">GitHub Repository ↗</a>
+      </div>
+      <div class="sign-strip" aria-hidden="true">
+        <img src="map-icons/TS_101.svg" width="34" height="34" alt="">
+        <img src="map-icons/TS_102.svg" width="38" height="34" alt="">
+        <img src="map-icons/TS_115.svg" width="34" height="34" alt="">
+        <img src="map-icons/TS_116.svg" width="34" height="34" alt="">
+        <img src="map-icons/TS_106.svg" width="34" height="34" alt="">
+        <img src="map-icons/TS_108.svg" width="34" height="34" alt="">
+        <img src="map-icons/TS_182.svg" width="29" height="34" alt="">
+      </div>
+    </div>
+
+    <div class="hero-showcase">
+      <div class="showcase-tabs no-anim" role="tablist" data-i18n-aria="showcaseTabsAria" aria-label="Assistant preview modes">
+        <span class="tab-indicator" aria-hidden="true"></span>
+        <button id="showcase-tab-map" class="showcase-tab active" type="button" role="tab" aria-selected="true" aria-controls="showcase-panel-map" tabindex="0" data-showcase="map" data-i18n="tabSpatial">Spatial Queries &amp; Inline Map</button>
+        <button id="showcase-tab-rag" class="showcase-tab" type="button" role="tab" aria-selected="false" aria-controls="showcase-panel-rag" tabindex="-1" data-showcase="rag" data-i18n="tabRag">TPDM Design Rules Q&amp;A</button>
+      </div>
+      <div class="tab-panels showcase-panels">
+        <figure class="showcase-frame tab-panel is-active" id="showcase-panel-map" role="tabpanel" aria-labelledby="showcase-tab-map" aria-hidden="false">
+          <img src="assets/showcase/assistant-inline-map.png" width="1024" height="816" data-i18n-alt="altSpatial" alt="Full-page Assistant tab showing persistent session history sidebar, Mong Kok 1 km Stop sign follow-up, embedded inline Leaflet mini-map, and TS_101 CAD downloads">
+          <figcaption data-i18n="capSpatial">Multi-turn follow-up in a persisted session: expands Mong Kok Stop signs to 1 km (36 records), renders an interactive Leaflet mini-map inline, and attaches TS_101 SVG/DXF downloads.</figcaption>
+        </figure>
+        <figure class="showcase-frame tab-panel" id="showcase-panel-rag" role="tabpanel" aria-labelledby="showcase-tab-rag" aria-hidden="true" inert>
+          <img src="assets/showcase/assistant-tpdm-qa.png" width="1024" height="864" data-i18n-alt="altRag" alt="Assistant answering a TPDM visibility design rule question with verified citations, clause card, and structured Table 2.3.2.1">
+          <figcaption data-i18n="capRag">Answering “When is a Stop sign justified over Give Way?” with verified citations expanded to [TPDM §2.3.2.6–2.3.2.18, pp. 20–22] and the full 5-row Table 2.3.2.1.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- Verified Metrics Strip -->
+  <section class="metrics-strip" data-i18n-aria="metricsAria" aria-label="Verified system benchmarks">
+    <div class="metric-tile reveal">
+      <div class="metric-val">1,690 / 76</div>
+      <div class="metric-lbl" data-i18n="mIndex">Indexed TPDM Vol. 3 clauses &amp; structured tables (Aug 2026)</div>
+    </div>
+    <div class="metric-tile reveal">
+      <div class="metric-val">98.9% / 100%</div>
+      <div class="metric-lbl" data-i18n="mRecall">Layer 3 agentic clause recall &amp; table recall (68-case v2.0)</div>
+    </div>
+    <div class="metric-tile reveal">
+      <div class="metric-val">100% / 0.0%</div>
+      <div class="metric-lbl" data-i18n="mSafety">Near-miss abstention accuracy &amp; vital contradiction rate</div>
+    </div>
+    <div class="metric-tile reveal">
+      <div class="metric-val">157,372 · 1,327</div>
+      <div class="metric-lbl" data-i18n="mData">Surveyed HK sign records &amp; downloadable SVG/DXF drawings</div>
+    </div>
+  </section>
+
+  <!-- Core Capabilities -->
+  <section id="overview" class="section-block">
+    <div class="section-head reveal">
+      <span class="section-eyebrow" data-i18n="ovEyebrow">Core Capabilities</span>
+      <h3 data-i18n="ovTitle">Three Local Data Planes Behind One Grounded Agent</h3>
+      <p data-i18n="ovDesc">No vector server, no external database, and no unverified prose. Every tool call is schema-validated, bounded, and audited before reaching the UI.</p>
+    </div>
+    <div class="pillars-grid">
+      <article class="pillar-card reveal">
+        <div class="pillar-tag">SQLite FTS5 · 3.8 MB RO</div>
+        <h4 data-i18n="p1Title">Citation-Backed TPDM Volume 3 RAG</h4>
+        <p data-i18n="p1Body">Parses all 764 pages of Hong Kong Transport Department's TPDM Volume 3 into numbered clauses, normalized borderless tables, diagram pages, and cross-references. Combines exact code boosts, a 50+ entry Hong Kong Cantonese glossary, and weighted BM25 in immutable read-only SQLite.</p>
+        <a class="card-link" href="docs/assistant/tpdm-rag/" data-doc-path="assistant/tpdm-rag/" data-i18n="p1Link">Explore RAG internals →</a>
+      </article>
+      <article class="pillar-card reveal">
+        <div class="pillar-tag">EPSG:2326 → WGS84 · Split Cells</div>
+        <h4 data-i18n="p2Title">Spatial Analytics &amp; Inline Mini-Maps</h4>
+        <p data-i18n="p2Body">Resolves Hong Kong places via local gazetteer + Lands Department API, queries ~157,372 surveyed traffic signs across adaptive split cells inside any 0.01–5 km radius, compares districts, and expands interactive Leaflet mini-maps directly inside chat responses.</p>
+        <a class="card-link" href="docs/assistant/spatial-and-catalog/" data-doc-path="assistant/spatial-and-catalog/" data-i18n="p2Link">Explore spatial engine →</a>
+      </article>
+      <article class="pillar-card reveal">
+        <div class="pillar-tag">LangGraph · 4-Rail Guardrails</div>
+        <h4 data-i18n="p3Title">Deterministic Verification &amp; Persistent History</h4>
+        <p data-i18n-rich="p3Body">Opaque session handles (<code>p1</code>, <code>c1</code>, <code>t1</code>) prevent coordinate and page-number hallucination. A deterministic verify gate checks every handle and digit with at most 1 bounded repair, while SQLite WAL persistence keeps full sessions and agent memory across restarts.</p>
+        <a class="card-link" href="docs/assistant/guardrails/" data-doc-path="assistant/guardrails/" data-i18n="p3Link">Explore guardrails →</a>
+      </article>
+    </div>
+  </section>
+
+  <!-- Architecture & Evaluation -->
+  <section id="architecture" class="section-block">
+    <div class="section-head reveal">
+      <span class="section-eyebrow" data-i18n="archEyebrow">Engineering Deep-Dive</span>
+      <h3 data-i18n="archTitle">Deterministic Control Loop, Transparent Benchmarks</h3>
+      <p data-i18n="archDesc">The LLM acts strictly as a bounded planner inside a verifiable state machine, audited continuously by a 4-layer RAG benchmark and 106 offline tests.</p>
+    </div>
+
+    <div class="diagram-panel reveal">
+      <div class="showcase-tabs no-anim" role="tablist" data-i18n-aria="diagramTabsAria" aria-label="Architecture diagrams">
+        <span class="tab-indicator" aria-hidden="true"></span>
+        <button id="diagram-tab-loop" class="showcase-tab active" type="button" role="tab" aria-selected="true" aria-controls="diagram-panel-loop" tabindex="0" data-diagram="loop" data-i18n="dTabLoop">LangGraph Agent Loop</button>
+        <button id="diagram-tab-rag" class="showcase-tab" type="button" role="tab" aria-selected="false" aria-controls="diagram-panel-rag" tabindex="-1" data-diagram="rag" data-i18n="dTabRag">Two-Stage FTS5 RAG Pipeline</button>
+      </div>
+      <div class="tab-panels diagram-panels">
+        <div class="diagram-stage tab-panel is-active" id="diagram-panel-loop" role="tabpanel" aria-labelledby="diagram-tab-loop" aria-hidden="false">
+          <img class="diagram-img diagram-img--light" src="assets/showcase/agent-loop.svg" width="940" height="712" data-i18n-alt="altLoop" alt="LangGraph Agent Loop flowchart: Start to AI Thinks, Tool Lookup, Human Choice, Deterministic Verify Gate with 1x repair, and Finish">
+          <img class="diagram-img diagram-img--dark" src="assets/showcase/agent-loop-dark.svg" width="940" height="712" data-i18n-alt="altLoop" alt="LangGraph Agent Loop flowchart: Start to AI Thinks, Tool Lookup, Human Choice, Deterministic Verify Gate with 1x repair, and Finish">
+        </div>
+        <div class="diagram-stage tab-panel" id="diagram-panel-rag" role="tabpanel" aria-labelledby="diagram-tab-rag" aria-hidden="true" inert>
+          <img class="diagram-img diagram-img--light" src="assets/showcase/tpdm-rag-pipeline.svg" width="940" height="472" data-i18n-alt="altPipeline" alt="Two-stage SQLite FTS5 RAG pipeline: offline PDF indexing into tpdm.sqlite and read-only runtime retrieval">
+          <img class="diagram-img diagram-img--dark" src="assets/showcase/tpdm-rag-pipeline-dark.svg" width="940" height="472" data-i18n-alt="altPipeline" alt="Two-stage SQLite FTS5 RAG pipeline: offline PDF indexing into tpdm.sqlite and read-only runtime retrieval">
+        </div>
+      </div>
+      <p class="diagram-scroll-hint" data-i18n="diagramScrollHint">Swipe horizontally to inspect diagram ↔</p>
+    </div>
+
+    <div class="doc-cards-grid">
+      <a class="doc-card reveal" href="docs/assistant/architecture/" data-doc-path="assistant/architecture/">
+        <span class="doc-card-kicker">arc42 · C4 Levels 1–3</span>
+        <strong data-i18n="dc1Title">System Architecture</strong>
+        <span data-i18n="dc1Desc">Dual-edition topology, container hardening, security boundary, and data planes.</span>
+      </a>
+      <a class="doc-card reveal" href="docs/assistant/agent-loop/" data-doc-path="assistant/agent-loop/">
+        <span class="doc-card-kicker">LangGraph · DeepSeek High Reasoning</span>
+        <strong data-i18n="dc2Title">Agent Control Loop</strong>
+        <span data-i18n="dc2Desc">StateGraph transitions, budgets (10 calls / 90 s), HITL interrupt &amp; resume.</span>
+      </a>
+      <a class="doc-card reveal" href="docs/evaluation/rag-benchmark/" data-doc-path="evaluation/rag-benchmark/">
+        <span class="doc-card-kicker">v2.0 · 68 Cases · 4 Layers</span>
+        <strong data-i18n="dc3Title">4-Layer RAG Benchmark</strong>
+        <span data-i18n="dc3Desc">Index audit, IR metrics, agentic recall, TREC/CRAG judge &amp; human calibration.</span>
+      </a>
+      <a class="doc-card reveal" href="docs/reference/api/" data-doc-path="reference/api/">
+        <span class="doc-card-kicker">18 Endpoints · 8 Tools</span>
+        <strong data-i18n="dc4Title">API &amp; Tool Reference</strong>
+        <span data-i18n="dc4Desc">Complete HTTP contracts, JSON Schemas, rate limits, and SQLite DDLs.</span>
+      </a>
+      <a class="doc-card reveal" href="docs/adr/" data-doc-path="adr/">
+        <span class="doc-card-kicker">MADR · ADR-001 to 005</span>
+        <strong data-i18n="dc5Title">Architecture Decisions</strong>
+        <span data-i18n="dc5Desc">Why FTS5 over vector DB, opaque handles, split storage, and data-only cards.</span>
+      </a>
+      <a class="doc-card reveal" href="docs/modules/svg2dxf-converter/" data-doc-path="modules/svg2dxf-converter/">
+        <span class="doc-card-kicker">Shapely · ezdxf · R2010</span>
+        <strong data-i18n="dc6Title">Companion Modules &amp; CAD</strong>
+        <span data-i18n="dc6Desc">SVG-to-DXF geometric reconstruction, map tiling, and indexing runbooks.</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- Quick Start -->
+  <section id="quickstart" class="section-block">
+    <div class="section-head reveal">
+      <span class="section-eyebrow" data-i18n="qsEyebrow">Local Deployment</span>
+      <h3 data-i18n="qsTitle">Launch the Full Assistant Locally with Docker</h3>
+      <p data-i18n-rich="qsDesc">Runs hardened read-only containers bound to <code>127.0.0.1:8517</code> with persistent SQLite history. Bring your own DeepSeek, OpenAI, Vercel AI Gateway, or OpenAI-compatible API key.</p>
+    </div>
+    <div class="qs-grid">
+      <div class="qs-step reveal">
+        <div class="qs-num">1</div>
+        <div class="qs-content">
+          <h4 data-i18n-rich="qs1Title">Clone &amp; configure <code>.env</code></h4>
+          <div class="code-box">
+            <pre><code>git clone https://github.com/Lecberg/hk-tpdm-traffic-signs-markings.git
+cd hk-tpdm-traffic-signs-markings
+cp .env.example .env
+# Set AI_PROVIDER=deepseek and DEEPSEEK_API_KEY=...</code></pre>
+            <button class="copy-btn" type="button" data-copy="git clone https://github.com/Lecberg/hk-tpdm-traffic-signs-markings.git&#10;cd hk-tpdm-traffic-signs-markings&#10;cp .env.example .env" data-i18n="copy">Copy</button>
+          </div>
+        </div>
+      </div>
+      <div class="qs-step reveal">
+        <div class="qs-num">2</div>
+        <div class="qs-content">
+          <h4 data-i18n="qs2Title">Build &amp; start the stack</h4>
+          <div class="code-box">
+            <pre><code>docker compose up --build -d</code></pre>
+            <button class="copy-btn" type="button" data-copy="docker compose up --build -d" data-i18n="copy">Copy</button>
+          </div>
+        </div>
+      </div>
+      <div class="qs-step reveal">
+        <div class="qs-num">3</div>
+        <div class="qs-content">
+          <h4 data-i18n="qs3Title">Open the local Assistant, Gallery &amp; Map</h4>
+          <p class="qs-note" data-i18n-rich="qs3Body">Visit <code>http://localhost:8517/assistant.html</code> for multi-turn RAG &amp; map chat, or <code>http://localhost:8517/</code> for the local Drawing Gallery and Interactive Map.</p>
+          <a class="card-link" href="docs/getting-started/quickstart/" data-doc-path="getting-started/quickstart/" data-i18n="qsGuideLink">Full setup &amp; provider guide →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="landing-footer">
+  <div class="footer-inner">
+    <div class="footer-meta">
+      <p data-i18n-rich="footerAttr">
+        Built on Hong Kong Transport Department's <strong>TPDM Volume 3 (August 2026)</strong> and <strong>Digitized Traffic Aids Drawings</strong> open data. Provided as a technical reference and drafting aid — always verify against the official PDF and legislation before works submissions.
+      </p>
+      <p class="footer-links">
+        <a href="docs/" data-doc-path="" data-i18n="footerDocs">Engineering Documentation</a>
+        <span>·</span>
+        <a href="docs/evaluation/rag-benchmark/" data-doc-path="evaluation/rag-benchmark/" data-i18n="footerBench">RAG Benchmark v2.0</a>
+        <span>·</span>
+        <a href="https://github.com/Lecberg/hk-tpdm-traffic-signs-markings" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </p>
+    </div>
+
+    <!-- Discreet collapsed drawer for standalone static tools (Gallery & Map) -->
+    <details class="companion-drawer">
+      <summary data-i18n="drawerSummary">Companion Tools &amp; Static Previews</summary>
+      <div class="drawer-body">
+        <p class="drawer-note" data-i18n="drawerNote">Standalone static browser tools shipped alongside the Assistant for direct lookup without Docker:</p>
+        <div class="drawer-links">
+          <a href="gallery.html" data-i18n="drawerGallery">Drawing Gallery (1,327 SVG/DXF) →</a>
+          <a href="map.html" data-i18n="drawerMap">Interactive Survey Map (~157k Signs) →</a>
+          <a href="docs/modules/svg2dxf-converter/" data-doc-path="modules/svg2dxf-converter/" data-i18n="drawerCli">svg2dxf CAD Converter →</a>
+        </div>
+      </div>
+    </details>
+  </div>
+</footer>
+
+<button id="to-top" class="to-top" type="button" data-i18n-aria="toTopAria" aria-label="Back to top" title="Back to top">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+</button>
+
+<script src="assets/landing.js?v=20261222d"></script>
+</body>
+</html>

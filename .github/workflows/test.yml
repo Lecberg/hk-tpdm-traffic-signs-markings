@@ -12,6 +12,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install -e '.[dev,agent]'
+      - run: python -m pip install -e '.[dev,agent,docs]'
       - run: python -m pytest tests/ -q
+      - run: python scripts/build_pages.py --output /tmp/pages-site
       - run: docker compose config --quiet

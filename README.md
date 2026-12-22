@@ -13,7 +13,7 @@ combining a LangGraph tool-calling agent, citation-backed manual RAG, inline spa
 ![LangGraph Agent](https://img.shields.io/badge/agent-LangGraph%20%2B%20FTS5%20RAG-0f5fd7)
 ![1,327 drawings](https://img.shields.io/badge/drawings-1%2C327-0f5fd7)
 
-**[Run the Assistant](#quick-start)** · **[Agent Loop](#agent-loop-framework)** · **[Design Manual RAG](#design-manual-rag-mechanism)** · [Public Gallery](https://lecberg.github.io/hk-tpdm-traffic-signs-markings/) · [Public Map](https://lecberg.github.io/hk-tpdm-traffic-signs-markings/map.html) · [CLI Converter](#convert-your-own-files-svg2dxf)
+**[Product Website](https://lecberg.github.io/hk-tpdm-traffic-signs-markings/)** · **[Docs (EN)](https://lecberg.github.io/hk-tpdm-traffic-signs-markings/docs/)** · **[中文文档](https://lecberg.github.io/hk-tpdm-traffic-signs-markings/docs/zh/)** · **[Run the Assistant](#quick-start)** · **[Agent Loop](#agent-loop-framework)** · **[Design Manual RAG](#design-manual-rag-mechanism)** · [CLI Converter](#convert-your-own-files-svg2dxf)
 
 <br>
 
@@ -33,15 +33,16 @@ combining a LangGraph tool-calling agent, citation-backed manual RAG, inline spa
 
 At the core of this project is a **full-page bilingual AI Assistant** (`English` / `繁體中文`) built for Hong Kong traffic engineering workflows. Ask questions in plain language and get verified answers backed by three local data planes — without hallucinations, invented coordinates, or unverified manual quotes:
 
-1. **Official Design Rules Q&A (RAG):** Searches 1,638 clauses, 72 structured tables, and 436 diagram references from Hong Kong Transport Department's *Transport Planning and Design Manual (TPDM) Volume 3 (August 2026)*, returning concise takeaways paired with clickable PDF page links and full clause/table cards.
+1. **Official Design Rules Q&A (RAG):** Searches 1,690 clauses, 76 structured tables, and 436 diagram references from Hong Kong Transport Department's *Transport Planning and Design Manual (TPDM) Volume 3 (August 2026)*, returning concise takeaways paired with clickable PDF page links and full clause/table cards.
 2. **Surveyed Sign Spatial Analytics & Inline Maps:** Resolves Hong Kong places, counts and compares ~157,000 surveyed Transport Department traffic signs within any radius (`0.01–5 km`), and opens interactive **inline Leaflet mini-maps directly inside chat responses** when you click **Show on map**.
 3. **CAD Drawing Catalog & Persistent Sessions:** Surfaces matching `TS` / `RM` drawings with one-click **SVG** and AutoCAD-ready **DXF** downloads, and persists multi-session chat history (plus agent context for follow-ups) locally in SQLite across Docker and computer restarts.
 
 | Module | Role in the Project | Runtime |
 | --- | --- | --- |
 | 💬 **[Assistant (`assistant.html`)](#the-assistant)** | Core AI workspace: multi-turn chat, citation-backed design manual RAG, spatial sign counts, inline mini-maps, CAD downloads, and persistent session history sidebar. | Local Docker + model API key |
-| 🗺️ **[Map (`map.html`)](#interactive-map)** | Standalone full-screen map of ~157,000 surveyed sign locations with manual place/code search, draggable radius circle, and per-drawing breakdown. | Browser (public site or Docker) |
-| 🗂️ **[Gallery (`index.html`)](#drawing-gallery)** | Searchable catalog of 1,327 drawings (1,176 traffic signs, 151 road markings) with SVG and DXF downloads. | Browser (public site or Docker) |
+| 🌐 **[Product Site & Docs (`index.html`, `/docs/`)](https://lecberg.github.io/hk-tpdm-traffic-signs-markings/)** | Bilingual (`EN` / `简体中文`) product introduction portal and 25-page engineering & architecture documentation (Diátaxis, arc42/C4, ADRs, API/tool contracts, 4-layer benchmark). | Browser (GitHub Pages or Docker) |
+| 🗺️ **[Map (`map.html`)](#interactive-map)** | Standalone full-screen map of ~157,000 surveyed sign locations with manual place/code search, draggable radius circle, and per-drawing breakdown. | Browser (GitHub Pages or Docker) |
+| 🗂️ **[Gallery (`gallery.html`)](#drawing-gallery)** | Searchable catalog of 1,327 drawings (1,176 traffic signs, 151 road markings) with SVG and DXF downloads. | Browser (GitHub Pages or Docker) |
 | 📐 **[`svg2dxf`](#convert-your-own-files-svg2dxf)** | Python CLI converting custom SVG traffic drawings into clean, solid-fill AutoCAD DXF files. | Python 3.9+ |
 
 ---
@@ -94,7 +95,7 @@ The assistant runs on a bounded **LangGraph** state machine (`src/svg2dxf/server
   3. TPDM replies stay concise and scannable (1-sentence headline + short bullets) unless the user explicitly asks for full details.
   - On the first failure, the agent gets **at most 1 repair turn** (`tool_choice="none"`) without leaking failed drafts into the trusted number pool. If it still fails, `_finish()` falls back to a deterministic bilingual summary.
 - **Data-Only UI Cards:** Map count boxes, inline mini-maps, TPDM clause/table cards, and SVG/DXF download cards are constructed strictly from verified tool outputs (`presentation.py`) — never parsed from model prose.
-- **Execution Budgets & Isolation:** Max **8 model calls**, **12 tool calls**, **1 repair attempt**, **60 s** turn timeout, **5 requests/min** per session, and **60 requests/hr** globally. Every answer exposes a collapsible **How it ran** step trace.
+- **Execution Budgets & Isolation:** Max **10 model calls**, **12 tool calls**, **1 repair attempt**, **90 s** turn timeout, **5 requests/min** per session, and **60 requests/hr** globally. Every answer exposes a collapsible **How it ran** step trace.
 
 ---
 
@@ -105,11 +106,11 @@ Rather than deploying an external vector database or heavy runtime embedding sta
 ![Design Manual two-stage SQLite FTS5 RAG pipeline: Stage 1 offline indexing into data/tpdm.sqlite and Stage 2 read-only runtime retrieval with opaque handles and grounded UI output](docs/tpdm-rag-pipeline.svg)
 
 ### Why This RAG Design Works Well for Technical Standards
-- **Structure-Preserving Parsing (`scripts/build_tpdm_index.py`):** Preserves numbered clause hierarchy (`1,638` clauses across all 7 chapters), governing topic codes, page ranges, and `436` diagram captions/pages. A custom `normalize_table_rows()` pass expands borderless stacked-line PDF tables (such as `Table 2.3.2.1`'s five speed/visibility rows) while keeping spanning remarks intact.
+- **Structure-Preserving Parsing (`scripts/build_tpdm_index.py`):** Preserves numbered clause hierarchy (`1,690` clauses across all 7 chapters), `76` normalized tables, governing topic codes, page ranges, and `436` diagram captions/pages. A custom `normalize_table_rows()` pass expands borderless stacked-line PDF tables (such as `Table 2.3.2.1`'s five speed/visibility rows) while keeping spanning remarks intact.
 - **Clean Code Disambiguation:** Separates downloadable TPDM drawing codes (`TS`, `RM` — `452` codes validated against `site/index.json`) from statutory Road Traffic (Traffic Control) Regulations figure numbers (`TC`) so queries never confuse the two numbering systems.
-- **Exact + Weighted BM25 Retrieval (`src/svg2dxf/server/tpdm.py`):** Exact clause IDs (`2.3.2.6`), table IDs (`Table 2.3.2.1`), and drawing codes (`TS 102`, `RM 1001`) get boosted first; natural-language queries use column-weighted SQLite FTS5 BM25 with an AND-then-OR fallback (`min_token_hits=2` for 3+ word queries to suppress noisy single-word hits and trigger clean zero-hit abstention on out-of-scope questions).
+- **Exact + Weighted BM25 Retrieval (`src/svg2dxf/server/tpdm.py`):** Exact clause IDs (`2.3.2.6`), table IDs (`Table 2.3.2.1`), and drawing codes (`TS 102`, `RM 1001`) get boosted first; natural-language queries combine a 50+ term Hong Kong Cantonese engineering glossary with column-weighted SQLite FTS5 BM25 and an AND-then-OR fallback (`min_token_hits=2` for 3+ word queries to suppress noisy single-word hits and trigger clean zero-hit abstention on out-of-scope questions).
 - **Read-Only Container Fit:** `data/tpdm.sqlite` (`3.8 MB`) ships inside the image without bundling the 36.6 MB source PDF and opens via SQLite URI `mode=ro&immutable=1` — zero extra runtime pip packages and full compatibility with Docker `read_only: true`.
-- **Benchmarked Retrieval & End-to-End Quality:** Evaluated against a 25-case benchmark across all 7 chapters (`data/tpdm-eval-cases.json`, `scripts/eval_tpdm_rag.py`) achieving **25/25 (100%) Top-5 retrieval recall** offline and verified end-to-end against live LLM runs.
+- **4-Layer Benchmarked Quality:** Evaluated across a 68-case stratified bilingual benchmark (`data/tpdm-benchmark-v2.json`, `scripts/run_tpdm_benchmark.py`) achieving **98.9% Layer 3 agentic clause recall**, **100.0% table recall**, **100.0% near-miss abstention**, **0.0% vital contradictions**, and **97.6% citation attribution precision** (plus 25/25 offline Top-5 recall on `scripts/eval_tpdm_rag.py`). See the full [4-Layer Benchmark Report](https://lecberg.github.io/hk-tpdm-traffic-signs-markings/docs/evaluation/rag-benchmark/).
 
 ### Session Persistence Architecture (`src/svg2dxf/server/session_store.py`)
 - User conversations live in a **separate** SQLite WAL database (`/var/lib/svgcad/sessions.sqlite`) mounted on a named Docker volume (`assistant_history`), keeping `data/tpdm.sqlite` immutable and private chat logs strictly outside Git.
@@ -138,7 +139,7 @@ Rather than deploying an external vector database or heavy runtime embedding sta
    docker compose up --build -d
    ```
 
-4. Open **http://localhost:8517/assistant.html** (or switch between **Gallery**, **Map**, and **Assistant** from the top bar).
+4. Open **http://localhost:8517/assistant.html** (or browse the local Drawing Gallery at `http://localhost:8517/` and Interactive Map at `http://localhost:8517/map.html`).
 
 Stop containers while keeping your saved chat history:
 
@@ -198,11 +199,11 @@ Explore ~157,000 surveyed Transport Department traffic signs across Hong Kong. F
 
 ### Drawing Gallery
 
-**[Open the public gallery →](https://lecberg.github.io/hk-tpdm-traffic-signs-markings/)**
+**[Open the standalone gallery →](https://lecberg.github.io/hk-tpdm-traffic-signs-markings/gallery.html)**
 
 Browse and search all **1,327** Hong Kong TPDM drawings (1,176 traffic signs and 151 road markings) by code, view surveyed map counts per sign, and download crisp **SVG** or AutoCAD-ready **DXF** files.
 
-[![Gallery of Hong Kong TPDM traffic sign drawings with SVG and DXF download buttons](docs/gallery-overview.png)](https://lecberg.github.io/hk-tpdm-traffic-signs-markings/)
+[![Gallery of Hong Kong TPDM traffic sign drawings with SVG and DXF download buttons](docs/gallery-overview.png)](https://lecberg.github.io/hk-tpdm-traffic-signs-markings/gallery.html)
 
 ### Convert Your Own Files (`svg2dxf`)
 
@@ -227,26 +228,33 @@ Writes a clean, solid-fill `sign.dxf` beside `sign.svg`.
 
 ## For Developers
 
+Full engineering documentation (architecture, LangGraph loop, FTS5 RAG internals, 4-rail guardrails, HTTP API & tool contracts, 4-layer benchmark, and ADRs) is hosted live in **[English](https://lecberg.github.io/hk-tpdm-traffic-signs-markings/docs/)** and **[简体中文](https://lecberg.github.io/hk-tpdm-traffic-signs-markings/docs/zh/)**.
+
 | Path | Contents |
 | --- | --- |
 | `src/svg2dxf/server/` | Flask API (`app.py`), LangGraph agent & verify gate (`search_agent.py`), tool registry (`tools.py`), TPDM SQLite FTS5 retriever (`tpdm.py`), persistent session store (`session_store.py`), spatial query engine (`geo.py`), and deterministic card presenter (`presentation.py`). |
-| `site/` | Frontend pages (`assistant.html`, `map.html`, `index.html`), full-page chat & history UI (`assets/assistant.js`), reusable inline Leaflet mini-map (`assets/inline-map.js`), map/gallery scripts, drawings, and pre-partitioned map data. |
-| `data/` | Read-only design manual SQLite index (`tpdm.sqlite`), index audit report (`tpdm-index-report.json`), 25-case RAG eval suite (`tpdm-eval-cases.json`), verified bilingual sign metadata (`sign-metadata.json`), and place gazetteer (`places.json`). |
-| `scripts/` | Offline TPDM PDF indexer (`build_tpdm_index.py`), RAG & agent evaluation runners (`eval_tpdm_rag.py`, `eval_agent.py`), site/map builders, and Playwright UI check (`check_agent_ui.py`). |
-| `docker/`, `compose.yaml` | Read-only hardened Docker containers + `assistant_history` named volume. |
-| `tests/` | 85 automated unit, API, agent-loop, TPDM RAG, and SQLite restart-persistence tests. |
+| `site/` | Local Docker/dev web app — Drawing Gallery (`index.html`), full-page Assistant (`assistant.html`), Interactive Map (`map.html`), chat/history/inline-map scripts, drawings, and pre-partitioned map data. |
+| `pages/` | GitHub Pages static overlay — bilingual Product Introduction landing page (`index.html`), relocated Gallery (`gallery.html`), responsive/theme-sync frontend assets, and light/dark architecture SVGs (assembled with `site/` + `/docs/` via `scripts/build_pages.py`). |
+| `docs/src/`, `mkdocs.yml` | Bilingual (`en` + `zh-CN`) Material for MkDocs engineering documentation compiled into `/docs/` for GitHub Pages. |
+| `data/` | Read-only design manual SQLite index (`tpdm.sqlite`), index audit report (`tpdm-index-report.json`), 68-case v2.0 RAG benchmark (`tpdm-benchmark-v2.json`), 25-case smoke suite (`tpdm-eval-cases.json`), verified bilingual sign metadata (`sign-metadata.json`), and place gazetteer (`places.json`). |
+| `scripts/` | Offline TPDM PDF indexer (`build_tpdm_index.py`), GitHub Pages assembler (`build_pages.py`), 4-layer RAG benchmark runner (`run_tpdm_benchmark.py`, `tpdm_bench/`), agent evaluation runners (`eval_tpdm_rag.py`, `eval_agent.py`), site/map builders, and Playwright UI checks (`check_agent_ui.py`, `check_map_ui.py`). |
+| `docker/`, `compose.yaml` | Read-only hardened Docker containers (`web.Dockerfile` + `backend.Dockerfile`) + `assistant_history` named volume. |
+| `tests/` | 106 automated offline unit, API, agent-loop, TPDM RAG, benchmark, restart-persistence, and site/docs parity tests across 12 modules. |
 
-### Run Tests & Evaluations
+### Run Tests, Benchmarks & Docs Build
 
 ```sh
-# Install dev + agent extras
-pip install -e ".[dev,agent]"
+# Install dev + agent + docs extras
+pip install -e ".[dev,agent,docs]"
 
-# Full automated test suite (85 tests, completely offline)
+# Full automated test suite (completely offline)
 python -m pytest tests/ -q
 
-# Offline TPDM RAG retrieval recall benchmark (25 cases)
-python scripts/eval_tpdm_rag.py --retrieval-only
+# Strict bilingual documentation build
+mkdocs build --strict -d site/docs
+
+# Zero-cost offline Layers 1 & 2 TPDM RAG audit + IR benchmark (68 cases)
+python scripts/run_tpdm_benchmark.py --layers 1,2 --split all
 
 # Optional: rebuild data/tpdm.sqlite from local TPDM Volume 3 PDF
 pip install -e ".[tpdm]"
