@@ -1,25 +1,28 @@
-# ADR-004: Deterministic Data-Only UI Cards & Embedded Inline Mini-Maps
+# Why Fixed Data Cards & Inline Maps
 
-- **Status:** Accepted
-- **Scope:** `src/svg2dxf/server/presentation.py`, `site/assets/assistant.js`, `site/assets/inline-map.js`
+## The Challenge
 
-## Context
+Asking an AI to type out big tables, download links, coordinates, and sign counts in plain text leads to broken links, dropped table rows, and subtle typos. And forcing you to jump back and forth to a separate map page every time you ask about a location breaks your train of thought — especially when comparing two districts.
 
-In engineering assistants, asking an LLM to format large markdown tables, download links, coordinates, or map summaries leads to broken URLs, dropped rows, mangled numeric formatting, and context-switching friction when users have to jump back and forth between chat and a separate map tab.
+## What We Chose
 
-## Decision
+We split **written explanation** from **factual display**:
 
-Separate **narrative synthesis** from **factual presentation**:
+1. **Fixed data cards built straight from official data:** The AI writes only the short summary. All clause cards, full TPDM tables (such as `Table 2.3.2.1`), official PDF page links, surveyed sign counts, and SVG/DXF download buttons are generated directly from verified lookup results.
+2. **Interactive mini-maps inside the chat:** Clicking **Show on map** (or reviewing candidate pins when a place name is ambiguous) opens an interactive map right inside that chat reply, using the exact same map tiles and sign icons as the full-screen map.
 
-1. **Deterministic Presenter (`presentation.py`):** Construct all structured UI blocks (`tpdm` clause/table cards, `map` count summaries, `signs` download cards, `places` lists, `notice` errors) and actions (`open_map`, `show_gallery`) strictly from verified tool outputs (`Outcome.cards`), never by parsing LLM markdown.
-2. **Embedded Inline Leaflet Mini-Maps (`inline-map.js`):** Render interactive Leaflet mini-maps directly inside chat turns (both for spatial query counts via **Show on map** and for HITL place disambiguation candidates), reusing the exact same split-cell JSON tiles and SVG sign plates as `map.html`.
+## Benefits & Trade-Offs
 
-## Consequences
+- **Benefits:** Tables, PDF page links, download paths, and sign counts match backend data **100%** every time; you can compare two places visually in one chat thread without switching tabs.
+- **Trade-offs:** The browser display code must stay in sync with the server's card format (checked automatically by our offline logic and browser tests).
 
-- **Positive:** Structured tables (e.g., `Table 2.3.2.1`), PDF `#page=N` links, SVG/DXF download paths, and surveyed sign counts are guaranteed 100% faithful to backend data; users compare multiple places visually inside a single chat thread without losing conversation context.
-- **Negative / Trade-offs:** Frontend rendering logic (`assistant.js`, `inline-map.js`) must stay aligned with `presentation.py`'s block schema (protected by `tests/test_agent_workflow.py` and `scripts/check_agent_ui.py`).
+## Other Options We Considered
 
-## Rejected Alternatives
+- **Plain-text markdown replies only:** Forces the AI to retype large tables word for word (slower, costlier, and error-prone) and cannot show interactive maps.
+- **Opening the separate Map page on every location question:** Interrupts multi-turn workflows like *"Compare Stop signs near Mong Kok and Tsim Sha Tsui."*
 
-- **Markdown-Only Chat Output:** Forces the LLM to copy large tables verbatim (increasing token cost, latency, and numeric transcription errors) and cannot provide interactive spatial exploration.
-- **Redirecting to `map.html` on Every Spatial Query:** Breaks multi-turn comparison workflows (e.g., *"Compare Mong Kok and Tsim Sha Tsui"*) and splits user attention across tabs.
+??? info "Technical details: ADR-004 record & source scope"
+
+    - **Status:** Accepted (`ADR-004: Deterministic Data-Only UI Cards & Embedded Inline Mini-Maps`)
+    - **Scope:** `src/svg2dxf/server/presentation.py`, `site/assets/assistant.js`, `site/assets/inline-map.js`
+    - **Implementation summary:** `present(tool_results)` constructs structured blocks (`tpdm`, `map`, `signs`, `places`, `notice`) and actions (`open_map`, `show_gallery`) strictly from `Outcome.cards`. `inline-map.js` mounts Leaflet instances reusing `site/map-data/` split cells and `site/map-icons/` SVGs. Contract alignment is guarded by `tests/test_agent_workflow.py` and `scripts/check_agent_ui.py`.

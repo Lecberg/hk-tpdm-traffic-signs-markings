@@ -1,23 +1,21 @@
-# Quick Start
+# Install & Run Locally
 
-This tutorial gets the full **Hong Kong Traffic Signs & Road Markings Assistant** running locally with Docker (recommended) or directly in a Python virtual environment for backend development.
+Follow this guide to run the full **Hong Kong Traffic Signs & Road Markings Assistant** on your own computer. The easiest way is with **Docker** (a tool that packages and runs the whole app for you with one command).
 
-## Prerequisites
+## What You Need
 
-- **Docker Mode (Recommended):** Docker Desktop (or Docker Engine + Compose v2) and an API key for one supported LLM provider (`deepseek`, `openai`, `vercel`, or any OpenAI-compatible endpoint).
-- **Local Python Dev Mode:** Python `3.10+` (`3.12` recommended; LangGraph `1.2.12` requires Python ≥ 3.10).
-- **Converter-Only Mode (`svg2dxf`):** Python `3.9+`, no Docker and no API key required.
+- **Recommended (Full Assistant):** [Docker Desktop](https://www.docker.com/products/docker-desktop/) installed, plus an **API key** (an access key from an AI provider such as DeepSeek, OpenAI, Vercel AI Gateway, or a local AI server).
+- **Converter only (`svg2dxf`):** Python `3.9+` — no Docker and no AI key needed. See [SVG to DXF Converter](../modules/svg2dxf-converter.md).
 
 ---
 
-## Option 1: Docker Compose (Full Stack)
+## Recommended Setup: Run with Docker
 
-The Docker stack launches two hardened read-only containers bound exclusively to `127.0.0.1:8517`:
+Running with Docker starts everything privately on your own computer at `http://localhost:8517` and saves your chat history locally so it stays available after restarts.
 
-- `web`: Nginx unprivileged serving the Product Landing Page, Gallery, Map, Assistant UI, and compiled `/docs/`, while proxying `/api/*` to `backend:8000`.
-- `backend`: Gunicorn + Flask running the LangGraph agent, read-only `data/tpdm.sqlite`, spatial/catalog query planes, and writable SQLite WAL session history on the named `assistant_history` volume.
+### Step 1: Download the Project and Add Your AI Key
 
-### 1. Clone and Configure `.env`
+Open a terminal (Command Prompt, PowerShell, or macOS/Linux Terminal) and run:
 
 ```bash
 git clone https://github.com/Lecberg/hk-tpdm-traffic-signs-markings.git
@@ -25,7 +23,7 @@ cd hk-tpdm-traffic-signs-markings
 cp .env.example .env
 ```
 
-Edit `.env` and enable one provider:
+Open the new `.env` file in any text editor and paste your AI provider key:
 
 === "DeepSeek (Default)"
 
@@ -35,8 +33,7 @@ Edit `.env` and enable one provider:
     DEEPSEEK_MODEL=deepseek-flash
     ```
 
-    !!! tip "High-Reasoning Mode"
-        When `AI_PROVIDER=deepseek`, `ChatCompletionsProvider` automatically enables thinking mode (`reasoning_effort="high"`, `thinking: {"type": "enabled"}`, `max_tokens=4096`) and preserves `reasoning_content` across multi-step tool turns.
+    DeepSeek is the default option and automatically uses extended step-by-step reasoning for multi-part design questions.
 
 === "OpenAI"
 
@@ -54,9 +51,9 @@ Edit `.env` and enable one provider:
     AI_GATEWAY_MODEL=openai/gpt-4.1-mini
     ```
 
-    `AI_GATEWAY_MODEL` must use `provider/model` format; startup validation rejects bare model names.
+    Always write `AI_GATEWAY_MODEL` as `provider/model` (for example, `openai/gpt-4.1-mini`).
 
-=== "Custom OpenAI-Compatible"
+=== "Other / Local AI Server"
 
     ```ini
     AI_PROVIDER=custom
@@ -65,82 +62,95 @@ Edit `.env` and enable one provider:
     CUSTOM_MODEL=qwen2.5:14b
     ```
 
-    `CUSTOM_API_BASE_URL` must omit `/chat/completions`. The chosen model must support multi-step OpenAI function/tool calling; verify candidates with `scripts/eval_tpdm_rag.py --live` and `scripts/eval_agent.py`.
+    Leave `/chat/completions` off the end of `CUSTOM_API_BASE_URL`. The model must support calling lookup tools across multiple steps.
 
-### 2. Build and Launch
+### Step 2: Build and Start the App
 
 ```bash
 docker compose up --build -d
 ```
 
-Wait for both health checks (`GET /runtime-config.json` and `GET /api/health`) to report healthy, then verify capabilities:
+The first build takes a minute or two. Once it finishes, open your browser to:
 
-```bash
-curl -s http://127.0.0.1:8517/api/capabilities
-```
-
-Open:
-
-- **Assistant Workspace:** `http://localhost:8517/assistant.html`
+- **AI Assistant:** `http://localhost:8517/assistant.html`
 - **Local Drawing Gallery:** `http://localhost:8517/`
 - **Local Interactive Map:** `http://localhost:8517/map.html`
 
-### 3. Reloading `.env` and Managing History
+### Step 3: Everyday Controls (Updating Keys & Stopping)
 
-After changing `.env`, recreate only the backend container:
+- **After editing `.env`** (for example, changing your API key or model), restart the assistant service:
 
-```bash
-docker compose up -d --force-recreate backend
-```
+  ```bash
+  docker compose up -d --force-recreate backend
+  ```
 
-Stop containers **while keeping** saved SQLite sessions:
+- **Stop the app while keeping your saved chat history:**
 
-```bash
-docker compose down
-```
+  ```bash
+  docker compose down
+  ```
 
-Stop containers **and wipe** the `assistant_history` named volume:
+- **Stop the app and delete all saved chat history:**
 
-```bash
-docker compose down -v
-```
+  ```bash
+  docker compose down -v
+  ```
+
+!!! warning "Keep It Local"
+    The local app only accepts connections from your own computer (`localhost` / `127.0.0.1`) and keeps your `.env` API key private. Do not expose port `8517` to a public network.
 
 ---
 
-## Option 2: Local Python Development Mode (No Docker)
+??? info "Technical details: Docker architecture, health checks, and local Python dev mode"
 
-For iterating on Flask routes, LangGraph logic, or frontend scripts without rebuilding Docker images:
+    ### What Runs Inside Docker
 
-```bash
-python -m venv .venv
-# Linux / macOS: source .venv/bin/activate
-# Windows PowerShell: .\.venv\Scripts\Activate.ps1
+    `compose.yaml` launches two read-only containers bound exclusively to `127.0.0.1:8517`:
 
-pip install -e ".[dev,agent,docs]"
-```
+    - `web`: Nginx unprivileged serving the Product Landing Page, Gallery, Map, Assistant UI, and compiled `/docs/`, while proxying `/api/*` to `backend:8000`.
+    - `backend`: Gunicorn + Flask running the LangGraph agent, read-only `data/tpdm.sqlite`, spatial/catalog query planes, and writable SQLite WAL session history on the named `assistant_history` volume.
 
-Optional: build the local documentation bundle into `site/docs` (gitignored) so `/docs/` works on the dev server:
+    When `AI_PROVIDER=deepseek`, `ChatCompletionsProvider` automatically enables thinking mode (`reasoning_effort="high"`, `thinking: {"type": "enabled"}`, `max_tokens=4096`) and preserves `reasoning_content` across multi-step tool turns.
 
-```bash
-mkdocs build --strict -d site/docs
-```
+    Verify container readiness via the health endpoints (`GET /runtime-config.json`, `GET /api/health`) and capability probe:
 
-Run the development server (persisting sessions to `tmp/sessions.sqlite` if desired):
+    ```bash
+    curl -s http://127.0.0.1:8517/api/capabilities
+    ```
 
-```powershell
-$env:SVG_CAD_SESSION_DB = "tmp/sessions.sqlite"
-python scripts/run_agent_prototype.py --port 8518
-```
+    For custom OpenAI-compatible models, verify tool-calling reliability with `scripts/eval_tpdm_rag.py --live` and `scripts/eval_agent.py`.
 
-Open `http://localhost:8518/assistant.html`.
+    ### Local Python Development Mode (No Docker)
 
-!!! warning "Localhost-Only Enforcement"
-    `app.py` rejects any request whose `Host` header is not `localhost` or `127.0.0.1` (`403 invalid_host`) and enforces same-origin `Origin` headers on all `POST`/`PUT`/`PATCH`/`DELETE` requests (`403 invalid_origin`). Never expose port `8517` or `8518` directly to an untrusted network.
+    Requires Python `3.10+` (`3.12` recommended; LangGraph `1.2.12` requires Python ≥ 3.10):
+
+    ```bash
+    python -m venv .venv
+    # Linux / macOS: source .venv/bin/activate
+    # Windows PowerShell: .\.venv\Scripts\Activate.ps1
+
+    pip install -e ".[dev,agent,docs]"
+    ```
+
+    Optional: compile local documentation into `site/docs` (gitignored) so `/docs/` works on the dev server:
+
+    ```bash
+    mkdocs build --strict -d site/docs
+    ```
+
+    Start the dev server (setting `SVG_CAD_SESSION_DB` to persist chats across restarts):
+
+    ```powershell
+    $env:SVG_CAD_SESSION_DB = "tmp/sessions.sqlite"
+    python scripts/run_agent_prototype.py --port 8518
+    ```
+
+    Open `http://localhost:8518/assistant.html`. Note that `app.py` rejects any non-`localhost` / non-`127.0.0.1` `Host` header (`403 invalid_host`) and enforces same-origin `Origin` headers on `POST`/`PUT`/`PATCH`/`DELETE` requests (`403 invalid_origin`).
 
 ---
 
 ## Next Steps
 
-- Learn every workflow in the [Assistant User Guide](assistant-guide.md).
-- Inspect the container and security model in [System Architecture](../assistant/architecture.md).
-- Review every variable and limit in [Configuration & Deployment](../reference/configuration.md).
+- Walk through example questions in [How to Use the Assistant](assistant-guide.md).
+- See how the app is structured in [System Overview](../assistant/architecture.md).
+- Browse all settings in [Settings & Setup Options](../reference/configuration.md).

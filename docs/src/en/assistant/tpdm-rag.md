@@ -1,93 +1,80 @@
-# TPDM Volume 3 Hybrid RAG Engine
+# Searching the TPDM Manual
 
-Rather than running an external vector database or runtime embedding model, the assistant's regulatory Q&A engine is engineered as a **two-stage, zero-dependency SQLite FTS5 hybrid retriever** tailored specifically to the numbered clause structure of Hong Kong Transport Department's *TPDM Volume 3 (August 2026)*.
+Instead of sending your questions to an external cloud search server, the assistant searches a compact, built-in **3.8 MB local file** prepared from Hong Kong Transport Department's *TPDM Volume 3 (August 2026)*. It is designed specifically around how engineering manuals are structured: numbered clauses, multi-row tables, drawing codes, and cross-references.
 
-![Two-stage SQLite FTS5 RAG pipeline](../../assets/images/tpdm-rag-pipeline.svg#only-light)
-![Two-stage SQLite FTS5 RAG pipeline](../../assets/images/tpdm-rag-pipeline-dark.svg#only-dark)
+The diagram below illustrates the two stages: preparing the official PDF offline once (left), and searching that locked local file whenever you ask a question (right).
+
+![Two-stage TPDM manual search pipeline: offline PDF preparation on the left and read-only runtime search on the right](../../assets/images/tpdm-rag-pipeline.svg#only-light)
+![Two-stage TPDM manual search pipeline: offline PDF preparation on the left and read-only runtime search on the right](../../assets/images/tpdm-rag-pipeline-dark.svg#only-dark)
 
 ---
 
-## 1. Stage 1 — Offline Structure-Preserving Indexing (`scripts/build_tpdm_index.py`)
+## 1. Stage 1 — Preparing the Official PDF Offline
 
-The indexer parses the 764-page official PDF (`tmp/pdfs/TPDM_V3_2026.pdf`) via PyMuPDF (`fitz`) and writes an atomic, vacuumed `data/tpdm.sqlite` (`3,817,472` bytes / `3.8 MB`) alongside an audit report (`data/tpdm-index-report.json`).
+An offline build script reads all **764 pages** of the official *TPDM Volume 3* PDF once and organizes it into a clean, searchable database:
 
-### Indexed Corpus Snapshot (`rev 35a0e4405897`)
-
-| Metric | Count | Chapter Breakdown (Clauses) |
+| What Is Indexed | Count | Chapter Coverage (Clauses) |
 | --- | ---: | --- |
-| **Pages parsed** | 764 | Ch 1 General: `27` · Ch 2 Regulatory: `405` · Ch 3 Warning: `522` |
+| **Manual pages parsed** | 764 | Ch 1 General: `27` · Ch 2 Regulatory: `405` · Ch 3 Warning: `522` |
 | **Numbered clauses** | **1,690** | Ch 4 Informatory: `97` · Ch 5 Road Markings: `416` |
-| **Structured tables** | **76** | Ch 6 Traffic Signs on Expressways / Tunnels: `148` · Ch 7 Other: `75` |
+| **Structured tables** | **76** | Ch 6 Expressways & Tunnels: `148` · Ch 7 Other: `75` |
 | **Diagram references** | **436** | — |
-| **Linked catalog codes (`TS`/`RM`)** | **452** | Validated against `site/index.json` |
+| **Linked drawing codes (`TS`/`RM`)** | **452** | Matched against the 1,327-drawing catalog |
 
-### Key Domain Parsing Mechanisms
+### Why Careful Manual Parsing Matters
 
-1. **Clause Hierarchy & Governing `topic_code`:** Tracks chapter (`1–7`), subsection (`2.3.2`), exact clause ID (`2.3.2.6`), start/end PDF page numbers, and the governing sign/marking `topic_code` (propagated onto continuation clauses such as `2.3.2.7–2.3.2.17` under `TS_101` so every sub-rule remains retrievable by code).
-2. **Code Disambiguation (`TS`/`RM` vs. `TC`):** `extract_codes()` separates downloadable TPDM drawing codes (`T.S. 101` → `TS_101`, `R.M. 1013` → `RM_1013`) from statutory *Road Traffic (Traffic Control) Regulations* figure numbers (`T.C. 101` → stored separately in `tc_codes_json`), preventing false collisions between the two numbering systems.
-3. **Borderless Multiline Table Normalization (`normalize_table_rows()`):** Many TPDM tables stack multiple speed/visibility pairs inside a single borderless PDF cell (e.g., `Table 2.3.2.1`'s five approach-speed rows). The normalizer splits stacked lines into clean relational rows while preserving spanning remarks intact.
-4. **Cross-Reference Graph (`clause_refs`):** Extracts explicit references to `Table X.Y.Z`, `Diagram X.Y.Z`, `paragraph/section/clause X.Y.Z`, and `Chapter 1–7`, enabling both forward navigation in `read_tpdm_section` and reverse table-to-clause boosting during search.
-5. **Verified Bilingual Tagging:** Joins linked `TS`/`RM` codes against `data/sign-metadata.json` (`review_status == "verified"`) to populate `bilingual_terms` (English + Traditional Chinese names & aliases) in `clauses_fts`.
-6. **Built-in Spot Checks:** After `ANALYZE` and `VACUUM`, `build_report()` fails the build automatically if any chapter is empty, `2.3.2.6` is missing, `Table 2.3.2.1` does not contain all 5 rows (`50` / `30` + `"3m back"` remark), or `2.3.2.20` fails to link `RM_1013`, `RM_1115`, and `TS_102`.
+1. **Keeps related clauses together:** Many rules span several consecutive numbered paragraphs under one sign or marking (for example, clauses `2.3.2.6` through `2.3.2.18` all cover the Stop sign `TS_101`). The parser tags continuation paragraphs with their parent code so no sub-rule gets lost.
+2. **Separates drawing codes (`TS`/`RM`) from statutory figure numbers (`TC`):** In Hong Kong standards, `T.S. 101` is a TPDM drawing while `T.C. 101` is a statutory *Road Traffic (Traffic Control) Regulations* figure. Storing them separately prevents mixing up the two numbering systems.
+3. **Fixes multi-line PDF tables:** Many tables in the PDF stack several speed and sight-distance rows inside one borderless box (such as `Table 2.3.2.1`). A cleanup pass separates them into clean rows while keeping shared remarks intact.
+4. **Maps cross-references:** Links every mention of `Table X.Y.Z`, `Diagram X.Y.Z`, or another clause so the assistant can follow references from a rule to its supporting table and back.
+5. **Adds verified Chinese sign names:** Attaches human-checked English and Traditional Chinese names so searches work cleanly in both languages.
+6. **Automatic sanity checks:** Every rebuild verifies that key clauses and tables (such as `2.3.2.6`, all 5 rows of `Table 2.3.2.1`, and `2.3.2.20`'s Give Way road-marking links) parsed cleanly before saving.
 
 ---
 
-## 2. Stage 2 — Runtime Read-Only Hybrid Retriever (`src/svg2dxf/server/tpdm.py`)
+## 2. Stage 2 — Finding the Right Rules When You Ask
 
-At runtime, `TpdmIndex` opens `data/tpdm.sqlite` per thread via SQLite URI:
+When you ask a question, the assistant opens the manual database in **read-only mode** (so nothing can ever alter official text) and ranks candidate clauses using five clear signals, illustrated below:
 
-```python
-self._uri = f"{self.db_path.as_uri()}?mode=ro&immutable=1"
-```
+![Five-signal clause ranking diagram showing how exact IDs, Cantonese terms, drawing codes, keyword matches, and table references combine to rank results](../../assets/images/tpdm-ranking-formula.svg#only-light)
+![Five-signal clause ranking diagram showing how exact IDs, Cantonese terms, drawing codes, keyword matches, and table references combine to rank results](../../assets/images/tpdm-ranking-formula-dark.svg#only-dark)
 
-Using `mode=ro&immutable=1` avoids all lock/journal writes, guaranteeing full compatibility with Docker's `read_only: true` root filesystem.
+### How the Search Understands Your Question
 
-### Multi-Signal Clause Ranking Formula
+1. **Direct clause or table numbers come first:** Typing `2.3.2.6` or `Table 2.3.2.1` jumps straight to that exact item.
+2. **Built-in Hong Kong Cantonese vocabulary (50+ everyday terms):** Automatically translates local terms into the official English wording and sign codes used inside TPDM:
+   - `雙白線` → double white line (`RM_1001`)
+   - `黃格路口` / `黃格` → box junction (`RM_1038`)
+   - `讓路牌` / `讓路標誌` → Give Way sign (`TS_102`)
+   - `讓路線` → Give Way dotted line (`RM_1013`)
+   - `鋸齒線` → zig-zag zebra crossing markings
+   - `禁區燈柱` → no-stopping sign post colour
+   - `無人陪同` / `細路` → unsupervised children / children age rules
+3. **Drawing-code priority:** Mentioning `TS 102` or `RM 1013` prioritizes the main clauses that define that sign or marking.
+4. **Smart keyword matching with noise filtering:** First looks for clauses containing **all** of your key terms. If too few match, it broadens the search while filtering out generic words (like "manual", "rule", or "Hong Kong") and requiring multiple meaningful word matches — which stops unrelated clauses from sneaking in on out-of-scope questions.
+5. **Table-to-rule linking:** When you ask about a table (like `Table 2.3.2.1`), the search also pulls in the surrounding clauses that explain *when* that table applies, not just the raw numbers.
 
-`TpdmIndex.search(query, chapter="ALL", code="", limit=8)` fuses five deterministic ranking signals before breaking ties by manual document order (`seq`):
+---
 
-![Multi-Signal Clause Ranking Formula showing five weighted scoring signals fusing into Top-K enriched TPDM clauses](../../assets/images/tpdm-ranking-formula.svg#only-light)
-![Multi-Signal Clause Ranking Formula showing five weighted scoring signals fusing into Top-K enriched TPDM clauses](../../assets/images/tpdm-ranking-formula-dark.svg#only-dark)
+## 3. Reading Neighboring Clauses Together
 
-#### Signal Details
+Design rules rarely fit inside a single numbered paragraph — exceptions, placement dimensions, and paired road markings often sit in the next few clauses. Once the assistant finds a promising clause, it reads the surrounding clauses on the same topic together (without cutting any paragraph in half) so you get the full rule and its exceptions.
 
-1. **Exact Clause ID (`+1000.0`):** Regex `\b(\d+(?:\.\d+){1,4})\b` matches direct lookups like `2.3.2.6`.
-2. **Hong Kong Cantonese / Traditional Chinese Glossary (`CANTONESE_GLOSSARY`):** Longest-match-first expansion maps 50+ colloquial and official HK terms to English engineering tokens and optional `TS`/`RM` codes — for example:
-    - `雙白線` → `double white line` + `RM_1001`
-    - `黃格路口` / `黃格` → `box junction` + `RM_1038`
-    - `讓路牌` / `讓路標誌` → `give way sign` + `TS_102`
-    - `讓路線` → `give way dotted line` + `RM_1013`
-    - `鋸齒線` → `zig-zag zebra controlled area`
-    - `禁區燈柱` → `no stopping sign post colour`
-    - `無人陪同` / `細路` → `unsupervised children` / `children age`
-3. **Code Boost (`clause_codes` join):** Explicit `TS`/`RM` codes receive `+240.0` on clauses where `topic_code == code` and `+110.0` elsewhere (`+175.0` / `+80.0` for glossary-inferred codes), with gentle decay `-min(idx * 0.5, 20.0)` favoring introductory definition clauses.
-4. **Weighted SQLite FTS5 BM25 (`clauses_fts`):**
-    - Uses `porter unicode61` stemming with column weights:
-      ```sql
-      bm25(clauses_fts, 0.0, 2.0, 1.5, 3.0, 2.5)
-      -- columns: clause_id(0), title(2.0), text(1.5), codes(3.0), bilingual_terms(2.5)
+---
+
+??? info "Technical details: SQLite FTS5, BM25 weights, and section-trimming internals"
+
+    - **Build script & audit:** `scripts/build_tpdm_index.py` parses `tmp/pdfs/TPDM_V3_2026.pdf` with PyMuPDF (`fitz`), writes `data/tpdm.sqlite` (`3,817,472` bytes, `rev 35a0e4405897`) atomically, runs `ANALYZE` + `VACUUM`, and emits `data/tpdm-index-report.json`. Built-in spot checks fail the build if any chapter is empty, `2.3.2.6` is missing, `Table 2.3.2.1` lacks all 5 rows (`50`/`30` + `"3m back"`), or `2.3.2.20` misses `RM_1013`/`RM_1115`/`TS_102`.
+    - **Immutable runtime URI (`src/svg2dxf/server/tpdm.py`):**
+      ```python
+      self._uri = f"{self.db_path.as_uri()}?mode=ro&immutable=1"
       ```
-    - Runs strict **`AND`** first (`weight=90.0`, `cap=25`).
-    - If `and_hits < limit`, runs selective **`OR`** fallback (`weight=30.0`, `cap=30`) over `specific_tokens` (stripping stop words and boilerplate `FALLBACK_GENERIC_WORDS` like `tpdm`, `manual`, `rule`, `hong`, `kong`, `guideline`) and requiring **`min_token_hits = 2`** whenever ≥ 3 specific tokens exist. This suppresses noisy single-word hits and enables clean zero-hit abstention on out-of-scope questions.
-5. **Reverse `clause_refs` Table Boost (`+140.0`):** When a query names `Table 2.3.2.1`, clauses referencing that table are boosted alongside the table itself so the agent reads the governing applicability conditions (road type, frontage access, carriageway width), not just raw numbers.
-
-### Parallel Table Retrieval
-
-Tables are scored independently in `tables_fts` (`bm25(tables_fts, 0.0, 2.5, 1.0)`), combining:
-
-- Exact `Table X.Y.Z` match (`+1000.0`)
-- Forward propagation from top-3 matched clauses' `referenced_tables` (`+60.0`)
-- FTS5 `AND` (`+80.0`) and selective `OR` (`+25.0`, `min_hits=2` for 3+ tokens)
-
-Returns up to the top 3 matching table summaries (`table_id`, `title`, `chapter`, `pdf_page`, `source_url`) so the agent can call `get_tpdm_table` for exact structured rows.
-
----
-
-## 3. Neighbor-Aware Section Expansion (`read_section`)
-
-Because TPDM rules frequently span 4–10 consecutive numbered clauses (criteria, exceptions, siting geometry, and paired markings), `read_tpdm_section(section_id, include_neighbors=True)` expands context cleanly within a `4,500`-character budget:
-
-- **When `topic_code` is set:** Fetches all sibling clauses sharing `(chapter, subsection, topic_code)` in manual `seq` order.
-- **When `topic_code` is null:** Fetches a local window `[seq - 2, seq + 4]` within the same `(chapter, subsection)`.
-- **Centered trimming (`_trim_around`):** Expands outward symmetrically from the target clause without splitting mid-clause, setting `truncated: true` if sibling clauses exceed `max_chars`.
-- **Prefix mode:** Passing a subsection (`2.3.2`, `6.3`) or chapter (`5`) returns clauses in order up to `max_chars`.
+      Avoids lock/journal writes so Docker `read_only: true` works with zero extra pip packages.
+    - **Exact ranking weights (`TpdmIndex.search`):**
+      - Exact clause ID (`\b(\d+(?:\.\d+){1,4})\b`): `+1000.0`
+      - Code boost (`clause_codes`): `+240.0` (`topic_code == code`) / `+110.0` (other); glossary-inferred codes `+175.0` / `+80.0`, with `-min(idx * 0.5, 20.0)` order decay
+      - `clauses_fts` (`porter unicode61`): `bm25(clauses_fts, 0.0, 2.0, 1.5, 3.0, 2.5)` over `(clause_id, title, text, codes, bilingual_terms)`. Strict `AND` (`weight=90.0`, `cap=25`), followed by selective `OR` (`weight=30.0`, `cap=30`, `min_token_hits=2` when ≥ 3 specific tokens remain after stripping `FALLBACK_GENERIC_WORDS`)
+      - Reverse `clause_refs` table boost: `+140.0`
+      - Tie-breaker: manual document order (`seq`)
+    - **Parallel table ranking (`tables_fts`):** `bm25(tables_fts, 0.0, 2.5, 1.0)` combining exact `Table X.Y.Z` (`+1000.0`), forward propagation from top-3 matched clauses' `referenced_tables` (`+60.0`), FTS5 `AND` (`+80.0`), and selective `OR` (`+25.0`, `min_hits=2` for 3+ tokens); returns top 3 table summaries.
+    - **Neighbor expansion (`read_tpdm_section`):** Expands within a `4,500`-char budget using all siblings sharing `(chapter, subsection, topic_code)` when `topic_code` is set, or `[seq - 2, seq + 4]` in the same `(chapter, subsection)` otherwise; `_trim_around()` trims symmetrically from the target clause and sets `truncated: true` if clipped.

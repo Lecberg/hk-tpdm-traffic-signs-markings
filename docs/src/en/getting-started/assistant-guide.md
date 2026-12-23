@@ -1,68 +1,76 @@
-# Assistant User Guide
+# How to Use the Assistant
 
-The Assistant (`assistant.html`) is a full-page bilingual workspace (`English` / `繁體中文`) combining three operational workflows inside a single persistent chat thread: **TPDM Volume 3 design-rule Q&A**, **spatial sign analytics with inline maps**, and **CAD drawing retrieval**.
+The Assistant (`assistant.html`) is a bilingual workspace (`English` / `繁體中文`) where you can ask plain-language questions about **Hong Kong design rules (TPDM Volume 3)**, **surveyed traffic signs near any location**, and **standard CAD drawings** — all in one saved chat thread.
 
 ---
 
-## 1. Spatial Sign Analytics & Inline Leaflet Mini-Maps
+## 1. Count Signs by Location & View Inline Maps
 
-Ask location-based questions in plain language or follow up incrementally inside the same conversation:
+Ask location questions in everyday language and refine them naturally in follow-up messages:
 
 - *"Stop signs near Mong Kok within 500 metres"*
-- *"Make it 1 kilometre"* (reuses the confirmed `current` place and `TS_101` filter automatically)
-- *"Compare Stop signs near Mong Kok and Tsim Sha Tsui"* (triggers two `find_nearby_signs` calls in one turn)
+- *"Make it 1 kilometre"* (automatically keeps Mong Kok and Stop signs `TS_101` from your previous question)
+- *"Compare Stop signs near Mong Kok and Tsim Sha Tsui"* (checks both areas in one reply)
 - *"Which sign is most common near Causeway Bay?"*
 
-![Full-page Assistant showing persistent session history sidebar, Mong Kok 1 km Stop sign follow-up, inline Leaflet mini-map, and TS_101 downloads](../../assets/images/assistant-inline-map.png)
+![Assistant showing saved chat sidebar, Mong Kok 1 km Stop sign follow-up, interactive inline mini-map, and TS_101 CAD downloads](../../assets/images/assistant-inline-map.png)
 
-### Working with Inline Mini-Maps
+### Using the Inline Mini-Map
 
-Clicking **Show on map** inside any spatial answer card expands an interactive Leaflet mini-map directly inside that turn without navigating away from the chat:
+Click **Show on map** on any location reply to open an interactive mini-map right inside the chat without losing your place:
 
-- **Zoom-tier rendering:** Displays aggregated clusters at low zoom, colored dots at medium zoom, and proportionally scaled SVG sign plates at street zoom.
-- **Controls:** **Re-center** snaps back to the queried circle; **Expand / Compact** toggles viewport height; **Open in Map tab ↗** hands the exact center, radius, and drawing code to `map.html`.
-- **Survey disclaimer:** Counts represent Transport Department surveyed point records (`DTAD_TS_ABV_PT`), not necessarily unique physical sign posts. Road-marking (`RM_*`) locations are not part of the survey dataset; the assistant explicitly reports this rather than substituting traffic sign counts.
+- **Automatic detail by zoom level:** Shows grouped counts when zoomed out, colored dots at district zoom, and rotated traffic sign icons at street level.
+- **Quick controls:** **Re-center** jumps back to your search circle; **Expand / Compact** makes the map taller or shorter; **Open in Map tab ↗** opens the same place, radius, and sign filter in the full-screen map.
+- **Important note on counts:** Numbers come from Transport Department's surveyed traffic sign dataset, which counts surveyed sign records rather than unique physical sign posts. Road markings (`RM_*`) are not recorded in this survey dataset, so the assistant tells you directly instead of guessing.
 
 ---
 
-## 2. Citation-Backed TPDM Volume 3 Design Rules Q&A
+## 2. Ask Official Design Rules Questions (TPDM Volume 3)
 
-Ask siting, visibility, spacing, material, or sign/marking pairing questions in English, Traditional Chinese, or Hong Kong Cantonese:
+Ask about sign justification, sight distances, placement, materials, or paired road markings in English, Traditional Chinese, or everyday Hong Kong Cantonese:
 
 - *"When is a Stop sign justified over Give Way?"*
 - *"What road markings pair with TS 102?"*
 - *"讓路標誌要配咩路面標記？"*
 - *"雙白線同黃格路口嘅設置條件有咩分別？"*
 
-![Assistant answering a Stop vs Give Way visibility rule question with bold takeaways, verified citation card, and structured Table 2.3.2.1](../../assets/images/assistant-tpdm-qa.png)
+![Assistant answering a Stop vs Give Way visibility rule question with concise bullets, verified clause card, and full Table 2.3.2.1](../../assets/images/assistant-tpdm-qa.png)
 
-### Anatomy of a Grounded Design Answer
+### What You Get in Every Design-Rule Answer
 
-1. **Concise Summary with Verified Badges:** A 1-sentence headline followed by scannable topic bullets. Every internal handle (`[c1]`, `[t1]`) emitted by the LLM is deterministically expanded into authoritative badges such as `[TPDM §2.3.2.6–2.3.2.18, pp. 20–22]` or `[Table 2.3.2.1, p. 21]`.
-2. **Deterministic Clause & Table Cards:** Rendered strictly from `tpdm.sqlite` tool outputs — never parsed from model prose. Clause cards offer expandable verbatim text, cross-referenced diagram links, and direct Transport Department PDF page anchors (`#page=N`). Table cards render full structured headers, normalized rows, and spanning remarks.
-3. **CAD Download Strip:** Whenever matching `TS_*` or `RM_*` catalog codes are fetched, one-click **SVG** and AutoCAD-ready **DXF** downloads attach directly below the answer.
-4. **Clean Out-of-Scope Abstentions:** Topics outside TPDM Volume 3 (e.g., traffic signal phase/intergreen timings, fixed-penalty HKD fines, geometric curve superelevation, or bridge structural loads) return a plain 1–2 sentence abstention with **zero** misleading citation cards.
+1. **Short Summary with Verified Citations:** A clear opening takeaway followed by brief bullet points. Every citation tag is filled in automatically from the official manual (for example, `[TPDM §2.3.2.6–2.3.2.18, pp. 20–22]` or `[Table 2.3.2.1, p. 21]`).
+2. **Exact Manual & Table Cards:** Built straight from the official manual database — never retyped by the AI. You can expand full clause text, open related diagrams, or jump straight to the matching page in Transport Department's official PDF.
+3. **One-Click CAD Downloads:** Whenever standard `TS_*` (Traffic Sign) or `RM_*` (Road Marking) codes apply, **SVG** and AutoCAD-ready **DXF** download buttons appear right beneath the answer.
+4. **Honest "Out of Scope" Replies:** If you ask about something outside *TPDM Volume 3* (such as traffic signal timings, fixed-penalty fines, road curve design, or bridge loads), the assistant says so plainly in 1–2 sentences with no misleading citations attached.
 
-!!! tip "Requesting Full Verbatim Detail"
-    By default, the verify gate enforces a concise draft length (`1,350` chars EN / `750` chars ZH-Hant) to keep answers scannable. Include words such as `detailed`, `full`, `all rows`, `詳細`, or `完整` in your prompt to lift the brevity gate for that turn.
-
----
-
-## 3. Human-in-the-Loop (HITL) Disambiguation
-
-When a place name matches multiple locations (e.g., *Tuen Mun* town vs. district centre) or multiple catalog drawings fit an ambiguous prompt, the LangGraph execution pauses at the `choose` interrupt node:
-
-- For **places**, the assistant renders numbered candidate choices alongside an inline mini-map with numbered pins.
-- For **drawings**, the assistant renders visual candidate drawing cards.
-- Clicking a choice resumes the exact suspended LangGraph checkpoint (`POST /api/agent/resume`) with a fresh 90-second turn timer; clicking **Cancel** cleanly aborts (`POST /api/agent/cancel`).
+!!! tip "Want the Full Detailed Text?"
+    Replies are kept short and scannable by default. Add words like `detailed`, `full`, `all rows`, `詳細`, or `完整` to your question whenever you want a longer, fuller breakdown.
 
 ---
 
-## 4. Persistent Session History & Trace Inspection
+## 3. Picking a Match When a Name Is Ambiguous
 
-Conversations persist in `sessions.sqlite` (mounted on Docker volume `assistant_history`):
+Sometimes a Hong Kong place name matches more than one spot (for example, *Tuen Mun* town vs. district centre), or a short phrase fits several sign drawings. Instead of guessing, the assistant pauses and asks you to choose:
 
-- **Sidebar controls:** `+ New chat` archives the active session and starts clean; the search box filters saved sessions by title or turn message (`GET /api/sessions?q=...`); each item supports inline **Rename** (`PATCH`), **Delete** (`DELETE`), and **Clear all**.
-- **Cross-restart continuity:** Reopening a session restores both visible turns (up to 20) and server-side `agent_memory` (known places, evidence handles, current map scope, and the last 4 turns) so follow-ups work seamlessly the next day.
-- **How it ran trace:** Every response includes a collapsible execution trace listing every tool call, HITL choice, verification repair (if triggered), and reply provenance note.
-- **Cross-tab hand-offs:** Typing a natural-language question in the Companion Map or Gallery search bar reveals an **Ask assistant →** action that routes straight to `assistant.html?ask=...` and starts a fresh turn.
+- For **places**, you see a numbered list next to a mini-map with matching numbered pins.
+- For **drawings**, you see preview cards of the matching signs.
+- Click the option you meant to continue right where you left off, or click **Cancel** to stop that question.
+
+---
+
+## 4. Saved Chat History & Checking How an Answer Was Built
+
+Your chats are saved privately on your computer so they survive browser reloads and restarts:
+
+- **Sidebar tools:** Click `+ New chat` to start fresh (your old chat stays saved), search past chats by title or keyword, **Rename** or **Delete** individual chats, or **Clear all**.
+- **Seamless follow-ups next day:** Reopening an earlier chat restores both the visible messages and the assistant's recent context (places, manual sections, and active map filter), so follow-up questions keep working.
+- **How it ran:** Open the collapsible **How it ran** strip under any answer to see every lookup, choice, and automatic fact-check that ran behind the scenes.
+- **Jump from Map or Gallery:** Typing a full question into the search bar on the Interactive Map or Drawing Gallery shows an **Ask assistant →** button that opens a new chat with your question ready to run.
+
+??? info "Technical details: underlying limits, endpoints, and storage"
+
+    - **Default brevity limits:** `1,350` characters (English) / `750` characters (Traditional Chinese) before the automatic verify gate flags an overly long TPDM reply unless detail keywords are present.
+    - **Survey dataset identifier:** Transport Department `DTAD_TS_ABV_PT` (traffic signs only; `RM_*` codes are excluded).
+    - **Pause/resume endpoints:** Ambiguous selections suspend the LangGraph `choose` node and resume via `POST /api/agent/resume` (resetting the 90-second turn timer) or abort via `POST /api/agent/cancel`.
+    - **Session persistence:** Stored in `sessions.sqlite` on Docker volume `assistant_history`; sidebar operations use `GET /api/sessions?q=...`, `PATCH /api/sessions/<id>`, and `DELETE /api/sessions/<id>`. Reopening restores up to `20` visible turns and server-side `agent_memory` (recent places, evidence handles, current scope, and last `4` turns).
+    - **Cross-tab hand-off URL:** `assistant.html?ask=...` (cleaned via `history.replaceState` after starting the turn).

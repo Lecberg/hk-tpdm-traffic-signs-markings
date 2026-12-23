@@ -1,11 +1,11 @@
-# 架构决策记录（ADR）
+# 设计选择总览
 
-本目录采用轻量级 **MADR** 格式（背景 → 决策 → 影响与权衡 → 被否决方案）记录 **香港交通标志与道路标记助手** 的关键工程决策。
+打造一款面向公众的可靠交通工程工具，背后有很多务实的取舍。下面五篇短文用大白话记录了我们**为什么这样设计**——当时遇到了什么难题、选了什么方案、有哪些利弊，以及为什么放弃了其他备选思路。
 
-| 编号 | 决策主题 | 状态 | 核心模块 |
-| --- | --- | :---: | --- |
-| [ADR-001](001-sqlite-fts5-rag.md) | 零依赖只读 SQLite FTS5 混合 RAG | 已采纳 | `tpdm.py`、`build_tpdm_index.py` |
-| [ADR-002](002-langgraph-opaque-handles.md) | 有界 LangGraph 状态机、不透明句柄与确定性校验门 | 已采纳 | `search_agent.py`、`tools.py` |
-| [ADR-003](003-dual-edition-storage.md) | 双版本产品/文档站点与只读/可写双 SQLite 存储分离 | 已采纳 | `compose.yaml`、`session_store.py`、`pages.yml` |
-| [ADR-004](004-data-only-ui-cards.md) | 确定性数据驱动 UI 卡片与内嵌 Leaflet 小地图 | 已采纳 | `presentation.py`、`assistant.js`、`inline-map.js` |
-| [ADR-005](005-four-layer-benchmark.md) | 解耦式四层 RAG 评测体系与人工裁判校准 | 已采纳 | `run_tpdm_benchmark.py`、`scripts/tpdm_bench/*` |
+| 序号 | 设计选择 | 解决的核心问题 |
+| :---: | --- | --- |
+| 1 | [为什么用本地手册检索](001-sqlite-fts5-rag.md) | 只靠一个 `3.8 MB` 本地文件精准检索 764 页 *TPDM 第三卷*，免去笨重的云端向量搜索服务器。 |
+| 2 | [为什么分步查询并核查答案](002-langgraph-opaque-handles.md) | 用简短引用编号和自动事实核查，从根源防止 AI 编造坐标、标志数量或假 PDF 页码。 |
+| 3 | [为什么区分网页版与本地版](003-dual-edition-storage.md) | 让所有人零安装免费使用公开网页，同时把 AI 密钥和个人聊天记录私密留在你自己电脑上。 |
+| 4 | [为什么用固定数据卡片与内嵌地图](004-data-only-ui-cards.md) | 避免 AI 抄错数据表或写坏下载链接，并让你在聊天回复里直接展开地图查看。 |
+| 5 | [为什么分四步评测准确度](005-four-layer-benchmark.md) | 把 PDF 解析、关键词搜索、AI 规划和最终文字拆开检验，一眼看出问题出在哪一环。 |

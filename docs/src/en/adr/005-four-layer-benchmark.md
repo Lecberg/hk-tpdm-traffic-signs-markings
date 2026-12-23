@@ -1,27 +1,30 @@
-# ADR-005: Decoupled 4-Layer RAG Benchmark & Human Judge Calibration
+# Why Four-Step Accuracy Testing
 
-- **Status:** Accepted
-- **Scope:** `scripts/run_tpdm_benchmark.py`, `scripts/tpdm_bench/*`, `data/tpdm-benchmark-v2.json`
+## The Challenge
 
-## Context
+Early testing only checked whether basic search found the right manual section across 25 sample questions. As the assistant grew to handle multi-chapter rules, follow-up chats, everyday Cantonese wording, and out-of-scope questions, a single pass/fail score could no longer tell us *why* an answer fell short — whether the PDF parser missed a table, search missed a clause, or the AI trimmed too much detail.
 
-Early evaluation relied on a 25-case smoke script (`eval_tpdm_rag.py`) checking Top-5 retrieval recall. As the system expanded to multi-chapter synthesis, multi-turn follow-ups, Cantonese queries, and out-of-scope abstentions, single-metric pass rates masked whether failures came from PDF table parsing, FTS5 ranking, agent tool loops, or answer compression.
+## What We Chose
 
-## Decision
+We split testing into **four independent layers** across **68 bilingual Hong Kong traffic questions**:
 
-Adopt a **decoupled 4-layer evaluation pipeline** over a stratified 68-case bilingual dataset (`data/tpdm-benchmark-v2.json`):
+1. **Step 1 (Free, offline):** Checks the parsed manual database for broken tables, missing diagrams, or skipped clauses.
+2. **Step 2 (Free, offline):** Tests one-shot keyword search by itself on both raw questions and clean English phrasing.
+3. **Step 3 (Live):** Runs the full multi-step assistant to see how often it locates every required clause and table.
+4. **Step 4 (Live + human spot-checks):** Checks automatic fact-checking, factual accuracy, citation precision, honest out-of-scope refusals, and human agreement with the automated grader.
 
-1. **Layer 1 ($0, Offline):** Structural parser audit (`audit_index.py`) detecting empty/ragged tables, missing cross-referenced tables/diagrams, and duplicate/swallowed clauses.
-2. **Layer 2 ($0, Offline):** Pure single-shot retriever IR benchmark (`eval_retrieval.py`) reporting `Recall@1/3/5`, `Table R@3`, `MRR@5`, `NDCG@5`, and `Near-Miss FPR` on raw queries vs. clean English paraphrases with zero oracle hints.
-3. **Layer 3 (Live):** Multi-turn agentic retrieval recall (`Clause R`, `Table R`, `pass@1`, `pass^k`) proving how much the LangGraph loop recovers beyond single-shot IR.
-4. **Layer 4 (Live + Calibration):** Deterministic guardrail pass rate + TREC vital nugget recall + Citation Attribution Precision + CRAG score, paired with `calibrate.py` (`--export-calibration` / `--score-calibration`) to measure human-vs-judge agreement and guard against same-model judge bias.
+## Benefits & Trade-Offs
 
-## Consequences
+- **Benefits:** Immediately pinpoints root causes (for example, showing **100%** clause and table discovery on multi-chapter questions while revealing that summary compression drops some secondary details — proving we should tune summarization, not replace local search). Steps 1 and 2 run in seconds at zero cost.
+- **Trade-offs:** Running all 68 questions three times live (`204` runs plus grading) takes API calls and time, and switching grading models calls for a fresh human spot-check.
 
-- **Positive:** Immediately pinpoints root causes (e.g., showing `100%` L3 retrieval on `multihop_cross_chapter` vs. `0.394` CRAG synthesis score, proving the bottleneck is synthesis compression rather than SQLite FTS5 retrieval); Layers 1 & 2 run at $0 in seconds during index iteration.
-- **Negative / Trade-offs:** Full 3-trial Layer 3+4 runs (`204` executions + judge calls) incur API latency/cost and require periodic human calibration when changing judge models.
+## Other Options We Considered
 
-## Rejected Alternatives
+- **One overall AI-graded score only:** Hides where regressions actually happened and can silently drift when the same model grades itself.
+- **Offline search tests only:** Misses real multi-turn chats, ambiguous-choice flows, over-compressed summaries, and stray citations on out-of-scope questions.
 
-- **End-to-End LLM-as-a-Judge Score Only:** Opaque when regressions occur and vulnerable to silent same-model grading drift.
-- **Pure Offline Retrieval Benchmarks Only:** Misses real multi-turn agent behaviors, HITL paths, brevity-cap omissions, and abstention citation leakage.
+??? info "Technical details: ADR-005 record & source scope"
+
+    - **Status:** Accepted (`ADR-005: Decoupled 4-Layer RAG Benchmark & Human Judge Calibration`)
+    - **Scope:** `scripts/run_tpdm_benchmark.py`, `scripts/tpdm_bench/*`, `data/tpdm-benchmark-v2.json`
+    - **Layer summary:** Layer 1 (`audit_index.py`), Layer 2 (`eval_retrieval.py`: `Recall@1/3/5`, `Table R@3`, `MRR@5`, `NDCG@5`, `Near-Miss FPR`), Layer 3 (agentic `Clause R`, `Table R`, `pass@1`, `pass^k`), Layer 4 (deterministic rails + TREC vital nugget recall + Citation Attribution Precision + CRAG score + `calibrate.py` `--export-calibration` / `--score-calibration`).

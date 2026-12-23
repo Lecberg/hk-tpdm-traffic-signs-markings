@@ -1,5 +1,5 @@
 site_name: HK Traffic Signs Assistant — Docs
-site_description: Engineering & architecture documentation for the Hong Kong Traffic Signs and Road Markings Assistant (LangGraph, SQLite FTS5 RAG, TPDM Volume 3).
+site_description: Plain-language guide and documentation for the Hong Kong Traffic Signs and Road Markings Assistant, covering official TPDM Volume 3 rules, surveyed sign maps, and downloadable CAD drawings.
 site_url: !ENV [MKDOCS_SITE_URL, "https://lecberg.github.io/hk-tpdm-traffic-signs-markings/docs/"]
 repo_url: https://github.com/Lecberg/hk-tpdm-traffic-signs-markings
 repo_name: Lecberg/hk-tpdm-traffic-signs-markings
@@ -86,69 +86,69 @@ plugins:
         - locale: zh
           name: 简体中文
           build: true
-          site_name: 香港交通标志与道路标记助手 — 技术文档
+          site_name: 香港交通标志与道路标记助手 — 使用与说明文档
           nav_translations:
             Overview: 概览
-            Getting Started: 快速开始
-            Quick Start: 快速部署
-            Assistant User Guide: 助手使用指南
-            Assistant Core: 助手核心架构
-            System Architecture: 系统总体架构
-            LangGraph Agent Loop: LangGraph 智能体循环
-            TPDM Volume 3 RAG: TPDM 第三卷 RAG 引擎
-            Guardrails & Verification: 护栏与确定性校验
-            Spatial & Catalog Subsystems: 空间检索与图纸目录
-            Session Persistence & UI: 会话持久化与前端交互
-            Evaluation & Quality: 评测与质量保障
-            4-Layer RAG Benchmark: 四层 RAG 评测体系与结果
-            Testing & CI Pipeline: 自动化测试与 CI
-            Reference: 参考手册
-            HTTP API Reference: HTTP API 接口参考
-            Agent Tool Contracts: 智能体工具契约
-            Configuration & Deployment: 配置与环境变量
-            Data & Storage Schemas: 数据与存储结构
-            Companion Modules: 配套模块与流水线
-            Interactive Survey Map: 实测标志交互地图
+            Getting Started: 快速上手
+            Install & Run Locally: 本地安装与启动
+            How to Use the Assistant: 助手使用指南
+            How the Assistant Works: 助手工作原理
+            System Overview: 系统整体结构
+            How the AI Plans & Checks Answers: AI 如何思考与核查答案
+            Searching the TPDM Manual: TPDM 手册检索原理
+            Accuracy & Safety Checks: 准确性与安全把关
+            Map Search & Drawing Catalog: 地图查找与图纸目录
+            Saved Chats & Interface: 对话记录保存与界面
+            Accuracy & Testing: 准确度与测试
+            Accuracy Test Results: 准确度评测结果
+            Automated Checks: 自动化质量检查
+            Included Tools: 配套工具与数据维护
+            Interactive Sign Map: 实测标志交互地图
             Drawing Gallery: 标准图纸画廊
-            svg2dxf CAD Converter: svg2dxf CAD 转换引擎
-            Data & Indexing Pipelines: 数据构建与维护流水线
-            ADRs: 架构决策记录
-            Decision Log: 决策总览
-            "ADR-001: SQLite FTS5 RAG": "ADR-001：SQLite FTS5 混合检索"
-            "ADR-002: LangGraph & Opaque Handles": "ADR-002：LangGraph 与不透明句柄"
-            "ADR-003: Dual-Edition & Split Storage": "ADR-003：双版本架构与双库分离"
-            "ADR-004: Data-Only UI Cards": "ADR-004：数据驱动 UI 卡片与内嵌地图"
-            "ADR-005: 4-Layer RAG Benchmark": "ADR-005：四层 RAG 评测与人工校准"
+            SVG to DXF Converter: SVG 转 DXF 转换工具
+            Updating the Data: 数据更新与维护指南
+            Technical Reference: 开发者参考
+            Web API Endpoints: 接口说明（API）
+            Assistant Lookup Tools: 助手内置查询工具
+            Settings & Setup Options: 配置与环境变量
+            Data Files & Formats: 数据文件与存储格式
+            Why We Built It This Way: 关键设计选择
+            Summary of Design Choices: 设计选择总览
+            Why Local Manual Search: 为什么用本地手册检索
+            Why Step-by-Step Verification: 为什么分步查询并核查答案
+            Why Public Site + Local App: 为什么区分网页版与本地版
+            Why Fixed Data Cards & Inline Maps: 为什么用固定数据卡片与内嵌地图
+            Why Four-Step Accuracy Testing: 为什么分四步评测准确度
 
 nav:
   - Overview: index.md
   - Getting Started:
-      - Quick Start: getting-started/quickstart.md
-      - Assistant User Guide: getting-started/assistant-guide.md
-  - Assistant Core:
-      - System Architecture: assistant/architecture.md
-      - LangGraph Agent Loop: assistant/agent-loop.md
-      - TPDM Volume 3 RAG: assistant/tpdm-rag.md
-      - Guardrails & Verification: assistant/guardrails.md
-      - Spatial & Catalog Subsystems: assistant/spatial-and-catalog.md
-      - Session Persistence & UI: assistant/session-persistence.md
-  - Evaluation & Quality:
-      - 4-Layer RAG Benchmark: evaluation/rag-benchmark.md
-      - Testing & CI Pipeline: evaluation/testing-and-ci.md
-  - Reference:
-      - HTTP API Reference: reference/api.md
-      - Agent Tool Contracts: reference/tools.md
-      - Configuration & Deployment: reference/configuration.md
-      - Data & Storage Schemas: reference/data-schemas.md
-  - Companion Modules:
-      - Interactive Survey Map: modules/interactive-map.md
+      - Install & Run Locally: getting-started/quickstart.md
+      - How to Use the Assistant: getting-started/assistant-guide.md
+  - How the Assistant Works:
+      - System Overview: assistant/architecture.md
+      - How the AI Plans & Checks Answers: assistant/agent-loop.md
+      - Searching the TPDM Manual: assistant/tpdm-rag.md
+      - Accuracy & Safety Checks: assistant/guardrails.md
+      - Map Search & Drawing Catalog: assistant/spatial-and-catalog.md
+      - Saved Chats & Interface: assistant/session-persistence.md
+  - Accuracy & Testing:
+      - Accuracy Test Results: evaluation/rag-benchmark.md
+      - Automated Checks: evaluation/testing-and-ci.md
+  - Included Tools:
+      - Interactive Sign Map: modules/interactive-map.md
       - Drawing Gallery: modules/drawing-gallery.md
-      - svg2dxf CAD Converter: modules/svg2dxf-converter.md
-      - Data & Indexing Pipelines: modules/data-pipelines.md
-  - ADRs:
-      - Decision Log: adr/index.md
-      - "ADR-001: SQLite FTS5 RAG": adr/001-sqlite-fts5-rag.md
-      - "ADR-002: LangGraph & Opaque Handles": adr/002-langgraph-opaque-handles.md
-      - "ADR-003: Dual-Edition & Split Storage": adr/003-dual-edition-storage.md
-      - "ADR-004: Data-Only UI Cards": adr/004-data-only-ui-cards.md
-      - "ADR-005: 4-Layer RAG Benchmark": adr/005-four-layer-benchmark.md
+      - SVG to DXF Converter: modules/svg2dxf-converter.md
+      - Updating the Data: modules/data-pipelines.md
+  - Technical Reference:
+      - Web API Endpoints: reference/api.md
+      - Assistant Lookup Tools: reference/tools.md
+      - Settings & Setup Options: reference/configuration.md
+      - Data Files & Formats: reference/data-schemas.md
+  - Why We Built It This Way:
+      - Summary of Design Choices: adr/index.md
+      - Why Local Manual Search: adr/001-sqlite-fts5-rag.md
+      - Why Step-by-Step Verification: adr/002-langgraph-opaque-handles.md
+      - Why Public Site + Local App: adr/003-dual-edition-storage.md
+      - Why Fixed Data Cards & Inline Maps: adr/004-data-only-ui-cards.md
+      - Why Four-Step Accuracy Testing: adr/005-four-layer-benchmark.md
