@@ -1,31 +1,29 @@
-# LangGraph Agent Loop
+# How the AI Plans & Checks Answers
 
-The core reasoning engine (`src/svg2dxf/server/search_agent.py`) models the LLM as a **probabilistic planner inside a deterministic LangGraph state machine**. Rather than letting the model emit unverified prose or execute unbounded tool loops, every turn transitions through five explicit nodes with hard runtime budgets.
+Instead of letting an AI answer freely from memory, the assistant runs inside a **step-by-step workflow with strict limits**. Every question follows five clear stages — plan, look up official data, pause for your confirmation if needed, fact-check the draft, and build the final answer cards.
 
-![Plain-language Assistant Agent Loop flowchart](../../assets/images/agent-loop.svg#only-light)
-![Plain-language Assistant Agent Loop flowchart](../../assets/images/agent-loop-dark.svg#only-dark)
+![Plain-language Assistant Workflow flowchart: Start to AI Thinks, Look Up Data, Ask User, Fact Check with 1 retry max, and Build Answer](../../assets/images/agent-loop.svg#only-light)
+![Plain-language Assistant Workflow flowchart: Start to AI Thinks, Look Up Data, Ask User, Fact Check with 1 retry max, and Build Answer](../../assets/images/agent-loop-dark.svg#only-dark)
 
 ---
 
-## 1. State Graph Topology
-
-`SearchAgent.__init__()` compiles a five-node `StateGraph(AgentState)` backed by `InMemorySaver`:
+## 1. The Five Stages of Every Answer
 
 <div class="hk-diagram-card" markdown="1">
 <div class="hk-diagram-card__head">
 <div class="hk-diagram-card__title-wrap">
-<div class="hk-diagram-card__icon">SG</div>
+<div class="hk-diagram-card__icon">WF</div>
 <div>
-<div class="hk-diagram-card__title">State Graph Topology (LangGraph StateGraph)</div>
-<div class="hk-diagram-card__sub">Formal state transitions color-matched to the plain-language Agent Loop SVG above</div>
+<div class="hk-diagram-card__title">Step-by-Step Answer Workflow</div>
+<div class="hk-diagram-card__sub">How every question moves from planning to lookup, optional user choice, automatic fact-check, and final display</div>
 </div>
 </div>
 <div class="hk-diagram-legend">
-<span><i class="hk-dot hk-dot--blue"></i>AI Model</span>
-<span><i class="hk-dot hk-dot--teal"></i>Tools</span>
-<span><i class="hk-dot hk-dot--purple"></i>HITL Pause</span>
-<span><i class="hk-dot hk-dot--amber"></i>Verify</span>
-<span><i class="hk-dot hk-dot--green"></i>Finish</span>
+<span><i class="hk-dot hk-dot--blue"></i>AI Planner</span>
+<span><i class="hk-dot hk-dot--teal"></i>Data Lookup</span>
+<span><i class="hk-dot hk-dot--purple"></i>Ask You</span>
+<span><i class="hk-dot hk-dot--amber"></i>Fact-Check</span>
+<span><i class="hk-dot hk-dot--green"></i>Final Reply</span>
 </div>
 </div>
 <div class="hk-diagram-card__body" markdown="1">
@@ -38,21 +36,21 @@ stateDiagram-v2
     classDef check fill:#d9770626,stroke:#f59e0b,stroke-width:2px,font-weight:bold
     classDef done fill:#16a34a26,stroke:#22c55e,stroke-width:2px,font-weight:bold
 
-    state "model — LLM Planner" as model
-    state "tools — 8-Tool Executor" as tools
-    state "choose — HITL interrupt()" as choose
-    state "verify — Deterministic Check" as verify
-    state "finish — Expand & Format UI" as finish
+    state "1. Plan — AI decides next lookup or writes draft" as model
+    state "2. Look Up — Runs official data searches" as tools
+    state "3. Ask You — Pauses when matches are ambiguous" as choose
+    state "4. Fact-Check — Verifies numbers & citations" as verify
+    state "5. Format — Adds verified badges & cards" as finish
 
     [*] --> model
-    model --> tools: calls non-empty
-    model --> verify: no tool calls (draft ready)
-    tools --> choose: outcome.pending set (HITL)
-    tools --> verify: model_calls >= MAX_MODEL_CALLS (10)
-    tools --> model: more tool steps allowed
-    choose --> tools: Command(resume=choice_id)
-    verify --> model: verify_error (<= 1 bounded repair)
-    verify --> finish: verified or repair exhausted
+    model --> tools: needs more data
+    model --> verify: draft ready
+    tools --> choose: multiple matches found
+    tools --> verify: step limit reached (10 max)
+    tools --> model: return data to AI
+    choose --> tools: you pick a choice
+    verify --> model: issue found (1 fix retry max)
+    verify --> finish: passed or retry used
     finish --> [*]
 
     class model ai
@@ -65,63 +63,43 @@ stateDiagram-v2
 </div>
 </div>
 
-### Node Responsibilities
+### What Each Stage Does
 
-| Node | Function | Exact Behavior |
-| --- | --- | --- |
-| **`model`** | `_model(state)` | Enforces remaining turn time (caps single HTTP call at `min(45, remaining)` seconds). Sets `final=True` (`tool_choice="none"`) when repairing, at `model_calls >= 9` (`MAX_MODEL_CALLS - 1`), or when `tool_calls >= 12`. Truncates emitted tool calls to `MAX_CALLS_PER_STEP = 5`. Preserves `reasoning_content` on assistant tool-call messages when returned by DeepSeek. |
-| **`tools`** | `_tools(state)` | Iterates through `calls[cursor:]` sequentially. Enforces `MAX_TOOL_CALLS = 12` (excess calls return an error observation instead of crashing). Calls `Toolbox.run()`, appends trace lines, updates `places` / `evidence` / `turn_evidence` / `tpdm_hits`, and pauses immediately if `outcome.pending` is returned. |
-| **`choose`** | `_choose(state)` | Invokes LangGraph `interrupt({"kind", "question", "choices"})`, suspending the graph until the user clicks a candidate. On resume, calls `Toolbox.chosen()`, injects the synthetic `role: "tool"` observation for `calls[cursor]`, advances `cursor`, and loops back to `tools` to finish any remaining tool calls in the batch. |
-| **`verify`** | `_verify(state)` | Runs deterministic citation, number, abstention, and brevity checks. On first failure (with >4 s remaining), appends a targeted correction message and routes back to `model` with `final=True` (`repair_attempts += 1`). |
-| **`finish`** | `_finish(state)` | Expands `[c1]`/`[t1]` handles to formatted badges (`_expand_handles()`), suppresses TPDM cards on clean abstentions, falls back to deterministic bilingual `_summary()` if unverified, caps reply length (`2,400` chars TPDM / `600` chars map-only), and assembles final card order. |
+1. **Plan:** The AI reads your question and decides whether to look up the manual, check a place, count nearby signs, or write its draft answer.
+2. **Look Up:** Runs the chosen official searches (up to **12 lookups** per question) and saves short reference codes (`p1` for places, `c1` for clauses, `t1` for tables) so the AI never handles raw coordinates or page numbers.
+3. **Ask You (only when needed):** If a place name or sign description matches multiple items, the workflow pauses and lets you pick the exact one you meant.
+4. **Fact-Check:** Automatically verifies that every citation code exists, every number comes from verified tool data (or your own question), out-of-scope refusals stay clean, and replies stay concise. If something fails, the AI gets **at most one retry** to fix its wording.
+5. **Format:** Replaces short codes like `[c1]` with official badges like `[TPDM §2.3.2.6–2.3.2.18, pp. 20–22]`, attaches fixed data cards and download links, and falls back to a safe data-generated summary if a retry still fails.
 
 ---
 
-## 2. `AgentState` Schema & Execution Budgets
+## 2. Built-In Time and Step Limits
 
-Every graph invocation maintains an explicit `AgentState` (`TypedDict`):
+To keep responses fast, predictable, and affordable, every turn has hard safety caps:
 
-| State Field | Type | Purpose |
-| --- | --- | --- |
-| `messages` | `list[dict]` | OpenAI-format message transcript (`system`, prior 4 turns, user message, assistant/tool exchanges, optional repair instruction) |
-| `calls`, `cursor` | `list`, `int` | Pending tool calls from the latest `model` turn and current execution index (enables resuming mid-batch after `choose`) |
-| `places`, `evidence` | `dict`, `dict` | Session-scoped registries mapping opaque handles (`p1`, `current`, `map_point`; `c1`, `t1`) to verified server objects |
-| `turn_evidence` | `list[str]` | Ordered list of TPDM handles fetched during the *current* turn (fallback card pool if reply used standard summary) |
-| `tpdm_used`, `tpdm_hits` | `bool`, `int` | Tracks whether TPDM tools ran and whether any clauses/tables matched (drives mandatory citation checks) |
-| `results`, `trace` | `list`, `list` | Full tool card payloads for `presentation.py` and step-by-step execution trace shown in **How it ran** |
-| `model_calls`, `tool_calls`, `repair_attempts` | `int` | Hard budget counters enforced across nodes |
-| `turn_start_idx` | `int` | Index in `messages` where the current user turn starts — ensures `_verify()` never reads failed draft messages as trusted number sources |
-| `started` | `float` | Monotonic timestamp; reset on `resume()` so human thinking time never penalizes the post-resume budget |
-
-### Hard Runtime Limits (`search_agent.py`)
-
-| Constant | Value | Rationale |
-| --- | --- | --- |
-| `MAX_MODEL_CALLS` | `10` | Allows multi-hop cross-chapter TPDM retrieval + catalog lookup + synthesis + 1 reserved repair call (`final=True` on call 10) |
-| `MAX_TOOL_CALLS` | `12` | Caps external/index fan-out per turn while supporting multi-place comparisons and multi-clause expansions |
-| `MAX_CALLS_PER_STEP` | `5` | Prevents single-turn tool spam |
-| `MAX_REPAIR_ATTEMPTS` | `1` | Strictly bounds self-correction to prevent infinite verification loops |
-| `TURN_SECONDS` | `90` | Fits comfortably inside Gunicorn's `100s` worker timeout and Nginx's `105s` `proxy_read_timeout` |
-| `recursion_limit` | `64` | LangGraph safety ceiling well above the maximum reachable node transitions |
-| `MEMORY_PLACES` / `MEMORY_EVIDENCE` / `MEMORY_TURNS` | `12` / `12` / `4` | Keeps session digest compact across multi-turn chats |
+- **Maximum 10 AI thinking steps** and **12 data lookups** per question (enough for cross-chapter rules or comparing two Hong Kong districts, without endless loops).
+- **Maximum 1 automatic fix attempt** if the fact-check spots a problem.
+- **90-second active time limit** per question — and if the assistant pauses to ask you to pick a place or sign, **your thinking time never counts against that 90 seconds**.
 
 ---
 
-## 3. Human-in-the-Loop (HITL) Interrupt & Resume Sequence
+## 3. How Pausing and Resuming Works
+
+When a name like *Tuen Mun* matches several places, the assistant saves its exact place in the workflow, shows you numbered pins on a mini-map, and waits for your click:
 
 <div class="hk-diagram-card" markdown="1">
 <div class="hk-diagram-card__head">
 <div class="hk-diagram-card__title-wrap">
-<div class="hk-diagram-card__icon">SQ</div>
+<div class="hk-diagram-card__icon">PR</div>
 <div>
-<div class="hk-diagram-card__title">Human-in-the-Loop (HITL) Interrupt &amp; Resume Sequence</div>
-<div class="hk-diagram-card__sub">Autonumbered two-phase protocol with shaded interrupt vs. resume bands</div>
+<div class="hk-diagram-card__title">Pausing for Your Choice &amp; Resuming</div>
+<div class="hk-diagram-card__sub">Two-step flow showing how the app pauses when a place is ambiguous and resumes cleanly after your click</div>
 </div>
 </div>
 <div class="hk-diagram-legend">
-<span><i class="hk-dot hk-dot--purple"></i>Phase 1 · Search &amp; Interrupt</span>
-<span><i class="hk-dot hk-dot--green"></i>Phase 2 · User Pick &amp; Resume</span>
-<span><i class="hk-dot hk-dot--amber"></i>UI / State Note</span>
+<span><i class="hk-dot hk-dot--purple"></i>Phase 1 · Search &amp; Pause</span>
+<span><i class="hk-dot hk-dot--green"></i>Phase 2 · Your Click &amp; Finish</span>
+<span><i class="hk-dot hk-dot--amber"></i>Screen Note</span>
 </div>
 </div>
 <div class="hk-diagram-card__body" markdown="1">
@@ -129,50 +107,83 @@ Every graph invocation maintains an explicit `AgentState` (`TypedDict`):
 ```mermaid
 sequenceDiagram
     autonumber
-    participant UI as assistant.js
-    participant API as Flask app.py
-    participant LG as LangGraph SearchAgent
-    participant Store as SessionStore (SQLite)
+    participant UI as Your Browser
+    participant API as Local Server
+    participant WF as AI Workflow
+    participant DB as Saved Chats
 
     rect rgba(124, 58, 237, 0.08)
-        UI->>API: POST /api/agent/search (request_id, message)
-        API->>LG: start(thread_id, message, memory, context)
-        LG->>LG: model -> tools (resolve_place "Tuen Mun")
-        Note over LG: Multiple candidates -> choose node calls interrupt()
-        LG-->>API: result["__interrupt__"] (status="waiting")
-        API->>Store: save_turn(status="waiting", pending=choices)
-        API-->>UI: 200 OK {turn: {status: "waiting", pending: {interrupt_id, choices}}}
+        UI->>API: Send question ("Stop signs near Tuen Mun")
+        API->>WF: Start workflow
+        WF->>WF: Look up place "Tuen Mun"
+        Note over WF: Multiple places match -> pause for user choice
+        WF-->>API: Return candidate list (waiting)
+        API->>DB: Save waiting question & choices
+        API-->>UI: Show numbered choices + mini-map pins
     end
 
-    Note over UI: Renders numbered pins on inline mini-map + choice buttons
+    Note over UI: You inspect the pins and click the location you want
 
     rect rgba(24, 134, 75, 0.08)
-        UI->>API: POST /api/agent/resume (request_id, turn_id, interrupt_id, choice_id)
-        API->>LG: resume(thread_id, interrupt_id, choice_id)
-        Note over LG: Resets started=time.monotonic(), invokes Command(resume=choice_id)
-        LG->>LG: choose -> tools -> model -> verify -> finish
-        LG-->>API: status="complete", verified answer + cards
-        API->>Store: save_turn(status="complete") + updated agent_memory
-        API-->>UI: 200 OK {turn, session}
+        UI->>API: Send your selected option
+        API->>WF: Resume workflow with fresh 90 s timer
+        WF->>WF: Count signs -> write draft -> fact-check -> format
+        WF-->>API: Verified answer + map & download cards
+        API->>DB: Save completed turn & updated chat memory
+        API-->>UI: Display final answer
     end
 ```
 
 </div>
 </div>
 
-If the backend restarts while a turn is `waiting`, the RAM `InMemorySaver` checkpoint is lost. On startup, `SessionStore.cleanup_orphaned_waiting()` automatically converts any stale `waiting` rows to `cancelled` with a clear bilingual explanation so dead selection buttons never appear in history.
+If you restart the app while a choice prompt is still open, the assistant automatically marks that unfinished question as cancelled with a clear note on startup so you never get stuck with dead buttons.
 
 ---
 
-## 4. Provider Adapter & DeepSeek High-Reasoning Support (`agent.py`)
+## 4. Supported AI Providers
 
-`ChatCompletionsProvider` wraps the official OpenAI Python SDK (`max_retries=0`, timeouts managed by the agent loop) with provider-specific parameter shaping:
+The assistant works with multiple AI providers configured in `.env`:
 
-| Provider (`AI_PROVIDER`) | Default Model | Base URL | Token / Reasoning Configuration |
-| --- | --- | --- | --- |
-| `deepseek` *(default)* | `deepseek-flash` | `https://api.deepseek.com` | `max_tokens=4096`, `reasoning_effort="high"`, `extra_body={"thinking": {"type": "enabled"}}`; preserves `reasoning_content` on assistant messages with `tool_calls` |
-| `openai` | `gpt-4.1-mini` | OpenAI default | `max_completion_tokens=800`, `parallel_tool_calls=False`; strips `reasoning_content` |
-| `vercel` | *(required `provider/model`)* | `https://ai-gateway.vercel.sh/v1` | `max_completion_tokens=800`, `parallel_tool_calls=False` |
-| `custom` | *(required)* | `CUSTOM_API_BASE_URL` | `max_tokens=800`; validates HTTP(S) base URL without `/chat/completions` |
+- **DeepSeek (default):** Uses high-reasoning mode automatically for multi-step design-rule questions.
+- **OpenAI:** Standard OpenAI chat models such as `gpt-4.1-mini`.
+- **Vercel AI Gateway:** Routes to models via `provider/model` format.
+- **Custom / Local Server:** Any OpenAI-compatible service (such as local Ollama or vLLM) that supports multi-step tool calls.
 
-Tool-call arguments are deliberately passed through as **raw JSON strings** into `Toolbox.run()` rather than raising an unhandled exception in the provider wrapper: if a model emits malformed JSON, it receives a structured `{"error": "Arguments must be a JSON object."}` observation and self-corrects on the next step.
+If an AI model occasionally produces malformed tool arguments, the assistant sends back a gentle correction message instead of crashing so the AI can try again cleanly.
+
+---
+
+??? info "Technical details: LangGraph StateGraph schema, constants, and provider config"
+
+    ### Node Implementation (`src/svg2dxf/server/search_agent.py`)
+
+    `SearchAgent.__init__()` compiles a 5-node LangGraph `StateGraph(AgentState)` backed by `InMemorySaver`:
+
+    | Node | Function | Exact Behavior |
+    | --- | --- | --- |
+    | `model` | `_model(state)` | Caps single HTTP call at `min(45, remaining)` s. Sets `final=True` (`tool_choice="none"`) during repair, when `model_calls >= MAX_MODEL_CALLS - 1` (`9`), or when `tool_calls >= 12`. Caps tool calls per step at `MAX_CALLS_PER_STEP = 5`. Preserves DeepSeek `reasoning_content`. |
+    | `tools` | `_tools(state)` | Iterates `calls[cursor:]` sequentially via `Toolbox.run()`, enforces `MAX_TOOL_CALLS = 12`, updates `places`/`evidence`/`turn_evidence`/`tpdm_hits`, and routes to `choose` immediately if `outcome.pending` is set. |
+    | `choose` | `_choose(state)` | Calls LangGraph `interrupt({"kind", "question", "choices"})`. On `Command(resume=choice_id)`, calls `Toolbox.chosen()`, injects the `role: "tool"` observation for `calls[cursor]`, advances `cursor`, and loops back to `tools`. |
+    | `verify` | `_verify(state)` | Runs deterministic citation, number, abstention, and brevity checks. On first failure (with >4 s left), appends a targeted correction message and routes back to `model` with `final=True` (`repair_attempts += 1`). |
+    | `finish` | `_finish(state)` | Expands `[c1]`/`[t1]` via `_expand_handles()`, suppresses TPDM cards on clean abstentions, falls back to deterministic bilingual `_summary()` if unverified, caps reply length (`2,400` chars TPDM / `600` chars map-only), and orders UI cards. |
+
+    ### `AgentState` Fields & Hard Limits
+
+    | Constant / Field | Value / Type | Role |
+    | --- | --- | --- |
+    | `MAX_MODEL_CALLS` / `MAX_TOOL_CALLS` / `MAX_CALLS_PER_STEP` | `10` / `12` / `5` | Per-turn planner & tool budgets |
+    | `MAX_REPAIR_ATTEMPTS` / `TURN_SECONDS` / `recursion_limit` | `1` / `90` / `64` | Bounded self-repair, turn timeout (fits Gunicorn `100s` & Nginx `105s`), and graph safety ceiling |
+    | `MEMORY_PLACES` / `MEMORY_EVIDENCE` / `MEMORY_TURNS` | `12` / `12` / `4` | Rolling session context limits |
+    | `turn_start_idx` | `int` | Ensures `_verify()` never reads failed draft turns into the trusted number pool |
+    | `started` | `float` | Monotonic clock reset inside `resume()` so HITL wait time is excluded |
+    | Orphan recovery | `SessionStore.cleanup_orphaned_waiting()` | Transitions stale `waiting` rows to `cancelled` on restart when RAM `InMemorySaver` clears |
+
+    ### Provider Adapter Parameters (`src/svg2dxf/server/agent.py`)
+
+    | `AI_PROVIDER` | Default Model | Base URL | Token / Reasoning Settings |
+    | --- | --- | --- | --- |
+    | `deepseek` *(default)* | `deepseek-flash` | `https://api.deepseek.com` | `max_tokens=4096`, `reasoning_effort="high"`, `extra_body={"thinking": {"type": "enabled"}}`; preserves `reasoning_content` |
+    | `openai` | `gpt-4.1-mini` | OpenAI default | `max_completion_tokens=800`, `parallel_tool_calls=False`; strips `reasoning_content` |
+    | `vercel` | *(required `provider/model`)* | `https://ai-gateway.vercel.sh/v1` | `max_completion_tokens=800`, `parallel_tool_calls=False` |
+    | `custom` | *(required)* | `CUSTOM_API_BASE_URL` | `max_tokens=800`; validates HTTP(S) URL without `/chat/completions` |

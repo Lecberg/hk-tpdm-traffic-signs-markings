@@ -1,41 +1,39 @@
-# 会话持久化与前端交互
+# 对话记录保存与界面
 
-助手提供全屏多会话对话工作台（`site/assistant.html`），所有对话历史与智能体上下文均可跨越页面刷新、容器重建与宿主机重启持续保留，同时保证只读规范库的完全不可变性。
+在本地运行助手时，你的历史对话会自动保存在电脑上，刷新页面、重启 Docker 或关机重启都不会丢失——同时你的私密聊天记录与只读锁定的官方手册完全分开存放。
 
 ---
 
-## 1. 双库分离与 SQLite WAL 设计（`src/svg2dxf/server/session_store.py`）
+## 1. 两份相互隔离的本地文件（官方手册 vs. 个人聊天）
 
-用户会话数据与官方参考规范库在物理存储层面严格隔离：
+把「官方参考资料」和「个人聊天记录」分成两个独立文件，既安全又方便管理：
 
-| 数据库 | Docker 容器内路径 | 挂载与访问模式 | 用途 |
-| --- | --- | --- | --- |
-| **参考规范库** | `/app/data/tpdm.sqlite` | 打包进只读镜像，`mode=ro&immutable=1` | 静态 TPDM 第三卷条文、表格、图号与 FTS5 索引 |
-| **会话历史库** | `/var/lib/svgcad/sessions.sqlite` | 命名卷 `assistant_history`，可写 `WAL` 模式 | 保存多会话记录、完整轮次 JSON 及服务端 `agent_memory` |
+| 本地文件 | 是否只读锁定 | 保存内容 |
+| --- | :---: | --- |
+| **TPDM 官方手册文件** | 是（只读锁定） | *TPDM 第三卷* 条文、表格与图号索引，运行期间绝不会被修改。 |
+| **本地聊天记录文件** | 否（独立本地存储卷） | 你的历史对话、回复卡片与近期追问上下文——完全私密留在本地，不进入代码仓库。 |
 
-### SQLite 参数与并发策略
+---
 
-- 仅使用 Python 标准库 `sqlite3` 并通过 `threading.Lock` 串行化写访问（`check_same_thread=False`）。
-- 启动时配置 `PRAGMA foreign_keys = ON`、`PRAGMA busy_timeout = 5000`；文件型数据库额外启用 `PRAGMA journal_mode = WAL` 与 `PRAGMA synchronous = NORMAL`。
-- 未设置 `SVG_CAD_SESSION_DB`（如单元测试或临时开发模式）时优雅退化为 `:memory:`（`persistent = False`），并通过 `/api/capabilities` 汇报 `agent.survives_restart: false`。
+## 2. 历史对话如何加载与记住上下文
 
-### 会话生命周期与懒加载恢复（`app.py`）
+每次打开助手页面，系统会自动接回当前会话，或按你在侧边栏点选的历史条目重新载入：
 
 <div class="hk-diagram-card" markdown="1">
 <div class="hk-diagram-card__head">
 <div class="hk-diagram-card__title-wrap">
-<div class="hk-diagram-card__icon">SL</div>
+<div class="hk-diagram-card__icon">CH</div>
 <div>
-<div class="hk-diagram-card__title">会话生命周期与懒加载恢复（app.py）</div>
-<div class="hk-diagram-card__sub">热内存命中、SQLite WAL 懒加载恢复与冷启动新建及淘汰路径</div>
+<div class="hk-diagram-card__title">历史对话加载流程</div>
+<div class="hk-diagram-card__sub">优先沿用内存中已打开的会话，重启后从本地磁盘恢复，否则自动开启新对话</div>
 </div>
 </div>
 <div class="hk-diagram-legend">
-<span><i class="hk-dot hk-dot--blue"></i>请求入口</span>
-<span><i class="hk-dot hk-dot--amber"></i>缓存判断</span>
-<span><i class="hk-dot hk-dot--teal"></i>SQLite 恢复</span>
-<span><i class="hk-dot hk-dot--green"></i>活跃会话</span>
-<span><i class="hk-dot hk-dot--purple"></i>新建与淘汰</span>
+<span><i class="hk-dot hk-dot--blue"></i>你的浏览器</span>
+<span><i class="hk-dot hk-dot--amber"></i>检查会话</span>
+<span><i class="hk-dot hk-dot--teal"></i>本地历史文件</span>
+<span><i class="hk-dot hk-dot--green"></i>就绪可用</span>
+<span><i class="hk-dot hk-dot--purple"></i>新建对话</span>
 </div>
 </div>
 <div class="hk-diagram-card__body" markdown="1">
@@ -48,65 +46,61 @@ flowchart TD
     classDef ok fill:#16a34a26,stroke:#22c55e,stroke-width:2px,font-weight:bold
     classDef cold fill:#7c3aed26,stroke:#8b5cf6,stroke-width:2px
 
-    Req(["浏览器请求<br/>Cookie: svgcad_session"]):::req
-    CacheCheck{"内存 sessions 字典<br/>是否存在?"}:::dec
-    Touch["热命中：刷新 seen 活跃时间戳"]:::ok
-    Hydrate[("SessionStore.get_session<br/>(sid, max_turns=20)")]:::db
-    LoadMem["将 turns 与 agent_memory<br/>懒加载恢复至内存会话表"]:::ok
-    Create["生成 24 字节 urlsafe 新 sid<br/>+ prune_oldest(max_saved=200, ttl=3600)"]:::cold
+    Req(["打开页面或发送提问"]):::req
+    CacheCheck{"已在内存中<br/>打开？"}:::dec
+    Touch["继续使用当前对话"]:::ok
+    Hydrate[("从本地历史文件<br/>查找该对话")]:::db
+    LoadMem["恢复历史消息与<br/>近期追问上下文"]:::ok
+    Create["开启新对话并自动清理<br/>超过 200 条的最旧记录"]:::cold
 
     Req --> CacheCheck
     CacheCheck -->|是| Touch
     CacheCheck -->|否| Hydrate
-    Hydrate -->|命中| LoadMem
-    Hydrate -->|未命中| Create
+    Hydrate -->|找到| LoadMem
+    Hydrate -->|未找到| Create
 ```
 
 </div>
 </div>
 
-- **自动命名与重命名：** 首条用户消息通过 `auto_title(message, max_len=64)` 生成标题；用户可随时通过 `PATCH /api/sessions/<id>` 内联重命名（`1–120` 字符）。
-- **安全淘汰策略：** `prune_oldest(max_saved=200, min_age_seconds=3600, exclude_ids=busy_ids)` 仅当总数超过 200 时淘汰最旧的非活跃会话，且永不驱逐正持有会话锁的活跃请求。
-- **脱敏存储：** 内部 LangGraph 线程 ID（`thread_id`）在写入 `payload_json` 与返回 HTTP 响应前均由 `public_agent_turn()` 剔除。
-- **孤儿挂起轮次自愈：** 由于 LangGraph `InMemorySaver` 仅存于进程内存，`SessionStore.__init__()` 在每次后端启动时自动调用 `cleanup_orphaned_waiting()`，将重启前残留的 `status='waiting'` 轮次转为 `cancelled` 并附带中英文超时提示。
+### 贴心的日常细节
+
+- **自动生成标题：** 第一条提问会自动截取成简洁的侧边栏标题，之后你随时可以手动重命名。
+- **隔天也能继续追问：** 除了保存可见问答外，系统还会记住近期查过的地点、翻过的手册条文、当前地图筛选范围和最近 4 轮对话——明天重新打开旧对话，直接说 *“改成 1 公里”* 或 *“它配什么路面标记？”* 照样能接上。
+- **同步地图视野：** 如果你先在交互地图上拖动了搜索圆或筛选了标志编号，再向助手提问，助手会自动采用你眼前的地图范围。
+- **自动维护容量：** 最多保留 **200** 条历史会话（超出后只清理最久未用的空闲对话），并在服务重启时自动将未完成的旧确认框标记为已取消。
 
 ---
 
-## 2. 智能体记忆恢复与地图范围同步
+## 3. 跨页面协同的轻量化前端
 
-每个会话在 `sessions.memory_json` 中持久化一份紧凑上下文：
+前端不依赖笨重框架，用同一套轻量脚本把三个页面自然串联起来：
 
-```json
-{
-  "places": {"p1": {"name_en": "Mong Kok", "latitude": 22.320104, "longitude": 114.171488, "...": "..."}},
-  "evidence": {"c1": {"kind": "clause", "clause_range": "2.3.2.6–2.3.2.18", "...": "..."}},
-  "current": {"place": {"...": "..."}, "radius_km": 1.0, "code": "TS_101"},
-  "turns": [{"message": "Stop signs near Mong Kok", "answer": "..."}]
-}
-```
-
-- **滑动窗口上限：** `SearchAgent.describe()` 最多保留最近 `12` 个地点句柄、`12` 个规范证据句柄与最近 `4` 轮问答（`MEMORY_PLACES`、`MEMORY_EVIDENCE`、`MEMORY_TURNS`），使次日重新打开历史会话依然可以直接追问（如 *“Make it 1 km”*）。
-- **前端手动地图范围优先（`current_search()`）：** 当请求附带来自地图页的 `context.scope`（用户手动拖曳半径圈或切换筛选标签）时，`current_search()` 会以页面当前范围覆盖旧的 `memory["current"]`，并在圆心坐标误差 ≤ `1e-6` 度时沿用原已确认地名。
+- **自动识别运行模式：** 页面加载时会检查本地助手服务是否开启。在公开的 GitHub Pages 网页上，助手入口会自动隐藏；直接访问 `assistant.html` 也会看到友好的本地运行指引。
+- **一键跳转提问：** 在 **实测标志交互地图** 或 **标准图纸画廊** 的搜索框输入完整问句时，会自动出现 **Ask assistant →** 按钮，点一下就能带着问题新建助手对话。
+- **对话内嵌小地图：** 在地点统计卡片点击 **Show on map**（或地点重名需要挑选图钉时），小地图直接在当前对话中展开，复用与独立大地图完全一致的切片和标志图标；点击任意标志还能看朝向角、下载 SVG/DXF 或跳转图纸画廊。
 
 ---
 
-## 3. 前端工作台架构（`site/assets/assistant.js` 与 `inline-map.js`）
+??? info "技术细节：SQLite WAL 参数、`memory_json` 结构与前端脚本机制"
 
-前端完全基于原生 JavaScript（IIFE 模块）与共享 CSS 变量构建，无任何前端打包工具链依赖：
-
-### 能力探测与多页协同
-
-`assistant.js` 同时服务于 `assistant.html`、`map.html` 与 `gallery.html`：
-
-1. 拉取 `runtime-config.json`（`cache: 'no-store'`）；若 `api_enabled !== true`，在 `assistant.html` 展示 Docker 本地版引导页并停止初始化。
-2. 揭示 `[data-assistant-nav]` 导航入口并拉取 `GET /api/capabilities`。
-3. 在 `gallery.html` 与 `map.html` 监听搜索框输入，通过 `looksLikeSentence()` 识别自然语言问句（≥ 3 个词或包含 `near`、`tpdm`、`visibility`、`附近`、`條文`、`標記` 等关键词），弹出 **Ask assistant →** 跳转至 `assistant.html?ask=...`。
-4. 在 `assistant.html` 初始化可折叠历史侧边栏（`GET /api/sessions`），若 URL 携带 `?ask=` 则自动发起新对话并立即通过 `history.replaceState` 清理查询参数，防止刷新重复发送。
-
-### 可复用内嵌 Leaflet 小地图（`site/assets/inline-map.js`）
-
-`inline-map.js` 直接在聊天轮次卡片内挂载独立的 Leaflet 地图实例，服务两类场景：
-
-- **空间统计卡片（`type: "map"`）：** 复用与 `map.html` 完全一致的 `site/map-data/` 自适应分片与 `site/map-icons/` 标志牌 SVG，支持聚合簇 → 圆点 → 旋转 SVG 标志牌三级缩放、**Re-center**、**Expand / Compact** 以及 **Open in Map tab ↗**（传递 `lat`、`lng`、`r`、`code`、`place` 参数）。
-- **地点歧义澄清（`pending.kind === "place"`）：** 与候选按钮同步渲染带编号大头针的小地图，便于直观定位选择。
-- **标志弹窗联动：** 点击小地图中的任一标志牌，可查看编码、朝向角箭头、直接下载 **SVG / DXF** 或跳转 `gallery.html?q=<code>`。
+    - **双库隔离（`src/svg2dxf/server/session_store.py`）：**
+      - 参考手册库：`/app/data/tpdm.sqlite`（随镜像打包，`mode=ro&immutable=1`）。
+      - 会话历史库：Docker 命名卷 `assistant_history` 下的 `/var/lib/svgcad/sessions.sqlite`，由 `threading.Lock` 保护（`check_same_thread=False`），开启 `PRAGMA foreign_keys = ON`、`PRAGMA busy_timeout = 5000`、`PRAGMA journal_mode = WAL` 与 `PRAGMA synchronous = NORMAL`。
+      - 未设置 `SVG_CAD_SESSION_DB` 时自动回退至 `:memory:`（`persistent = False`，`/api/capabilities` 返回 `agent.survives_restart: false`）。
+    - **生命周期与清理（`src/svg2dxf/server/app.py`）：**
+      - 生成 24 字节 urlsafe `svgcad_session` ID；`auto_title(message, max_len=64)`；重命名走 `PATCH /api/sessions/<id>`（`1–120` 字符）。
+      - `prune_oldest(max_saved=200, min_age_seconds=3600, exclude_ids=busy_ids)` 跳过正在执行的会话。
+      - `public_agent_turn()` 从 `payload_json` 和 HTTP 响应中剥离内部 LangGraph `thread_id`。
+      - 启动时 `SessionStore.__init__()` 自动调用 `cleanup_orphaned_waiting()` 清理因内存 `InMemorySaver` 丢失而失效的 `waiting` 轮次。
+    - **服务端 `memory_json` 结构（`SearchAgent.describe()`）：**
+      ```json
+      {
+        "places": {"p1": {"name_en": "Mong Kok", "latitude": 22.320104, "longitude": 114.171488}},
+        "evidence": {"c1": {"kind": "clause", "clause_range": "2.3.2.6–2.3.2.18"}},
+        "current": {"place": {"...": "..."}, "radius_km": 1.0, "code": "TS_101"},
+        "turns": [{"message": "Stop signs near Mong Kok", "answer": "..."}]
+      }
+      ```
+      保留上限：`MEMORY_PLACES=12`、`MEMORY_EVIDENCE=12`、`MEMORY_TURNS=4`，恢复时加载最多 `20` 轮可见对话。来自 `map.html` 的 `context.scope` 经 `current_search()` 覆盖旧 `memory["current"]`（坐标差 ≤ `1e-6` 度时保留原地名）。
+    - **前端脚本（`site/assets/assistant.js`、`site/assets/inline-map.js`）：** 原生 JS IIFE；拉取 `runtime-config.json`（`cache: 'no-store'`），显示 `[data-assistant-nav]`，用 `looksLikeSentence()` 识别自然语言问句，用 `history.replaceState` 清理 `?ask=`，内嵌 Leaflet 小地图支持直链 `map.html?lat=...&lng=...&r=...&code=...&place=...` 与 `gallery.html?q=...`。

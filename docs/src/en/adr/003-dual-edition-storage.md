@@ -1,30 +1,31 @@
-# ADR-003: Dual-Edition Product/Docs Site & Split RO/RW SQLite Storage
+# Why Public Site + Local App
 
-- **Status:** Accepted
-- **Scope:** `compose.yaml`, `docker/web.Dockerfile`, `docker/backend.Dockerfile`, `src/svg2dxf/server/session_store.py`, `.github/workflows/pages.yml`
+## The Challenge
 
-## Context
+This project serves two kinds of visitors with different needs:
 
-The repository serves two distinct audiences:
+1. **Public web visitors** browsing the project website online — where hosting a live AI key publicly would expose the project owner to runaway API bills and abuse.
+2. **Local users** running the full AI Assistant on their own computer — who want private API keys, locked-down security, and saved chat history that survives restarts without mixing personal chats into the official manual file.
 
-1. **Public Web Visitors & Technical Reviewers** accessing GitHub Pages (`https://lecberg.github.io/hk-tpdm-traffic-signs-markings/`), where no backend server or LLM API key can be hosted safely.
-2. **Local Traffic Engineers & Developers** running `docker compose up`, who need a hardened local AI Assistant with persistent multi-session history across container restarts and reboots.
+## What We Chose
 
-At the same time, user chat history must remain strictly private (outside Git) and separate from the immutable `data/tpdm.sqlite` manual index inside a `read_only: true` backend container.
+1. **One shared website, two modes:** Both the free public site (GitHub Pages) and the local Docker app run the exact same web pages. A single config switch turns the AI Assistant tab off on the public site and on when running locally.
+2. **Two separate local data files:** The official *TPDM Volume 3* manual stays baked into the app in read-only mode, while your personal chat history lives in its own local storage volume outside Git.
+3. **Simple single-process backend with clean restart recovery:** Keeping active choice prompts in memory avoids needing an extra server like Redis; if you restart mid-choice, startup cleanup marks that unfinished prompt as cancelled with a clear explanation.
 
-## Decision
+## Benefits & Trade-Offs
 
-1. **Unified Frontend + Runtime Feature Flag:** Serve a bilingual Product Introduction root (`site/index.html`), compiled Material for MkDocs portal (`/docs/` and `/docs/zh/`), and tucked-away static companion tools (`gallery.html`, `map.html`) from the exact same `site/` tree. Switch Assistant availability solely through `runtime-config.json` (`api_enabled: false` on GitHub Pages; overwritten to `true` by `docker/web.Dockerfile`).
-2. **Split SQLite Storage Planes:** Keep `data/tpdm.sqlite` baked into the read-only image (`?mode=ro&immutable=1`) and mount a separate writable SQLite WAL database (`/var/lib/svgcad/sessions.sqlite`) on the named Docker volume `assistant_history`.
-3. **Single-Worker Multi-Threaded Backend + Startup Orphan Recovery:** Run Gunicorn with `--workers 1 --threads 4` so LangGraph `InMemorySaver` HITL checkpoints stay in-process, while `SessionStore.cleanup_orphaned_waiting()` converts expired `waiting` turns to `cancelled` on restart.
+- **Benefits:** Zero design drift between public and local websites, zero public hosting bill, strict read-only protection on the official manual, and private local chat history.
+- **Trade-offs:** An open place/sign selection prompt cannot resume after a mid-prompt container restart (cleaned up cleanly on startup). Scaling to multiple server processes later would require storing active choice checkpoints in a shared database.
 
-## Consequences
+## Other Options We Considered
 
-- **Positive:** Zero drift between public and local UI codebases; zero server/hosting cost for the public site and bilingual docs; full container filesystem immutability (`read_only: true`) with durable user chat history.
-- **Negative / Trade-offs:** Pending HITL choices cannot survive a mid-interrupt container restart (mitigated cleanly by orphan cleanup); scaling beyond 1 backend worker would require migrating LangGraph checkpoints from `InMemorySaver` to a SQLite/Postgres checkpointer.
+- **Hosting one public AI backend for everyone:** Creates serious API billing and abuse risk and takes privacy out of the user's hands.
+- **Saving chats inside the manual database file:** Breaks read-only protection on official TPDM data and risks mixing private chats with shared reference files.
+- **Checking generated HTML documentation into Git:** Clutters code history; building the site cleanly during automated deployment keeps the repository tidy.
 
-## Rejected Alternatives
+??? info "Technical details: ADR-003 record & source scope"
 
-- **Exposing a Public Hosted LLM Backend:** Creates API key billing/abuse risk and shifts the tool away from local privacy.
-- **Storing Sessions inside `data/tpdm.sqlite`:** Breaks `read_only: true` immutability and risks mixing private user chats with versioned reference data.
-- **Committing Compiled MkDocs HTML into Git:** Pollutes repository diffs and git history; compiling cleanly in `pages.yml` and `web.Dockerfile` keeps the repository Markdown-only.
+    - **Status:** Accepted (`ADR-003: Dual-Edition Product/Docs Site & Split RO/RW SQLite Storage`)
+    - **Scope:** `compose.yaml`, `docker/web.Dockerfile`, `docker/backend.Dockerfile`, `src/svg2dxf/server/session_store.py`, `.github/workflows/pages.yml`
+    - **Implementation summary:** `runtime-config.json` toggles `api_enabled: false` (GitHub Pages `site/`) vs. `true` (Docker `web.Dockerfile`). `data/tpdm.sqlite` opens `?mode=ro&immutable=1`; `/var/lib/svgcad/sessions.sqlite` uses SQLite WAL on named volume `assistant_history`. Gunicorn runs `--workers 1 --threads 4` so LangGraph `InMemorySaver` checkpoints stay in-process, with `SessionStore.cleanup_orphaned_waiting()` running on startup.

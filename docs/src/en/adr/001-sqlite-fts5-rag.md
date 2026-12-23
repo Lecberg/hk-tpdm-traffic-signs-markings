@@ -1,28 +1,30 @@
-# ADR-001: Zero-Dependency Read-Only SQLite FTS5 Hybrid RAG
+# Why Local Manual Search
 
-- **Status:** Accepted
-- **Scope:** `scripts/build_tpdm_index.py`, `src/svg2dxf/server/tpdm.py`, `data/tpdm.sqlite`
+## The Challenge
 
-## Context
+The assistant must answer precise questions from Hong Kong's 764-page *TPDM Volume 3 (August 2026)* — including exact clause numbers (`2.3.2.6`), drawing codes (`TS_101`, `RM_1013`), statutory figure distinctions (`TC` vs. `TS`), multi-row visibility tables (`Table 2.3.2.1`), and everyday Hong Kong Cantonese terms (`雙白線`, `黃格路口`, `讓路牌`).
 
-The assistant must answer precision traffic-engineering questions over the 764-page *Hong Kong TPDM Volume 3 (August 2026)* — including exact clause numbers (`2.3.2.6`), drawing codes (`TS_101`, `RM_1013`), statutory figure distinctions (`TC` vs. `TS`), structured multi-row visibility/size tables (`Table 2.3.2.1`), and Hong Kong Cantonese engineering terms (`雙白線`, `黃格路口`, `讓路牌`).
+At the same time, anyone should be able to launch the app locally with one Docker command, using modest memory and zero extra cloud subscriptions.
 
-The Docker backend runs under strict local resource limits (`mem_limit: 1g`, `read_only: true`) and must deploy with a single `docker compose up` without downloading gigabyte embedding weights or maintaining an external vector database container.
+## What We Chose
 
-## Decision
+We built a **two-step local manual search file** instead of an external AI search server:
 
-Build a **two-stage, zero-dependency SQLite FTS5 hybrid retriever**:
+1. **Read the official PDF once offline:** Turn the 764-page PDF into a single `3.8 MB` searchable database file that preserves numbered clauses, multi-row tables, diagram page numbers, `TS`/`RM` vs. `TC` separation, and cross-references.
+2. **Search it locally in read-only mode:** Combine exact code/clause boosts, a 50+ entry Cantonese glossary, smart keyword matching, and neighboring-clause reading right inside Python with zero extra server software.
 
-1. **Offline PyMuPDF Parser:** Parses the PDF once into a normalized relational + FTS5 SQLite database (`data/tpdm.sqlite`, `3.8 MB`), preserving numbered clause hierarchy, governing `topic_code`, borderless multiline tables, diagram pages, `TS`/`RM` vs. `TC` code separation, and a cross-reference graph (`clause_refs`).
-2. **Read-Only Runtime Engine:** Opens `data/tpdm.sqlite` via `?mode=ro&immutable=1` using only Python's standard library `sqlite3`, fusing exact clause/table/code boosts, a 50+ term `CANTONESE_GLOSSARY`, column-weighted FTS5 BM25 (`AND` → selective `OR` with `min_token_hits=2`), reverse `clause_refs` table boosts, and topic-aware neighbor expansion (`read_tpdm_section`).
+## Benefits & Trade-Offs
 
-## Consequences
+- **Benefits:** Zero extra hosting cost, zero extra memory-hungry containers, instant exact matches on sign codes and table numbers, and **98.9%** clause discovery / **100%** table discovery when paired with the multi-step assistant.
+- **Trade-offs:** Unusual Cantonese phrasing or brand-new synonyms rely on our Cantonese glossary and the AI rewriting search terms into English. Whenever Transport Department releases a new PDF edition, a maintainer re-runs the offline build script once.
 
-- **Positive:** Zero runtime embedding API costs or latency; zero extra pip/Docker services; exact match precision on codes/clauses/tables; deterministic `100%` Layer 3 table recall and `98.9%` Layer 3 clause recall when paired with the agentic query-rewrite loop.
-- **Negative / Trade-offs:** Pure single-shot retrieval on colloquial Cantonese or unseen synonyms relies on the curated `CANTONESE_GLOSSARY` and the LLM's multi-step English keyword reformulation (Layer 2 Raw R@5 is `77.0%` vs. Layer 3 Agentic Clause Recall `98.9%`).
-- **Operational note:** Source PDF updates require re-running `scripts/build_tpdm_index.py` offline and committing the compact `3.8 MB` SQLite artifact.
+## Other Options We Considered
 
-## Rejected Alternatives
+- **Cloud AI semantic search server:** Adds heavy server memory, extra API costs, and often confuses very similar alphanumeric codes (like `TS_102` vs. `TS_103`) or scrambles multi-row tables.
+- **Chopping raw PDF text into equal-sized chunks:** Cuts numbered engineering clauses in half and breaks borderless multi-line tables like `Table 2.3.2.1`.
 
-- **External Vector DB (Qdrant / Milvus / pgvector) + Cloud Embeddings:** Adds container RAM overhead, runtime embedding API keys/latency, and poor exact-match fidelity on alphanumeric drawing codes (`TS_102` vs. `TS_103`) and table structures.
-- **Fixed-Size Token Chunking of Raw PDF Text:** Splits numbered clauses mid-condition and destroys borderless stacked-line PDF tables such as `Table 2.3.2.1`.
+??? info "Technical details: ADR-001 record & source scope"
+
+    - **Status:** Accepted (`ADR-001: Zero-Dependency Read-Only SQLite FTS5 Hybrid RAG`)
+    - **Scope:** `scripts/build_tpdm_index.py`, `src/svg2dxf/server/tpdm.py`, `data/tpdm.sqlite`
+    - **Key runtime details:** Opened via `?mode=ro&immutable=1` using stdlib `sqlite3` under Docker `mem_limit: 1g` / `read_only: true`. Combines exact clause/table/code boosts, `CANTONESE_GLOSSARY`, weighted FTS5 BM25 (`AND` → selective `OR` with `min_token_hits=2`), reverse `clause_refs` table boosts, and `read_tpdm_section` topic expansion. Layer 2 Raw R@5 is `77.0%` vs. Layer 3 Agentic Clause Recall `98.9%` and Table Recall `100.0%`.

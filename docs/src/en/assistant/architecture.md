@@ -1,64 +1,81 @@
-# System Architecture
+# System Overview
 
-This page documents the system using **arc42** sections and **C4 Model** views (Context, Containers, Components), emphasizing the dual-edition boundary, hardened Docker runtime, and three local data planes.
+This page explains how the different parts of the **Hong Kong Traffic Signs & Road Markings Assistant** fit together — from the public website anyone can browse to the private local app that runs the AI assistant on your own computer.
 
 ---
 
-## 1. Quality Goals & Architectural Constraints
+## 1. Four Guiding Principles
 
-| Priority | Quality Goal | Engineering Realization |
+| Priority | Goal | How the App Achieves It |
 | --- | --- | --- |
-| **P1** | **Zero-Hallucination Grounding** | Opaque session handles (`p1`, `c1`, `t1`), deterministic `_verify()` number & citation checks, 1× bounded repair, and data-only UI cards (`presentation.py`). |
-| **P2** | **Zero-Infrastructure Portability** | No vector database, no Redis, no external embedding runtime. All knowledge ships as static JSON split-cells and a `3.8 MB` read-only SQLite FTS5 file. |
-| **P3** | **Localhost Security & Isolation** | Containers run `read_only: true`, non-root (`uid 10001`), bounded memory/PIDs, localhost-only host validation, same-origin `Origin` checks, and `HttpOnly; SameSite=Strict` cookies. |
-| **P4** | **Dual-Edition Continuity** | Public GitHub Pages hosts the Product Introduction site, Bilingual Docs, and static companion previews with `api_enabled: false`; Docker enables the full AI Assistant on the exact same frontend codebase. |
+| **1** | **No Made-Up Facts** | The AI uses short reference codes instead of typing coordinates or page numbers from memory. An automatic fact-check verifies every number and citation, and all tables and map cards come straight from verified files. |
+| **2** | **Simple to Run Locally** | No separate cloud database or heavy AI search server is needed. All manual clauses and map data ship as compact local files (just `3.8 MB` for the entire TPDM Volume 3 search file). |
+| **3** | **Private & Local-Only** | When you run the assistant with Docker, it accepts connections only from your own computer, locks its program files as read-only, and keeps your API key and chat history private. |
+| **4** | **One Shared Website** | The free public website (product guide, docs, map, and drawing gallery) and the local Docker app share the same web pages — running locally simply unlocks the AI Assistant tab. |
 
 ---
 
-## 2. C4 Level 1 — System Context
+## 2. The Big Picture
 
-![C4 Level 1 System Context diagram showing Traffic Engineer browser interactions, three system editions, and external LLM and HKSAR APIs](../../assets/images/c4-system-context.svg#only-light)
-![C4 Level 1 System Context diagram showing Traffic Engineer browser interactions, three system editions, and external LLM and HKSAR APIs](../../assets/images/c4-system-context-dark.svg#only-dark)
+The diagram below shows how you interact with the system across its three modes (the public website, the local Docker assistant, and the standalone CAD converter) and which outside services it talks to (your chosen AI provider and Hong Kong government map/place lookups).
 
----
-
-## 3. C4 Level 2 — Container & Deployment Topology (Docker Edition)
-
-In Docker mode (`compose.yaml`), only `web` binds to the host loopback interface (`127.0.0.1:8517`). The `backend` container is isolated on the internal Docker bridge network and is the only process receiving LLM API keys from `.env`.
-
-![C4 Level 2 Container and Deployment Topology showing Nginx web container, Python backend container, and persistent assistant_history SQLite WAL volume](../../assets/images/c4-container-topology.svg#only-light)
-![C4 Level 2 Container and Deployment Topology showing Nginx web container, Python backend container, and persistent assistant_history SQLite WAL volume](../../assets/images/c4-container-topology-dark.svg#only-dark)
-
-!!! warning "Single-Worker Gunicorn Design Choice"
-    `docker/backend.Dockerfile` deliberately runs Gunicorn with `--workers 1 --threads 4`. LangGraph's `InMemorySaver` stores in-flight HITL interrupt checkpoints in process RAM while `SessionStore` persists completed/cancelled turns in SQLite WAL. Using 1 multi-threaded worker guarantees that `POST /api/agent/resume` always hits the exact process holding the suspended checkpoint without needing Redis.
+![System overview diagram showing browser interactions, public vs local modes, and external AI and Hong Kong government services](../../assets/images/c4-system-context.svg#only-light)
+![System overview diagram showing browser interactions, public vs local modes, and external AI and Hong Kong government services](../../assets/images/c4-system-context-dark.svg#only-dark)
 
 ---
 
-## 4. C4 Level 3 — Backend Component Decomposition
+## 3. How the Local Docker App Runs
 
-![C4 Level 3 Backend Component Decomposition tree showing app.py gateway, orchestration, LLM adapter, 8-tool registry, and four local data engines](../../assets/images/c4-backend-components.svg#only-light)
-![C4 Level 3 Backend Component Decomposition tree showing app.py gateway, orchestration, LLM adapter, 8-tool registry, and four local data engines](../../assets/images/c4-backend-components-dark.svg#only-dark)
+When you start the app with Docker, two small isolated services run on your computer:
 
----
+- **Web service (`web`):** The only part your browser connects to (`127.0.0.1:8517`). It serves the web pages, docs, drawings, and map tiles, and forwards assistant requests internally.
+- **Assistant service (`backend`):** Runs privately behind the web service. It holds your AI API key from `.env`, searches the locked TPDM manual and map files, and saves your chat history in a separate local storage volume.
 
-## 5. Dual-Edition Feature Gating
+The diagram below shows how these two services connect on your machine.
 
-Both the public GitHub Pages bundle and the Docker `web` container serve the **same** HTML/JS files from `site/`. Runtime mode is switched solely by `runtime-config.json`:
-
-| Deployment Target | `runtime-config.json` Source | Value | Frontend Behavior |
-| --- | --- | --- | --- |
-| **GitHub Pages** | `site/runtime-config.json` | `{"api_enabled":false,"api_version":1}` | Assistant nav links stay `hidden`; visiting `assistant.html` directly shows a friendly Docker-edition notice; landing page shows Docker Quick Start. |
-| **Local Docker** | `docker/runtime-config.json` (overwrites on image build) | `{"api_enabled":true,"api_version":1}` | `landing.js` & `assistant.js` reveal `[data-assistant-nav]`; `assistant.html` hydrates `/api/capabilities` and `/api/sessions`; Gallery & Map reveal sentence hand-off buttons. |
-| **Local Python Dev** | Dynamic Flask route in `scripts/run_agent_prototype.py` | `{"api_enabled":true,"api_version":1}` | Identical to Docker mode on `http://localhost:8518`. |
+![Local Docker deployment diagram showing the web service, assistant service, read-only manual data, and saved chat history volume](../../assets/images/c4-container-topology.svg#only-light)
+![Local Docker deployment diagram showing the web service, assistant service, read-only manual data, and saved chat history volume](../../assets/images/c4-container-topology-dark.svg#only-dark)
 
 ---
 
-## 6. Cross-Cutting Security Boundary
+## 4. Main Building Blocks Inside the Assistant
 
-Every backend request passes through layered defenses implemented in `src/svg2dxf/server/app.py` and `docker/nginx.conf`:
+Inside the assistant service, responsibilities are split into clear parts: a web gateway that checks incoming requests, a step-by-step AI planner, an adapter for your chosen AI provider, eight dedicated lookup tools, and four local data stores (manual, places, surveyed signs, and saved chats).
 
-1. **Host allow-list (`before_request`):** Rejects any non-`localhost` / non-`127.0.0.1` `Host` header (`403 invalid_host`), mitigating DNS rebinding attacks against local developer services.
-2. **CSRF / Origin check:** On `POST`, `PUT`, `PATCH`, `DELETE`, if an `Origin` header is present, its `netloc` must exactly match `request.host` (`403 invalid_origin`).
-3. **Hardened session cookies (`after_request`):** `svgcad_session` is issued with `HttpOnly`, `SameSite=Strict`, `path=/api`, `max_age=3600`, alongside `Cache-Control: no-store` and `X-Content-Type-Options: nosniff`.
-4. **Payload & concurrency bounds:** `MAX_CONTENT_LENGTH = 64 KB` on the API (`21m` in Nginx), `BoundedSemaphore(2)` on concurrent LLM calls, per-session mutex locks (`429 turn_in_progress`), `5 req/min` per-session and `60 req/hr` global rate caps, and a 64-entry UUID `request_id` idempotency cache preventing duplicate LLM charges on retries.
-5. **Container hardening:** `read_only: true` root filesystems on both `web` and `backend`, `noexec,nosuid` tmpfs for Nginx, `nosuid` tmpfs for backend cache, `pids_limit: 64`, `mem_limit: 1g`, and unprivileged execution (`uid 10001`).
+![Backend building blocks diagram showing the web gateway, AI workflow, provider adapter, 8 lookup tools, and four local data stores](../../assets/images/c4-backend-components.svg#only-light)
+![Backend building blocks diagram showing the web gateway, AI workflow, provider adapter, 8 lookup tools, and four local data stores](../../assets/images/c4-backend-components-dark.svg#only-dark)
+
+---
+
+## 5. Public Website vs. Local App
+
+Both the public GitHub Pages site and the local Docker app serve the exact same web interface. A single tiny config flag (`api_enabled`) controls whether the AI Assistant tab is turned on:
+
+| Where It Runs | Assistant Enabled? | What Visitors See |
+| --- | :---: | --- |
+| **Public Website (GitHub Pages)** | No | Product overview, bilingual documentation, standalone Interactive Sign Map, and Drawing Gallery — no install or API key required. |
+| **Local Docker App (`localhost:8517`)** | Yes | Everything above **plus** the full AI Assistant tab, inline maps inside chat, saved chat history, and "Ask assistant" shortcuts on the Map and Gallery. |
+| **Local Python Dev Server (`localhost:8518`)** | Yes | Same full Assistant features for developers editing the code directly. |
+
+---
+
+## 6. Privacy & Local Security
+
+Because the local assistant holds your AI API key and saved chats, it applies strict local-only protections:
+
+1. **Your computer only:** Rejects requests that do not come from `localhost` or `127.0.0.1`, protecting against external websites trying to reach your local port.
+2. **Same-site protection:** Blocks other browser tabs or external websites from sending commands to your local assistant.
+3. **Protected session cookies:** Browser session cookies cannot be read by scripts and are sent only back to your local app.
+4. **Built-in pace limits:** Prevents runaway AI costs by capping simultaneous requests, per-minute requests, and hourly totals, and by avoiding duplicate replies if you accidentally click twice.
+5. **Locked-down containers:** Both Docker services run as non-administrator users with read-only program files and strict memory limits.
+
+??? info "Technical details: arc42/C4 notes, Gunicorn worker design, and security rules"
+
+    - **Single-worker Gunicorn design:** `docker/backend.Dockerfile` deliberately runs Gunicorn with `--workers 1 --threads 4`. LangGraph's `InMemorySaver` stores active HITL interrupt checkpoints in process RAM while `SessionStore` persists completed and cancelled turns in SQLite WAL. Running 1 multi-threaded worker guarantees `POST /api/agent/resume` always reaches the process holding the suspended checkpoint without needing Redis.
+    - **Runtime config switching:** Static GitHub Pages uses `site/runtime-config.json` (`{"api_enabled":false,"api_version":1}`). Docker overwrites it at build time with `docker/runtime-config.json` (`{"api_enabled":true,"api_version":1}`), and `scripts/run_agent_prototype.py` serves `api_enabled: true` dynamically.
+    - **HTTP perimeter (`src/svg2dxf/server/app.py`, `docker/nginx.conf`):**
+      - `before_request` host allow-list (`localhost` / `127.0.0.1`, else `403 invalid_host`)
+      - Same-origin `Origin` `netloc` check on `POST`/`PUT`/`PATCH`/`DELETE` (`403 invalid_origin`)
+      - `svgcad_session` cookie flags: `HttpOnly; SameSite=Strict; path=/api; max_age=3600`, plus `Cache-Control: no-store` and `X-Content-Type-Options: nosniff`
+      - `MAX_CONTENT_LENGTH = 64 KB` (Nginx `client_max_body_size 21m`), `BoundedSemaphore(2)` concurrent LLM slots, per-session lock (`429 turn_in_progress`), `5 req/min` per-session and `60 req/hr` global caps, and a 64-entry UUID `request_id` idempotency cache
+    - **Container hardening (`compose.yaml`):** `read_only: true` root filesystems, `noexec,nosuid` tmpfs on `web`, `nosuid` tmpfs on `backend`, `pids_limit: 64`, `mem_limit: 1g`, and non-root execution (`uid 10001`).
