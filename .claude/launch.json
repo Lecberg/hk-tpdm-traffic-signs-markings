@@ -12,6 +12,24 @@
       "runtimeExecutable": "python",
       "runtimeArgs": ["-m", "http.server", "8618", "--directory", "site"],
       "port": 8618
+    },
+    {
+      "name": "promo",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "8619", "--directory", "promo"],
+      "port": 8619
+    },
+    {
+      "name": "agent-prototype",
+      "runtimeExecutable": ".venv/Scripts/python",
+      "runtimeArgs": ["scripts/run_agent_prototype.py", "--port", "8518"],
+      "port": 8518
+    },
+    {
+      "name": "readme-preview",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "8620"],
+      "port": 8620
     }
   ]
 }
