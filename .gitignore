@@ -9,6 +9,9 @@ Thumbs.db
 !.env.example
 .playwright-cli/
 tmp/
-promo/out/
+promo/
+docs/evaluations/checkpoints/
+docs/evaluations/benchmark-v2-*.json
+docs/evaluations/benchmark-v2-20261221-170639.md
 site/docs/
 _pages/
